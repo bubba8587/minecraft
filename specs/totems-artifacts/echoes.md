@@ -13,7 +13,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md); the cost of carrying t
 - **Drops echo shards:** killed by a player, 1-2 of vanilla's echo shards (loot table `bubbas_totems_artifacts:entities/echo`, `killed_by_player`, uniform 1-2, no Looting bonus; owner, 2026-12-18: "killing Echos now drops Echo Shards"). Nothing else: no experience, every equipment drop chance 0. For scale: vanilla's only echo shards are in ancient city chests (5-10 rolls, each 4 in 87 for 1-3 shards: about 1.4 shards a chest) and no mob drops them; an Echo comes to a totem carrier every 45-75 s, so fighting each one is about 1.5 shards a minute, a chest's worth a minute, which is the point (owner's decision; the only renewable source). Haunted camps' ghostly mobs still drop nothing. On death the shared ghostly burst (white wisps, ash and souls, a soft soul sound); fading away shows a smaller one.
 - **Its sounds:** hurt is the player's hurt sound, low (pitch 0.6); no death sound (the burst's soul sound); vanishing is the illusioner's mirror move; coming back is a low soul escape where it stands, so the carrier hears it behind them.
 
-## Spawning (the Apparitions' rhythm, kept)
+## Spawning
 
 `EchoSpawner.tick`, every second on every level but The Beginning, not in Peaceful: each player in survival or adventure carrying a Totem of Unending anywhere in their inventory (`findInInventory`) gets a spawn attempt every 45-75 s, if fewer than 2 of their own Echoes are within 32 blocks; the Echo appears on clear ground 10-22 blocks away (16 tries), facing them, with a burst of end-rod light and ash and a soul sound. Stashing the totem or placing it as a statue stops new ones; Echoes already out carry on until they fade. Echoes can't follow a player through a Beginning gate (gates take players only), and one whose carrier changes level fades.
 
@@ -91,8 +91,8 @@ Under the table, as code: `EchoMind.phases` is the builder of the "The mind" tab
 
 | Constant | Value | Next to vanilla |
 |---|---|---|
-| `HEALTH` | 30 | zombie 20, vindicator 24, piglin brute 50; the Apparition was a 20-health zombie or skeleton |
-| `ATTACK_DAMAGE` | 9 (Normal; vanilla scales to 5.5 on Easy, 13.5 on Hard) | zombie 3, wither skeleton 8, the Apparition 8-10 (zombie 3 + iron to netherite sword), vindicator 13 |
+| `HEALTH` | 30 | zombie 20, vindicator 24, piglin brute 50 |
+| `ATTACK_DAMAGE` | 9 (Normal; vanilla scales to 5.5 on Easy, 13.5 on Hard) | zombie 3, wither skeleton 8, vindicator 13 |
 | `BASE_ARMOR` | 0, plus the carrier's own armour | zombie 2; in full netherite (20 armour, 12 toughness) an Echo takes a fifth of a netherite sword's 8 |
 | `MOVEMENT_SPEED` | 0.3 (stalk 0.8x = 0.24, chase 1.15x = 0.345) | zombie 0.23, vindicator 0.35 |
 | `KNOCKBACK_RESISTANCE` | 0.5 | zombie 0, piglin brute 0, iron golem 1.0 |
@@ -131,14 +131,14 @@ Under the table, as code: `EchoMind.phases` is the builder of the "The mind" tab
 
 - JUnit `EchoMindTest`: stared at it vanishes after its beat, waits its moment, comes back behind with a beat, then attacks; stares don't matter in the fight; hit while stalking it vanishes; no spot behind fades and leaves; never seen, it still comes after its full stalk; out of reach it vanishes again only after its cooldown; every state fades when the carrier is gone, and nothing in its senses is a ward; the Finality Echo waits through stares and closeness, attacks when the carrier leaves, when hit, and when its patience ends, and once fighting never vanishes or times out but steps back in when far or stuck, fading only when its carrier goes; spots behind start straight back at 3 blocks and never lie in front; the Finality Echo's spots are those first, then both sides and the front; the stare cone narrows with distance and is wider than the Enderman's. `EchoDamageTest`: echo strike share, Echo physical resistance and echo strike weakness, hits-to-kill math. `UnendingChargeTest`: the charge stays in the bar; the bar is empty only at 0 and full only at capacity and never shrinks as charge grows; an Echo is worth more than a camp mob; capacity nine stacks.
 - Core `echoMirrorsItsCarrier` (body in `EchoGameTest`): copied chestplate with its gems and glint, helmet, bare legs, the Echo Sword, ghostly, the carrier's profile, stalking. Core `echoStrikeFollowsThroughArmourAndPulls` (body in `EchoSwordGameTest`): echo lands 10 ticks later for 1/3 through armour, pulls toward the attacker, preserves the next swing, and never echoes itself.
-- Milestone `EchoGameTest`: `staredAtItVanishesAndComesBackBehind`, `slainEchoDropsShardsAndChargesTheTotem`, `chargedTotemPaysForPlacedBlocks`, `finalityEchoWaitsUntilTheCarrierLeaves`, `finalityEchoKeepsFightingThroughAVoidRescue`, `wardsDoNotTouchAnEcho`, `oldApparitionsDissolveAndEchoesFadeWhenTheCarrierLeaves`.
+- Milestone `EchoGameTest`: `staredAtItVanishesAndComesBackBehind`, `slainEchoDropsShardsAndChargesTheTotem`, `chargedTotemPaysForPlacedBlocks`, `finalityEchoWaitsUntilTheCarrierLeaves`, `finalityEchoKeepsFightingThroughAVoidRescue`, `wardsDoNotTouchAnEcho`, `echoesFadeWhenTheCarrierLeaves`.
 - Milestone `EchoSwordGameTest`: `smithingMakesTheEchoSword` (smithing + enchant preservation + duplication + `#minecraft:swords` + Sharpness/Smite + echo-shard-only repair), `echoesShrugOffSwordsButNotEchoes`, `smiteKillsAnEchoOutright`, `finalityEchoLeavesTheTemplate`, `stalkingEchoVanishesBeforeEchoStrikeLands`.
 - Client part `echo`: plain Echo Armor, gold-trimmed Echo Armor, and a bare Echo beside a ghostly vanilla husk; player wearing Echo Armor (front, back, trimmed); hotbar icons (charged totem, Echo Sword, template, 4 armor pieces, echo shard); smithing table GUI (empty echo shard slot icon and result), at 16x and 32x.
 - Objectives, not yet tests: the once-per-world mark through the real Finality pedestal (`tickFinality`); a swimming carrier's Echo fading for want of a spot; the spawner's rhythm (the owner's to play).
 
 ## Not vanilla, and why
 
-- `EchoSpawner.tick`: iterates server players to find carriers (`player-loop`): inventory scanning is per player, not a spatial query (as the Apparitions did).
+- `EchoSpawner.tick`: iterates server players to find carriers (`player-loop`): inventory scanning is per player, not a spatial query.
 - `EchoSpawner.tickFinality`: the same per-player check in The Beginning, every half second, until the world's mark is set; it catches the totem however it reached the inventory (pedestal break, use, pickup).
 - `EchoEntity.reappearBehind`: a teleport to a chosen spot. Vanilla's `randomTeleport` drops through to whatever ground lies below (into a ravine) and checks no sight line; the tamed wolf's owner teleport is the vanilla shape for "stand near a player", and its checks (walkable path type, body fits) are what it uses, plus a sight line.
 - `EchoStrike`: delays a follow-up `hurtServer` tick through `ServerTickEvents.END_LEVEL_TICK` and saves/restores hurt cooldown fields via `LivingEntityAccessor` because vanilla's `BYPASSES_COOLDOWN` path still overwrites `lastHurt` and `damageCooldownTime`.

@@ -59,9 +59,8 @@ public class WeatheredGatePiece extends StructurePiece {
 	public WeatheredGatePiece(CompoundTag tag) {
 		super(TheBeginning.WEATHERED_GATE_PIECE, tag);
 		this.origin = new BlockPos(tag.getIntOr("ox", 0), tag.getIntOr("oy", 64), tag.getIntOr("oz", 0));
-		Direction legacy = "z".equals(tag.getStringOr("axis", "x")) ? Direction.WEST : Direction.SOUTH;
-		Direction saved = Direction.byName(tag.getStringOr("front", legacy.getSerializedName()));
-		this.front = saved != null && saved.getAxis().isHorizontal() ? saved : legacy;
+		Direction saved = Direction.byName(tag.getStringOr("front", "south"));
+		this.front = saved != null && saved.getAxis().isHorizontal() ? saved : Direction.SOUTH;
 		this.pieceSeed = tag.getLongOr("seed", 0L);
 		this.half = tag.getIntOr("half", 0);
 	}

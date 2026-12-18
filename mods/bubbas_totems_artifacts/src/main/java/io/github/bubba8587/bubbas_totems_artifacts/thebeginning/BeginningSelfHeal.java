@@ -237,7 +237,7 @@ public final class BeginningSelfHeal {
 	/** Queues every loaded sanctuary block that no longer matches the canonical layout to ripple back. */
 	public static void sweep(ServerLevel level, long now) {
 		BeginningState state = BeginningState.get(level.getServer());
-		if (!state.isSanctuaryBuilt() || state.needsLayoutMigration()) {
+		if (!state.isSanctuaryBuilt()) {
 			return;
 		}
 		sweep(level, now, BeginningSanctuaryBuilder.sanctuaryLayout());

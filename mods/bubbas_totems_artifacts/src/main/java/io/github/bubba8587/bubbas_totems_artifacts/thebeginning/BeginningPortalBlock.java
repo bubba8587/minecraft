@@ -77,7 +77,7 @@ public class BeginningPortalBlock extends Block implements Portal {
 	@Override
 	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
 			InsideBlockEffectApplier effectApplier, boolean isPrecise) {
-		// Players only: mobs, Apparitions and vehicles stay on their side
+		// Players only: mobs, Echoes and vehicles stay on their side
 		if (entity instanceof Player && entity.canUsePortal(false)) {
 			entity.setAsInsidePortal(this, pos);
 		}

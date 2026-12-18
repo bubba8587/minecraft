@@ -47,7 +47,6 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 - Wards don't stop Echoes: a Totem of Warding, Warding statues and their walls don't hold, push or scare them, and fire doesn't keep them back. An Echo is your own ghost, not a monster from outside.
 - Slain by a player, an Echo drops 1 or 2 **echo shards** (no experience) and bursts into white wisps. The ghostly mobs of haunted camps drop nothing.
 - Stashing the totem in a container or setting it down as a decorative [[Totem Statue]] stops new Echoes; those already out carry on until they fade.
-- The gem-armored **Apparitions** of earlier versions are gone: any left in an old world dissolve as they load.
 
 ### The first Totem of Unending
 

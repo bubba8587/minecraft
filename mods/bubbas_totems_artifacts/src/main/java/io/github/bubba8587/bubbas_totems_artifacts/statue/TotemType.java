@@ -24,7 +24,7 @@ public enum TotemType implements StringRepresentable {
 	NORTH_WIND("north_wind", () -> ModItems.TOTEM_OF_NORTH_WIND),
 	// Vanilla's Totem of Undying: decorative, placed through UndyingStatue.
 	UNDYING("undying", () -> Items.TOTEM_OF_UNDYING),
-	// Finality Island reward: Totem of Unending (decorative as a statue, pauses Apparition spawns).
+	// Finality Island reward: Totem of Unending (decorative as a statue; avoids Echo spawns while placed).
 	UNENDING("unending", () -> ModItems.TOTEM_OF_UNENDING),
 	// Totem of Sifting: decorative only, dormant until the Sift; stands pre-placed in The Beginning.
 	SIFTING("sifting", () -> ModItems.TOTEM_OF_SIFTING);

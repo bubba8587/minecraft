@@ -77,7 +77,7 @@ public final class TheBeginning {
 			}
 		});
 
-		// Echoes (EchoSpawner): the entity type, old Apparitions dissolving, ghostly kills charging the totem
+		// Echoes (EchoSpawner): the entity type and ghostly kills charging the totem
 		EchoSpawner.initialize();
 		EchoStrike.initialize();
 		EchoArmor.initialize();

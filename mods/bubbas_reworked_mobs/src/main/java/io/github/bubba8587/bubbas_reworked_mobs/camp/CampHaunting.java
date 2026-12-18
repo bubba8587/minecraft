@@ -14,7 +14,6 @@ import io.github.bubba8587.bubbas_reworked_mobs.world.LoadedBlockEntities;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -161,18 +160,6 @@ public final class CampHaunting {
 			if (!done.contains(key.pos()) && level.getBlockState(key.pos()).canBeReplaced() && put(level, key.pos(), key.state())) {
 				placed++;
 				done.add(key.pos());
-			}
-		}
-		for (CampSite.Floor floor : site.floors) {
-			BlockPos pos = floor.banner();
-			if (done.contains(pos) || !level.getBlockState(pos).canBeReplaced()) {
-				continue;
-			}
-			for (Direction facing : Direction.Plane.HORIZONTAL) {
-				if (put(level, pos, Blocks.WALL_BANNER.pick(HauntedCampRules.BASE).defaultBlockState().setValue(WallBannerBlock.FACING, facing))) {
-					placed++;
-					break;
-				}
 			}
 		}
 		site.haunted = true;

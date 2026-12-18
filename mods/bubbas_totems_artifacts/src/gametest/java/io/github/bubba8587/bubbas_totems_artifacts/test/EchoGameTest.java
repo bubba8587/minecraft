@@ -7,7 +7,6 @@ import java.util.Optional;
 import io.github.bubba8587.bubbas_infused_gems.loot.GemRollSpec;
 import io.github.bubba8587.bubbas_infused_gems.station.Sockets;
 import io.github.bubba8587.bubbas_reworked_mobs.api.Ghostly;
-import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoEntity;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoMind;
@@ -23,12 +22,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -247,21 +243,13 @@ public class EchoGameTest {
 		});
 	}
 
-	/** Old worlds: an Apparition that loads dissolves; a carrier who logs out leaves their Echo to fade. */
+	/** A carrier who logs out leaves their Echo to fade. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 60)
-	public void oldApparitionsDissolveAndEchoesFadeWhenTheCarrierLeaves(GameTestHelper helper) {
+	public void echoesFadeWhenTheCarrierLeaves(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		Zombie old = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.EVENT);
-		Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 1, 3)));
-		old.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
-		old.setAttached(ModAttachments.APPARITION, true);
-		level.addFreshEntity(old);
 		ServerPlayer player = carrier(helper, new BlockPos(12, 1, 4), 0.0F);
 		EchoEntity echo = EchoSpawner.spawnAt(level, helper.absolutePos(new BlockPos(20, 1, 12)), player);
 		level.getServer().getPlayerList().remove(player);
-		helper.succeedWhen(() -> {
-			helper.assertTrue(old.isRemoved(), "the old Apparition should dissolve");
-			helper.assertTrue(echo.isRemoved(), "an Echo whose carrier logged out should fade away, state=" + echo.mind().state());
-		});
+		helper.succeedWhen(() -> helper.assertTrue(echo.isRemoved(), "an Echo whose carrier logged out should fade away, state=" + echo.mind().state()));
 	}
 }

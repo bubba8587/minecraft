@@ -65,20 +65,6 @@ public final class BeginningSanctuaryBuilder {
 		return List.copyOf(list);
 	}
 
-	/** Statue spots of the 11 plinths before layout version 2 (old-world migration only). */
-	private static final Map<TotemType, BlockPos> OLD_STATUE_SPOTS = Map.ofEntries(
-			Map.entry(TotemType.WARDING, new BlockPos(4, BeginningTuning.PLAZA_Y + 2, -7)),
-			Map.entry(TotemType.KEEPING, new BlockPos(6, BeginningTuning.PLAZA_Y + 2, -5)),
-			Map.entry(TotemType.GATHERING, new BlockPos(7, BeginningTuning.PLAZA_Y + 2, -3)),
-			Map.entry(TotemType.FORTIFICATION, new BlockPos(7, BeginningTuning.PLAZA_Y + 2, 3)),
-			Map.entry(TotemType.GROWTH, new BlockPos(6, BeginningTuning.PLAZA_Y + 2, 5)),
-			Map.entry(TotemType.SEEKING, new BlockPos(4, BeginningTuning.PLAZA_Y + 2, 7)),
-			Map.entry(TotemType.END, new BlockPos(-4, BeginningTuning.PLAZA_Y + 2, 7)),
-			Map.entry(TotemType.HERDING, new BlockPos(-6, BeginningTuning.PLAZA_Y + 2, 5)),
-			Map.entry(TotemType.CLEAR_SKIES, new BlockPos(-7, BeginningTuning.PLAZA_Y + 2, 3)),
-			Map.entry(TotemType.NORTH_WIND, new BlockPos(-7, BeginningTuning.PLAZA_Y + 2, -3)),
-			Map.entry(TotemType.UNDYING, new BlockPos(-5, BeginningTuning.PLAZA_Y + 2, -6)));
-
 	/** The Totem of Sifting's plinth: its statue stands there from the start and can't be taken off. */
 	public static Plinth siftingPlinth() {
 		for (Plinth p : PLINTHS) {
@@ -165,79 +151,6 @@ public final class BeginningSanctuaryBuilder {
 		h *= 0x5bd1e995L;
 		h ^= h >>> 15;
 		return ((h >>> 8) & 0xFFFF) / 65536.0;
-	}
-
-	/** The box every layout so far has built in (old block clouds, gate islands, Finality island included). */
-	private static final int MIGRATE_MIN_X = -48, MIGRATE_MAX_X = 48, MIGRATE_MIN_Y = 36, MIGRATE_MAX_Y = 84,
-			MIGRATE_MIN_Z = -84, MIGRATE_MAX_Z = 48;
-
-	/** Old worlds: moves old-plinth statues, clears what older layouts left, and puts the current layout in place. */
-	public static void migrateLayout(ServerLevel level, BeginningState state) {
-		Map<BlockPos, BlockState> layout = sanctuaryLayout();
-		boolean finality = state.isFinalityUnlocked();
-		int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-		Map<TotemType, BlockState> statues = new java.util.EnumMap<>(TotemType.class);
-		for (Map.Entry<TotemType, BlockPos> e : OLD_STATUE_SPOTS.entrySet()) {
-			BlockState s = level.getBlockState(e.getValue());
-			if (s.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(s) == e.getKey()) {
-				statues.put(e.getKey(), s);
-				level.setBlock(e.getValue(), Blocks.AIR.defaultBlockState(), quiet);
-			}
-		}
-		clearStrays(level, finality, quiet);
-		apply(level, layout);
-		if (finality) {
-			apply(level, finalityLayout());
-		}
-		for (Plinth p : PLINTHS) {
-			BlockState s = statues.get(p.type());
-			if (s != null) {
-				level.setBlock(p.statuePos(), s, Block.UPDATE_ALL);
-			}
-			reapplyPlinthRune(level, p);
-		}
-	}
-
-	/** Clears every block in the sanctuary's box that isn't canonical, a statue, or a gate's interior. */
-	private static void clearStrays(ServerLevel level, boolean finality, int flags) {
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		for (int cx = MIGRATE_MIN_X >> 4; cx <= MIGRATE_MAX_X >> 4; cx++) {
-			for (int cz = MIGRATE_MIN_Z >> 4; cz <= MIGRATE_MAX_Z >> 4; cz++) {
-				net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(cx, cz);
-				net.minecraft.world.level.chunk.LevelChunkSection[] sections = chunk.getSections();
-				for (int i = 0; i < sections.length; i++) {
-					if (sections[i].hasOnlyAir()) {
-						continue;
-					}
-					int baseY = chunk.getSectionYFromSectionIndex(i) << 4;
-					for (int ly = 0; ly < 16; ly++) {
-						int y = baseY + ly;
-						if (y < MIGRATE_MIN_Y || y > MIGRATE_MAX_Y) {
-							continue;
-						}
-						for (int lx = 0; lx < 16; lx++) {
-							int x = (cx << 4) + lx;
-							if (x < MIGRATE_MIN_X || x > MIGRATE_MAX_X) {
-								continue;
-							}
-							for (int lz = 0; lz < 16; lz++) {
-								int z = (cz << 4) + lz;
-								if (z < MIGRATE_MIN_Z || z > MIGRATE_MAX_Z) {
-									continue;
-								}
-								BlockState s = sections[i].getBlockState(lx, ly, lz);
-								pos.set(x, y, z);
-								if (s.isAir() || s.is(ModBlocks.TOTEM_STATUE) || canonical(pos, finality) != null
-										|| (s.is(ModBlocks.BEGINNING_PORTAL) && gateForInterior(pos) != null)) {
-									continue;
-								}
-								level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags);
-							}
-						}
-					}
-				}
-			}
-		}
 	}
 
 	/** Builds the 5th ascending bridge behind the Overworld Gate and the elevated Finality Island. */

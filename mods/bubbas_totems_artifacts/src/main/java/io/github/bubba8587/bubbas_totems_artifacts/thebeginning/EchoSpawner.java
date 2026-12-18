@@ -1,7 +1,6 @@
 // dte:C6,B22
 package io.github.bubba8587.bubbas_totems_artifacts.thebeginning;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,18 +26,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
 /**
- * Echoes round players carrying the Totem of Unending outside The Beginning, the Finality Echo, and the old
- * Apparitions dissolving (specs/totems-artifacts/echoes.md).
+ * Echoes round players carrying the Totem of Unending outside The Beginning, and the Finality Echo
+ * (specs/totems-artifacts/echoes.md).
  */
 public final class EchoSpawner {
 	/** The Echo: a player-sized monster, never saved (it lives only while its carrier is near). */
@@ -47,7 +44,6 @@ public final class EchoSpawner {
 					.noSave().notInPeaceful());
 
 	private static final Map<UUID, Long> NEXT_SPAWN_TICK = new HashMap<>();
-	private static final List<Entity> OLD_APPARITIONS = new ArrayList<>();
 
 	private EchoSpawner() {
 	}
@@ -59,12 +55,6 @@ public final class EchoSpawner {
 
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(ECHO, EchoEntity.createAttributes());
-		// Old worlds: an Apparition that loads dissolves on the next tick (removing it while it is being added is unsafe)
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof LivingEntity living && isOldApparition(living)) {
-				OLD_APPARITIONS.add(entity);
-			}
-		});
 		// A ghostly mob that isn't an Echo (a haunted camp's) slain by a player charges their Totem of Unending
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (!(entity instanceof EchoEntity) && SleeperHook.get().isGhostly(entity) && source.getEntity() instanceof ServerPlayer player) {
@@ -73,24 +63,8 @@ public final class EchoSpawner {
 		});
 	}
 
-	/** An Apparition from before Echoes (the mark on a vanilla undead). */
-	public static boolean isOldApparition(LivingEntity entity) {
-		return Boolean.TRUE.equals(entity.getAttached(ModAttachments.APPARITION));
-	}
-
-	/** Each tick on levels other than The Beginning: old Apparitions dissolve; carriers get Echoes on their rhythm. */
+	/** Each tick on levels other than The Beginning: carriers get Echoes on their rhythm. */
 	public static void tick(ServerLevel level) {
-		if (!OLD_APPARITIONS.isEmpty()) {
-			for (Entity old : List.copyOf(OLD_APPARITIONS)) {
-				if (old.level() == level) {
-					OLD_APPARITIONS.remove(old);
-					if (!old.isRemoved()) {
-						SleeperHook.get().ghostlyBurst(level, old);
-						old.discard();
-					}
-				}
-			}
-		}
 		if (BeginningTuning.isBeginning(level) || level.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
 		}
@@ -239,6 +213,5 @@ public final class EchoSpawner {
 
 	public static void clear() {
 		NEXT_SPAWN_TICK.clear();
-		OLD_APPARITIONS.clear();
 	}
 }

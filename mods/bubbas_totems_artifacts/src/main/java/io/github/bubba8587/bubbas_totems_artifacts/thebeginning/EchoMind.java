@@ -205,7 +205,7 @@ public final class EchoMind {
 		return Math.toDegrees(Math.acos(1.0 - EchoTuning.STARE_CONE / Math.max(distance, 1.0E-3)));
 	}
 
-	/** Banished at once (old worlds, commands): straight to fading. */
+	/** Banished at once: straight to fading. */
 	public void fade(String reason) {
 		if (!this.phases.is(State.FADE) && !this.phases.is(State.GONE)) {
 			this.phases.go(State.FADE, reason);

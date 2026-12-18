@@ -34,12 +34,8 @@ public class BeginningState extends SavedData {
 		).apply(i, TempPortal::new));
 	}
 
-	/** Sanctuary layout version; old worlds below it migrate on load. */
-	public static final int LAYOUT_VERSION = 17;
-
 	public static final Codec<BeginningState> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("sanctuary_built", false).forGetter(s -> s.sanctuaryBuilt),
-			Codec.INT.optionalFieldOf("layout_version", 0).forGetter(s -> s.layoutVersion),
 			Codec.BOOL.optionalFieldOf("finality_unlocked", false).forGetter(s -> s.finalityUnlocked),
 			Identifier.CODEC.listOf().optionalFieldOf("revealed", List.of()).forGetter(s -> List.copyOf(s.revealed)),
 			Identifier.CODEC.listOf().optionalFieldOf("linked", List.of()).forGetter(s -> List.copyOf(s.linked)),
@@ -53,7 +49,6 @@ public class BeginningState extends SavedData {
 			BubbasTotemsArtifacts.id("the_beginning"), BeginningState::new, CODEC, null);
 
 	private boolean sanctuaryBuilt;
-	private int layoutVersion = LAYOUT_VERSION;
 	private boolean finalityUnlocked;
 	private final Set<Identifier> revealed = new LinkedHashSet<>();
 	private final Set<Identifier> linked = new LinkedHashSet<>();
@@ -64,11 +59,10 @@ public class BeginningState extends SavedData {
 	public BeginningState() {
 	}
 
-	private BeginningState(boolean sanctuaryBuilt, int layoutVersion, boolean finalityUnlocked, List<Identifier> revealed,
+	private BeginningState(boolean sanctuaryBuilt, boolean finalityUnlocked, List<Identifier> revealed,
 			List<Identifier> linked, Map<Identifier, BlockPos> returnGates, Map<UUID, Map<Identifier, BlockPos>> playerReturnGates,
 			List<TempPortal> tempPortals) {
 		this.sanctuaryBuilt = sanctuaryBuilt;
-		this.layoutVersion = layoutVersion;
 		playerReturnGates.forEach((id, gates) -> this.playerReturnGates.put(id, new HashMap<>(gates)));
 		this.finalityUnlocked = finalityUnlocked;
 		this.revealed.addAll(revealed);
@@ -88,27 +82,8 @@ public class BeginningState extends SavedData {
 	public void markSanctuaryBuilt() {
 		if (!sanctuaryBuilt) {
 			sanctuaryBuilt = true;
-			layoutVersion = LAYOUT_VERSION;
 			setDirty();
 		}
-	}
-
-	/** Whether a built sanctuary predates the current layout (its gates need rebuilding). */
-	public boolean needsLayoutMigration() {
-		return sanctuaryBuilt && layoutVersion < LAYOUT_VERSION;
-	}
-
-	public void markLayoutCurrent() {
-		if (layoutVersion != LAYOUT_VERSION) {
-			layoutVersion = LAYOUT_VERSION;
-			setDirty();
-		}
-	}
-
-	/** Test hook: marks the built sanctuary as an old layout. */
-	public void markLayoutVersion(int version) {
-		layoutVersion = version;
-		setDirty();
 	}
 
 	public boolean isFinalityUnlocked() {

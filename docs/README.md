@@ -50,7 +50,6 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 ## Queue and records
 
 - `../BACKLOG.md`: open items only (needs the owner, agent work, owner-parked ideas, the next release).
-- `handoff/plan-2026-12-18.md`: the paused work and its unfinished patches (Echo Sword, Echo Armour), for the next agent to pick up.
 - `art-todo.md`: every agent-made asset, for the owner to redo; person-made art still needed.
 - `research/`: point-in-time research (prior art, balance proposals, feasibility, golem ideas); read for background, not as current rules.
 - `reports/`: docs reports from parallel builders and design write-ups waiting to be merged into specs; merged reports are deleted.

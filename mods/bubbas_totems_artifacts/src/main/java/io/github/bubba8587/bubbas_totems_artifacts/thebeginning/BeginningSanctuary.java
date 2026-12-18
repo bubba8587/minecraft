@@ -37,10 +37,6 @@ public final class BeginningSanctuary {
 		if (!state.isSanctuaryBuilt()) {
 			BeginningSanctuaryBuilder.buildSanctuary(beginning);
 			state.markSanctuaryBuilt();
-		} else if (state.needsLayoutMigration()) {
-			// Old world: rebuilt as the current isles; statues move to their plinths
-			BeginningSanctuaryBuilder.migrateLayout(beginning, state);
-			state.markLayoutCurrent();
 		}
 		syncAllGates(beginning, state);
 	}

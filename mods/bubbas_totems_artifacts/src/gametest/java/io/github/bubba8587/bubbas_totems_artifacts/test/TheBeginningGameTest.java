@@ -380,47 +380,17 @@ public class TheBeginningGameTest {
 		});
 	}
 
-	/** Old worlds: a 4x5 sanctuary gate is rebuilt as 5x5 with plain keystones on load. */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
-	public void oldWorldGatesBecome5Wide(GameTestHelper helper) {
-		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
-		if (beginning == null) {
-			helper.succeed();
-			return;
-		}
-		BeginningState state = BeginningState.get(helper.getLevel().getServer());
-		BeginningSanctuary.ensureReady(beginning);
-		BeginningSanctuaryBuilder.CardinalGate gate = BeginningSanctuaryBuilder.gateForDimension(BeginningTuning.NETHER_ID);
-		// The old frame's right column (u = 3) stood where the new interior is
-		BlockPos oldColumn = BeginningPatterns.at(gate.origin(), gate.axis(), 3, 2);
-		beginning.setBlock(oldColumn, gate.frameBlock().defaultBlockState(), Block.UPDATE_ALL);
-		Runes.set(beginning, oldColumn, gate.frontFace(), 5);
-		state.markLayoutVersion(0);
-		BeginningSanctuary.ensureReady(beginning);
-		helper.assertFalse(state.needsLayoutMigration(), "migration did not finish");
-		BlockState inside = beginning.getBlockState(oldColumn);
-		helper.assertTrue(inside.isAir() || inside.is(ModBlocks.BEGINNING_PORTAL), "the old frame column still stands: " + inside);
-		helper.assertTrue(Runes.at(beginning, oldColumn, gate.frontFace()) == Runes.BLANK, "the old column kept its rune");
-		for (BlockPos kp : BeginningPatterns.keystonePositions(gate.origin(), gate.axis())) {
-			helper.assertTrue(beginning.getBlockState(kp).is(gate.keystoneBlock()), "no keystone at " + kp);
-		}
-		helper.assertTrue(beginning.getBlockState(BeginningPatterns.at(gate.origin(), gate.axis(), 4, 2)).is(gate.frameBlock()), "no new right column");
-		helper.succeed();
-	}
-
 	/**
 	 * The Sifting statue stands from the start and heals back when broken; no south gate, a dissolving stub instead;
-	 * Finality counts only the other eleven; an old world (layout 1) gets its statues moved to the 12 new plinths and
-	 * its south gate, platform and bridge cleared.
+	 * Finality counts only the other eleven.
 	 */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
-	public void siftingStatueDissolvingSouthAndMigration(GameTestHelper helper) {
+	public void siftingStatueAndDissolvingSouth(GameTestHelper helper) {
 		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
 		if (beginning == null) {
 			helper.succeed();
 			return;
 		}
-		BeginningState state = BeginningState.get(helper.getLevel().getServer());
 		BeginningSanctuary.ensureReady(beginning);
 		BeginningSanctuaryBuilder.Plinth sifting = BeginningSanctuaryBuilder.siftingPlinth();
 		helper.assertTrue(beginning.getBlockState(sifting.statuePos()).equals(BeginningSanctuaryBuilder.siftingStatue()),
@@ -448,62 +418,18 @@ public class TheBeginningGameTest {
 		}
 		helper.assertTrue(BeginningSanctuary.countMissingPlinths(beginning) == 11, "missing plinths " + BeginningSanctuary.countMissingPlinths(beginning));
 		beginning.setBlock(sifting.statuePos(), BeginningSanctuaryBuilder.siftingStatue(), Block.UPDATE_ALL);
-
-		// Old world: a Warding statue on its old plinth, the old south platform and gate
-		BlockPos oldWarding = new BlockPos(4, y + 2, -7);
-		beginning.setBlock(oldWarding.below(), Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
-		beginning.setBlock(oldWarding, TotemStatueBlock.stateFor(TotemType.WARDING), Block.UPDATE_ALL);
-		beginning.setBlock(new BlockPos(0, y, d), Blocks.SEA_LANTERN.defaultBlockState(), Block.UPDATE_ALL);
-		beginning.setBlock(new BlockPos(-2, y + 1, d + 1), Blocks.BRAIN_CORAL_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
-		beginning.setBlock(new BlockPos(1, y, 20), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Block.UPDATE_ALL);
-		beginning.setBlock(sifting.statuePos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-		state.markLayoutVersion(1);
-		BeginningSanctuary.ensureReady(beginning);
-		helper.assertFalse(state.needsLayoutMigration(), "migration did not finish");
-		helper.assertTrue(beginning.getBlockState(oldWarding).isAir() && beginning.getBlockState(oldWarding.below()).isAir(), "the old plinth stays");
-		BeginningSanctuaryBuilder.Plinth warding = BeginningSanctuaryBuilder.PLINTHS.stream().filter(p -> p.type() == TotemType.WARDING).findFirst().orElseThrow();
-		BlockState moved = beginning.getBlockState(warding.statuePos());
-		helper.assertTrue(moved.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(moved) == TotemType.WARDING, "the Warding statue didn't move: " + moved);
-		helper.assertTrue(beginning.getBlockState(new BlockPos(0, y, d)).isAir(), "the old south platform stays");
-		helper.assertTrue(beginning.getBlockState(new BlockPos(-2, y + 1, d + 1)).isAir(), "the old south gate stays");
-		BlockState stray = beginning.getBlockState(new BlockPos(1, y, 20));
-		helper.assertTrue(stray.isAir() || BeginningSanctuaryBuilder.sanctuaryLayout().containsKey(new BlockPos(1, y, 20)), "the old bridge stays: " + stray);
-		helper.assertTrue(beginning.getBlockState(sifting.statuePos()).equals(BeginningSanctuaryBuilder.siftingStatue()), "no Sifting statue after migration");
-		beginning.setBlock(warding.statuePos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		helper.succeed();
 	}
 
-	/**
-	 * Layout 3 (the isles): a layout-2 world loses everything the old layout placed that the isles don't (its block
-	 * clouds, the old deepslate rim) and keeps its statues; every hanging detail stands as built, and stays put when a
-	 * player breaks what it hangs from.
-	 */
+	/** Every hanging detail stands as built, and stays put when a player breaks what it hangs from. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
-	public void islesMigrateAndHangingDetailsHold(GameTestHelper helper) {
+	public void hangingDetailsHold(GameTestHelper helper) {
 		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
 		if (beginning == null) {
 			helper.succeed();
 			return;
 		}
-		BeginningState state = BeginningState.get(helper.getLevel().getServer());
 		BeginningSanctuary.ensureReady(beginning);
-		int y = BeginningTuning.PLAZA_Y;
-		BlockPos cloud = new BlockPos(-22, 44, -18);
-		BlockPos oldRim = new BlockPos(12, y - 2, 12);
-		helper.assertTrue(BeginningSanctuaryBuilder.canonical(cloud, false) == null && BeginningSanctuaryBuilder.canonical(oldRim, false) == null,
-				"test spots are part of the isles");
-		beginning.setBlock(cloud, Blocks.SNOW_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
-		beginning.setBlock(oldRim, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Block.UPDATE_ALL);
-		BeginningSanctuaryBuilder.Plinth warding = BeginningSanctuaryBuilder.PLINTHS.stream().filter(p -> p.type() == TotemType.WARDING).findFirst().orElseThrow();
-		beginning.setBlock(warding.statuePos(), TotemStatueBlock.stateFor(TotemType.WARDING), Block.UPDATE_ALL);
-		state.markLayoutVersion(2);
-		BeginningSanctuary.ensureReady(beginning);
-		helper.assertFalse(state.needsLayoutMigration(), "migration did not finish");
-		helper.assertTrue(beginning.getBlockState(cloud).isAir(), "an old block cloud stays");
-		helper.assertTrue(beginning.getBlockState(oldRim).isAir(), "an old layout block stays");
-		BlockState kept = beginning.getBlockState(warding.statuePos());
-		helper.assertTrue(kept.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(kept) == TotemType.WARDING, "the Warding statue was lost: " + kept);
-		beginning.setBlock(warding.statuePos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
 		// Every hanging or standing detail is in place as built
 		int details = 0;

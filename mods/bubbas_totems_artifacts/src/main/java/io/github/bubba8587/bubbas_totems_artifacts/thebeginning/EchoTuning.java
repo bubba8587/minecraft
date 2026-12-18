@@ -3,7 +3,7 @@ package io.github.bubba8587.bubbas_totems_artifacts.thebeginning;
 
 /** Echoes and the Unending charge (specs/totems-artifacts/echoes.md, "Numbers"). */
 public final class EchoTuning {
-	// --- spawning (the Apparitions' rhythm, kept) ---
+	// --- spawning ---
 	/** Ticks between spawn attempts round a carrier (45-75 s). */
 	public static final int INTERVAL_MIN_TICKS = 900;
 	public static final int INTERVAL_MAX_TICKS = 1500;
@@ -16,9 +16,9 @@ public final class EchoTuning {
 	public static final int SPAWN_TRIES = 16;
 
 	// --- body ---
-	/** Health (zombie 20, vindicator 24, Apparition 20 plus a full iron-to-netherite set). */
+	/** Health (zombie 20, vindicator 24). */
 	public static final double HEALTH = 30.0;
-	/** Melee damage on Normal (zombie 3, Apparition 8-10 with its sword, vindicator 13); the sword adds nothing. */
+	/** Melee damage on Normal (zombie 3, wither skeleton 8, vindicator 13); the sword adds nothing. */
 	public static final double ATTACK_DAMAGE = 9.0;
 	/** Movement speed attribute (zombie 0.23, vindicator 0.35). */
 	public static final double MOVEMENT_SPEED = 0.3;

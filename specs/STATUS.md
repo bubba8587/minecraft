@@ -157,7 +157,9 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: the Chisel: carves vanilla's enchanting runes into block faces (shaded in the block's own texture), glowing white when powered or solved; a picked rune (or None, which clears a face) shows on its slot and middle-click copies a face's rune ([§](totems-artifacts/chisel.md))
 - built: rune panels open named relic vaults (vanilla vault blocks); the map shows the code, some cells start carved, and enchanting glyphs fly from a solved panel into its vaults; checked end to end (craft the map, chisel the code, the vault pays out) ([§](totems-artifacts/relics.md#the-rune-panel))
 - built: relic vaults are a prize, not a treasure room: a few chests, a pedestal weapon or statue, a gem (Infused Gems) ([§](totems-artifacts/relics.md))
-- built: The Beginning dimension: serene floating nexus, self-healing sanctuary, void rescue, 14-rune white gates, Weathered Ruined Gates, double-back dimension linking, Finality 5th bridge, Totem of Unending, and Gem-Armored Apparitions ([§](totems-artifacts/the-beginning.md))
+- built: The Beginning dimension: serene floating nexus, self-healing sanctuary, void rescue, 14-rune white gates, Weathered Ruined Gates, double-back dimension linking, Finality 5th bridge, Totem of Unending, and Echoes ([§](totems-artifacts/the-beginning.md))
+- built: Echo Sword and Echo Upgrade smithing template: smithed over diamond, delayed true-damage echo strike that pulls targets inward; template drops once from the Finality Echo and duplicates with diamonds and an echo shard ([§](totems-artifacts/echoes.md))
+- built: Echo Armor and the Cool Kids advancement: diamond armor upgraded with the Echo Upgrade template and an echo shard; echoes a share of physical hits back as true damage and pushes the wearer clear ([§](totems-artifacts/echo-armor.md))
 - built: Totem of Sifting: decorative, dormant until the Sift; creative only; its statue stands pre-placed on the 12th Beginning plinth, and the Beginning's south is a dissolving quadrant with no gate ([§](totems-artifacts/statues.md#totem-of-sifting-owner-2026-12-18-a-pretty-statue-for-now))
 - parked: Grave Talisman as a rare sleeper drop ([§](totems-artifacts/grave-talisman.md))
 
@@ -230,13 +232,13 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 ## Bubba's Field Guide ([spec](field-guide-mod.md))
 - built: red book button on the pause menu, left of Advancements ([§](field-guide-mod.md#pause-button))
 - built: the book screen, a spread of the real page art, crisp at its own size, page turning ([§](field-guide-mod.md#the-book-screen))
-- built: page art exported from the field guide's spreads, 50 pages, 13.8 MB ([§](field-guide-mod.md#page-art))
-- built: pages unlock from advancements, 11 new criteria-only ones and 3 new Reworked Mobs events ([§](field-guide-mod.md#unlocks))
+- built: page art exported from the field guide's spreads, 56 pages, 27.5 MB ([§](field-guide-mod.md#page-art))
+- built: pages unlock from advancements, 14 new criteria-only ones and 3 new Reworked Mobs events ([§](field-guide-mod.md#unlocks))
 
 ## Repo
 - built: every project is on Minecraft 26.4 ([§](build.md))
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
-- built: advancements for every mod, 140 in all, from one source file per mod ([§](advancements.md))
+- built: advancements for every mod, 159 in all, from one source file per mod ([§](advancements.md))
 - built: test world with stations for most features (the New Wing adds golems, ropes, the Glimmer, the wandering traders, lava fishing and Reworked Mining), and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)
 - built: the whole set's tick budget: a busy scene report and a milestone check ([§](quality/tick-budget.md))
 - built: the playtest mirror, `tools/probe.py`: the owner's world rebuilt from a seed and position, with a screenshot ([§](quality.md))
