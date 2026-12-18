@@ -736,6 +736,21 @@ public class TheBeginningGameTest {
 			helper.assertTrue(dropped.isRemoved() && beginning.getBlockState(pedestal).is(ModBlocks.TOTEM_STATUE), "the totem didn't go home after " + how);
 			StatueStacks.take(beginning, pedestal);
 		}
+		// Its holder dies, even keeping their inventory: it leaves them and stands home with its charge
+		beginning.setBlock(pedestal, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		ServerPlayer holder = TestSupport.survivalPlayer(helper);
+		ItemStack held = new ItemStack(ModItems.TOTEM_OF_UNENDING);
+		io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingCharge.set(held, 9);
+		holder.getInventory().setItem(3, held);
+		var keep = net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY;
+		boolean keptBefore = level.getGameRules().get(keep);
+		level.getGameRules().set(keep, true, level.getServer());
+		holder.die(level.damageSources().generic());
+		level.getGameRules().set(keep, keptBefore, level.getServer());
+		helper.assertTrue(holder.getInventory().countItem(ModItems.TOTEM_OF_UNENDING) == 0, "the dead holder kept the totem");
+		ItemStack home = StatueStacks.take(beginning, pedestal);
+		helper.assertTrue(beginning.getBlockState(pedestal).is(ModBlocks.TOTEM_STATUE) && home != null
+				&& io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingCharge.get(home) == 9, "the totem didn't go home with its charge: " + home);
 		beginning.setBlock(pedestal, wasOnPedestal, Block.UPDATE_ALL);
 		helper.succeed();
 	}

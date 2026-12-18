@@ -27,7 +27,7 @@ The **Totem of Keeping** is an artifact that saves its holder's belongings once,
 - Works from anywhere in the player's inventory, not only from a hand.
 - When the player dies:
   - One Totem of Keeping is used up.
-  - The player keeps every item, all armor and their experience levels, as with the `keep_inventory` game rule. Nothing drops.
+  - The player keeps every item, all armor and their experience levels, as with the `keep_inventory` game rule. Nothing drops. The one exception is the [[Totem of Unending]], which always goes back to its pedestal when its holder dies.
   - Where the player died, the Totem of Undying's burst of particles and its sound play.
   - After respawning, the player sees the Totem of Keeping fill the screen and hears the totem sound.
 - With the `keep_inventory` game rule already on, the totem is not used.
