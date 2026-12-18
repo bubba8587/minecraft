@@ -34,9 +34,13 @@ A golden-yellow Allay that follows its owner into dark places, finds an open spo
 
 Being hit, a threat nearby, rain or water: in every state it takes any damage and carries on with what it was doing (owner, 2026-12-04: the fear mechanic was removed to keep it simple).
 
+## Wild Glimmers
+
+Ownerless Glimmers that live in The Beginning ([Wild Glimmers](../totems-artifacts/the-beginning.md#wild-glimmers)). The same mind with no owner: they look for a spot near themselves and settle and light it as any Glimmer does, without waiting for the dark, and never listen to a player (no owner, right-click does nothing). They can't be hurt (vanilla's permanent invulnerability: `/kill` and creative players still remove them), pushed, leashed or taken through a portal. `GlimmerEntity.makeWild`, saved as `Wild`; spawned through `api/WildGlimmers`.
+
 ## As built
 
-- Entity `bubbas_world_tweaks:glimmer`, `glimmer.GlimmerEntity`, `glimmer.GlimmerLights` (lights waiting for their chunk to load) (a `PathfinderMob` with the Allay's flying speed 0.1 and speed modifiers 1.75 following and 2.25 catching up, the Allay's own two), `glimmer.Glimmers`. Every number is `GLIMMER_*` in `WorldTweaksTuning`.
+- Entity `bubbas_world_tweaks:glimmer`, `glimmer.GlimmerEntity` (wild Glimmers: `makeWild`, `api/WildGlimmers`), `glimmer.GlimmerLights` (lights waiting for their chunk to load) (a `PathfinderMob` with the Allay's flying speed 0.1 and speed modifiers 1.75 following and 2.25 catching up, the Allay's own two), `glimmer.Glimmers`. Every number is `GLIMMER_*` in `WorldTweaksTuning`.
 - Client: `client/glimmer/GlimmerRenderer` on vanilla's `AllayModel`; four stage textures recoloured from the vanilla Allay (16x) and the Faithful 32x Allay (32x) by `tools/glimmer-textures.py`.
 - Tests: `GlimmerGameTest` (`searchesRoundItsSpotThenSettlesAndKeepsItsLightWhenToldToStay`, `settledGlimmerRampsLightTo15AndClearsWhenToldToFollow`, `twoGlimmersNeverPickSpotsNearEachOther`, `aGlimmerStillLooksForASpotBesideAnotherGlimmersLight`, `aGlimmerThatChangesDimensionPutsOutItsOldLightAndForgetsItsSpot`, `aLightLetGoOfInAnUnloadedChunkGoesOutWhenItLoads`, `aGlimmerNeverTakesOverALightItDidNotPlace`, `openDarkSpaceOutscoresTightCorner`, `allayTransformsIntoGlimmer`), `GlimmerClientGameTest` (`-PclientTests=glimmer`).
 

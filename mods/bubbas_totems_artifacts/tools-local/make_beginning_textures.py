@@ -34,7 +34,7 @@ def write_png(path: Path, width: int, height: int, pixels: list[tuple[int, int, 
 
 
 def make_portal(size: int) -> list[tuple[int, int, int, int]]:
-	"""8-frame seamless shimmering pure-white portal animation, rendered natively at `size`."""
+	"""8-frame opaque brilliant-white portal animation, rendered natively at `size`."""
 	frames = 8
 	pixels: list[tuple[int, int, int, int]] = []
 	for f in range(frames):
@@ -43,18 +43,13 @@ def make_portal(size: int) -> list[tuple[int, int, int, int]]:
 			ny = (y / size) * math.tau
 			for x in range(size):
 				nx = (x / size) * math.tau
-				# Soft luminous swirl of pure white and pale Far-Shore ice-cyan
+				# Brilliant solid white, the faintest moving sheen
 				w1 = math.sin(nx + ny + phase)
 				w2 = math.cos(nx * 2.0 - ny + phase)
-				w3 = math.sin((nx - ny) * 2.0 - phase)
-				val = 0.5 + 0.22 * w1 + 0.16 * w2 + 0.12 * w3
+				val = 0.5 + 0.3 * w1 + 0.2 * w2
 				val = max(0.0, min(1.0, val))
-				# Bright luminous white core with subtle cyan-teal iridescence
-				r = int(218 + 37 * val)
-				g = int(240 + 15 * val)
-				b = int(246 + 9 * val)
-				a = int(205 + 45 * val)
-				pixels.append((min(255, r), min(255, g), min(255, b), min(255, a)))
+				v = int(250 + 5 * val)
+				pixels.append((v, v, v, 255))
 	return pixels
 
 

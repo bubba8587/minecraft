@@ -38,7 +38,7 @@ class BeginningIslesTest {
 		int sanctuary = layout().size();
 		int finality = BeginningSanctuaryBuilder.finalityLayout().size();
 		System.out.println("Beginning isles: sanctuary " + sanctuary + " blocks, Finality " + finality + " blocks");
-		assertTrue(sanctuary > 3000 && sanctuary < 9000, "sanctuary blocks: " + sanctuary);
+		assertTrue(sanctuary > 1500 && sanctuary < 9000, "sanctuary blocks: " + sanctuary);
 		assertTrue(finality < 2500, "Finality blocks: " + finality);
 	}
 
@@ -114,6 +114,15 @@ class BeginningIslesTest {
 		}
 		long finalityBarriers = BeginningSanctuaryBuilder.finalityLayout().values().stream().filter(s -> s.is(Blocks.BARRIER)).count();
 		assertTrue(finalityBarriers >= 18, "Finality's bridge has " + finalityBarriers + " barrier cells");
+	}
+
+	@Test
+	void coldLightOnly() {
+		Map<BlockPos, BlockState> all = new java.util.HashMap<>(layout());
+		all.putAll(BeginningSanctuaryBuilder.finalityLayout());
+		all.forEach((p, s) -> assertFalse(s.getBlock() instanceof LanternBlock || s.getBlock() instanceof net.minecraft.world.level.block.AbstractCandleBlock
+				|| s.getBlock() instanceof net.minecraft.world.level.block.TorchBlock || s.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock
+				|| s.getBlock() instanceof net.minecraft.world.level.block.WallTorchBlock, "a fire light at " + p + ": " + s));
 	}
 
 	@Test

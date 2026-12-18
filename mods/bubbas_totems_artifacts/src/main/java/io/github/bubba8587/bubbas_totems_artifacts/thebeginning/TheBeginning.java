@@ -75,6 +75,7 @@ public final class TheBeginning {
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
 			if (BeginningTuning.isBeginning(level)) {
 				BeginningSelfHeal.tick(level);
+				BeginningGlimmers.tick(level);
 			} else {
 				BeginningState state = BeginningState.get(level.getServer());
 				state.removeExpiredTempPortals(level.dimension().identifier(), level.getGameTime(), pos -> {

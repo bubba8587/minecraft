@@ -92,6 +92,7 @@ This repo and its agents use a lot of invented words whose meaning otherwise liv
 - **Rune panel**: the 2 x 2 or 3 x 3 grid of polished tuff on a named relic vault's back wall; chiselling the relic's runes (shown on its map) into it opens the vault's vaults. (`relic/RunePanel`, `specs/totems-artifacts/relics.md`)
 - **Ward link / warding loop**: two Warding statues 12-40 blocks apart link into a wall monsters can't cross; links that close a loop ward everything inside. Right-click a statue to see its links. (`warding/WardLinks`, `specs/totems-artifacts/warding.md`)
 - **Warding statues in crypts**: with Totems & Artifacts, a Totem of Warding statue in most crypt wings keeps its sleepers asleep until it is broken. (`CryptYardPiece.wardStatues`, `specs/graveyards.md`)
+- **Wild Glimmer**: an ownerless Glimmer living round The Beginning's plaza; it settles and lights like any Glimmer but ignores players. (`api/WildGlimmers`, `thebeginning/BeginningGlimmers`, `specs/world-tweaks/glimmer.md`)
 - **Will-o'-wisps**: faint soul-fire particles that hint the way to an unfound yard and drift over its graves at night; they stop for a player once they've walked into it. (`grave/Wisps`, `specs/graveyards.md`)
 
 ## Reworked Mobs: camps and outposts

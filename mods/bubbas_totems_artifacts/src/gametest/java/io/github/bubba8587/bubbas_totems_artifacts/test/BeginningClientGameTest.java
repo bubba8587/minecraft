@@ -88,6 +88,11 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			shot(context, server, 5.5, BeginningTuning.PLAZA_Y - 1.0, 17.5 - 36.0, 120.0F, 2.0F, "beginning-bridge");
 			// Walking out: the bridge's visible segments and the barrier gaps between them
 			shot(context, server, 0.5, BeginningTuning.PLAZA_Y + 2.6, -11.5, 180.0F, 12.0F, "beginning-bridge-gaps");
+			// Wild Glimmers settled and lit round the plaza (they arrive one a second and take a few seconds to settle)
+			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().connection.teleport(
+					9.5, BeginningTuning.PLAZA_Y + 5.0, 9.5, 135.0F, 20.0F));
+			context.waitTicks(300);
+			context.takeScreenshot("beginning-wild-glimmers");
 			// Each gate island from off its corner, a little below the deck
 			int d = BeginningTuning.GATE_DISTANCE;
 			shot(context, server, 10.5, BeginningTuning.PLAZA_Y + 2.0, -d + 11.5, 135.0F, 8.0F, "beginning-island-overworld");
@@ -118,7 +123,8 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 				BeginningSanctuary.onDimensionLinked(s, BeginningTuning.NETHER_ID, new BlockPos(0, 70, 0));
 				BeginningSanctuary.onDimensionLinked(s, BeginningTuning.END_ID, new BlockPos(0, 70, 0));
 				for (var plinth : BeginningSanctuaryBuilder.PLINTHS) {
-					beginning.setBlock(plinth.statuePos(), TotemStatueBlock.stateFor(plinth.type()), Block.UPDATE_ALL);
+					beginning.setBlock(plinth.statuePos(), plinth.type() == TotemType.SIFTING ? BeginningSanctuaryBuilder.siftingStatue()
+							: TotemStatueBlock.stateFor(plinth.type()), Block.UPDATE_ALL);
 					BeginningSanctuary.onStatuePlaced(beginning, plinth.statuePos(), plinth.type());
 				}
 				beginning.setBlock(BeginningSanctuaryBuilder.HEART_ALTAR_STATUE, TotemStatueBlock.stateFor(TotemType.BEGINNING), Block.UPDATE_ALL);

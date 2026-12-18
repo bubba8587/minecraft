@@ -7,7 +7,7 @@
 		{
 			"from": [0, 0, 6],
 			"to": [16, 16, 10],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"faces": {
 				"north": {"uv": [0, 0, 16, 16], "texture": "#portal"},

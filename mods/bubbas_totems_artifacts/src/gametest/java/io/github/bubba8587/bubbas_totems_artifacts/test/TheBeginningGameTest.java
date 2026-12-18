@@ -9,6 +9,8 @@ import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.ApparitionSpawner;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningGates;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningGlimmers;
+import io.github.bubba8587.bubbas_world_tweaks.glimmer.GlimmerEntity;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningPatterns;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder;
@@ -262,9 +264,9 @@ public class TheBeginningGameTest {
 		beginning.setBlock(plinth.plinthPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
 		// A slab placed onto a sanctuary slab (a double slab) comes back and the sanctuary slab stays
-		BlockPos slab = new BlockPos(0, BeginningTuning.PLAZA_Y - 1, -BeginningTuning.PLAZA_RADIUS - 4);
+		BlockPos slab = new BlockPos(2, BeginningTuning.PLAZA_Y, -BeginningTuning.PLAZA_RADIUS - 4);
 		BlockState slabState = BeginningSanctuaryBuilder.canonical(slab, false);
-		helper.assertTrue(slabState != null && slabState.getBlock() instanceof SlabBlock, "no sanctuary slab under the bridge: " + slabState);
+		helper.assertTrue(slabState != null && slabState.getBlock() instanceof SlabBlock, "no sanctuary slab on the bridge's lip: " + slabState);
 		net.minecraft.world.item.Item slabItem = slabState.getBlock().asItem();
 		beginning.setBlock(slab, slabState.setValue(SlabBlock.TYPE, SlabType.DOUBLE), Block.UPDATE_ALL);
 		BeginningSelfHeal.onPlayerPlaced(beginning, slab, player, new ItemStack(slabItem));
@@ -415,8 +417,8 @@ public class TheBeginningGameTest {
 		int details = 0;
 		for (var e : BeginningSanctuaryBuilder.sanctuaryLayout().entrySet()) {
 			BlockState s = e.getValue();
-			if (s.is(Blocks.POINTED_DRIPSTONE) || s.is(Blocks.LANTERN) || s.is(Blocks.IRON_CHAIN) || s.is(Blocks.HANGING_ROOTS)
-					|| s.is(Blocks.WEEPING_VINES) || s.is(Blocks.CANDLE) || s.is(Blocks.CHORUS_FLOWER)) {
+			if (s.is(Blocks.POINTED_DRIPSTONE) || s.is(Blocks.PEARLESCENT_FROGLIGHT) || s.is(Blocks.IRON_CHAIN) || s.is(Blocks.HANGING_ROOTS)
+					|| s.is(Blocks.WEEPING_VINES) || s.is(Blocks.CHORUS_FLOWER)) {
 				details++;
 				helper.assertTrue(beginning.getBlockState(e.getKey()).is(s.getBlock()), "a detail popped off at " + e.getKey() + ": "
 						+ beginning.getBlockState(e.getKey()));
@@ -424,7 +426,7 @@ public class TheBeginningGameTest {
 		}
 		helper.assertTrue(details > 40, "only " + details + " details");
 
-		// A player breaking a pier leaves its lantern hanging (no shape update, so nothing pops off or drops) until it heals
+		// A player breaking a pier leaves its froglight hanging (no shape update, so nothing pops off or drops) until it heals
 		BlockPos chain = BeginningSanctuaryBuilder.sanctuaryLayout().entrySet().stream()
 				.filter(e -> e.getValue().is(Blocks.IRON_CHAIN) && BeginningSanctuaryBuilder.canonical(e.getKey().above(), false) != null
 						&& !BeginningSanctuaryBuilder.canonical(e.getKey().above(), false).is(Blocks.IRON_CHAIN))
@@ -536,7 +538,8 @@ public class TheBeginningGameTest {
 		if (beginning != null) {
 			BeginningSanctuary.ensureReady(beginning);
 			for (var plinth : BeginningSanctuaryBuilder.PLINTHS) {
-				beginning.setBlock(plinth.statuePos(), TotemStatueBlock.stateFor(plinth.type()), Block.UPDATE_ALL);
+				beginning.setBlock(plinth.statuePos(), plinth.type() == TotemType.SIFTING ? BeginningSanctuaryBuilder.siftingStatue()
+						: TotemStatueBlock.stateFor(plinth.type()), Block.UPDATE_ALL);
 				BeginningSanctuary.onStatuePlaced(beginning, plinth.statuePos(), plinth.type());
 			}
 			beginning.setBlock(BeginningSanctuaryBuilder.HEART_ALTAR_STATUE, TotemStatueBlock.stateFor(TotemType.BEGINNING), Block.UPDATE_ALL);
@@ -565,5 +568,44 @@ public class TheBeginningGameTest {
 		}
 		apparition.discard();
 		helper.succeed();
+	}
+
+	/** Wild Glimmers: one appears over the plaza, settles with a normal light, and ignores a player's right-click. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 600)
+	public void wildGlimmersSettleAndIgnorePlayers(GameTestHelper helper) {
+		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		BeginningSanctuary.ensureReady(beginning);
+		int[][] chunks = {{-1, -1}, {0, -1}, {-1, 0}, {0, 0}};
+		for (int[] c : chunks) {
+			beginning.setChunkForced(c[0], c[1], true);
+		}
+		net.minecraft.world.phys.AABB plaza = new net.minecraft.world.phys.AABB(new BlockPos(0, BeginningTuning.PLAZA_Y, 0)).inflate(24);
+		java.util.function.Supplier<List<GlimmerEntity>> wild = () -> beginning.getEntitiesOfClass(GlimmerEntity.class, plaza, g -> g.isAlive() && g.isWild());
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					BeginningGlimmers.topUp(beginning);
+					helper.assertTrue(!wild.get().isEmpty(), "no wild Glimmer yet");
+				})
+				.thenWaitUntil(() -> {
+					GlimmerEntity g = wild.get().getFirst();
+					helper.assertTrue(g.state() == GlimmerEntity.State.SETTLED && g.lightStage() == 3 && g.litPos() != null
+							&& beginning.getBlockState(g.litPos()).is(Blocks.LIGHT), "not settled and lit yet: " + g.state());
+				})
+				.thenExecute(() -> {
+					GlimmerEntity g = wild.get().getFirst();
+					ServerPlayer player = helper.makeMockServerPlayerInLevel();
+					g.interact(player, InteractionHand.MAIN_HAND, g.position());
+					helper.assertTrue(g.state() == GlimmerEntity.State.SETTLED && g.ownerUuid() == null, "a wild Glimmer listened to a player: " + g.state());
+					player.discard();
+					wild.get().forEach(net.minecraft.world.entity.Entity::discard);
+					for (int[] c : chunks) {
+						beginning.setChunkForced(c[0], c[1], false);
+					}
+				})
+				.thenSucceed();
 	}
 }

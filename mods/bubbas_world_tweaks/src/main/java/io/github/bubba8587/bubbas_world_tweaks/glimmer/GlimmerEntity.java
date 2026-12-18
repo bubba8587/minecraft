@@ -63,7 +63,7 @@ public class GlimmerEntity extends PathfinderMob {
 
 	private final Phases<State> mind = Phases.of("glimmer", State.class)
 			.random(new SplittableRandom(this.random.nextLong()))
-			.openEnded(State.FOLLOWING, "follows its owner until they stop somewhere dark")
+			.openEnded(State.FOLLOWING, "follows its owner until they stop somewhere dark; a wild one settles by itself")
 			.limit(State.APPROACHING, WorldTweaksTuning.GLIMMER_APPROACH_MAX_TICKS, State.FOLLOWING)
 			.then(State.SEARCHING, WorldTweaksTuning.GLIMMER_FLIT_MIN_TICKS, WorldTweaksTuning.GLIMMER_FLIT_MAX_TICKS, State.SETTLED)
 			.openEnded(State.SETTLED, "lights its spot until its owner leaves")
@@ -81,6 +81,7 @@ public class GlimmerEntity extends PathfinderMob {
 	private int flitTicks;
 	private int lookTicks;
 	private int lookCooldown;
+	private boolean wild;
 
 	public GlimmerEntity(EntityType<? extends GlimmerEntity> type, Level level) {
 		super(type, level);
@@ -182,6 +183,32 @@ public class GlimmerEntity extends PathfinderMob {
 		this.ownerUuid = uuid;
 	}
 
+	/** Makes this a wild Glimmer: no owner, settles by itself, ignores players. */
+	public void makeWild() {
+		this.wild = true;
+		this.ownerUuid = null;
+		this.setPermanentlyInvulnerable(true);
+	}
+
+	public boolean isWild() {
+		return this.wild;
+	}
+
+	@Override
+	public boolean isPushable() {
+		return !isWild() && super.isPushable();
+	}
+
+	@Override
+	public boolean canBeLeashed() {
+		return !isWild() && super.canBeLeashed();
+	}
+
+	@Override
+	public boolean canUsePortal(boolean ignorePassenger) {
+		return !isWild() && super.canUsePortal(ignorePassenger);
+	}
+
 	public @Nullable BlockPos litPos() {
 		return this.litPos;
 	}
@@ -221,7 +248,7 @@ public class GlimmerEntity extends PathfinderMob {
 
 	@Override
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-		if (hand != InteractionHand.MAIN_HAND) {
+		if (hand != InteractionHand.MAIN_HAND || isWild()) {
 			return InteractionResult.PASS;
 		}
 		if (this.level().isClientSide()) {
@@ -331,7 +358,7 @@ public class GlimmerEntity extends PathfinderMob {
 		}
 		if (still && this.searchCooldown <= 0) {
 			this.searchCooldown = WorldTweaksTuning.GLIMMER_SEARCH_GAP_TICKS;
-			if (server.getMaxLocalRawBrightness(BlockPos.containing(origin)) <= WorldTweaksTuning.GLIMMER_DARK_LIGHT || litByAGlimmer(server, origin)) {
+			if (this.wild || server.getMaxLocalRawBrightness(BlockPos.containing(origin)) <= WorldTweaksTuning.GLIMMER_DARK_LIGHT || litByAGlimmer(server, origin)) {
 				this.targetPos = findBestSettleSpot(server, origin);
 				if (this.targetPos != null) {
 					this.setState(State.APPROACHING, "owner stopped in the dark");
@@ -652,6 +679,9 @@ public class GlimmerEntity extends PathfinderMob {
 		if (this.targetPos != null) {
 			output.store("TargetPos", BlockPos.CODEC, this.targetPos);
 		}
+		if (this.wild) {
+			output.putBoolean("Wild", true);
+		}
 	}
 
 	@Override
@@ -670,5 +700,6 @@ public class GlimmerEntity extends PathfinderMob {
 		this.ownerUuid = input.read("Owner", UUIDUtil.CODEC).orElse(null);
 		this.litPos = input.read("LitPos", BlockPos.CODEC).orElse(null);
 		this.targetPos = input.read("TargetPos", BlockPos.CODEC).orElse(null);
+		this.wild = input.getBooleanOr("Wild", false);
 	}
 }

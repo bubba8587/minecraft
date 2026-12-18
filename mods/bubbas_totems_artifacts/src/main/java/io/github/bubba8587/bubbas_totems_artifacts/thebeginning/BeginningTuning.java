@@ -57,6 +57,9 @@ public final class BeginningTuning {
 	public static final int APPARITION_MIN_DIST = 10;
 	public static final int APPARITION_MAX_DIST = 22;
 
+	/** Wild Glimmers kept living round the plaza. */
+	public static final int WILD_GLIMMERS = 5;
+
 	/** Weathered Ruined Gates in the Overworld. */
 	public static final int WEATHERED_GATE_MIN_RUNES = 5;
 	public static final int WEATHERED_GATE_MAX_RUNES = 7;

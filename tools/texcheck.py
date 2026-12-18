@@ -126,8 +126,19 @@ def model_uv_clashes():
     return out
 
 
+# Model keys 26.4 no longer reads: "shade" became "shade_direction_override".
+def dead_model_keys():
+    out = []
+    for f in sorted((ROOT / "mods").glob("*/src/main/resources/**/models/**/*.json")):
+        if '"shade"' in f.read_text(encoding="utf-8"):
+            out.append(f"{f.relative_to(ROOT).as_posix()}: \"shade\" is ignored in 26.4; use \"shade_direction_override\": \"up\"")
+    return out
+
+
 def main(names):
     problems, checked = [], []
+    for hit in dead_model_keys():
+        problems.append(f"dead model key (specs/textures.md): {hit}")
     for hit in model_uv_clashes():
         problems.append(f"entity model boxes share a texture offset (specs/textures.md): {hit}")
     for hit in upscale_scripts():
