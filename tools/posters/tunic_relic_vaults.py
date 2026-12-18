@@ -12,7 +12,8 @@ Every picture and cipher line is true to specs/totems-artifacts/relics.md and ch
               two vault blocks, the sitting guard;
   links      the Chisel and its runes (Wander's rune sites, Scuttler stations), the pedestal's statue and gemmed
               weapon (Totems, Gems), the sitting guard (the Sleeping Dead), the crypt vault behind a noble crypt
-              (Graveyards, in fog), the 64 names (the checklist);
+              (Graveyards, in fog), the 64 names (the checklist); under the Chisel a rune face "×14" and on the
+              pedestal's "[BEGINNING]" a tab, both to the Beginning (its gates' 14 runes; its statue's plinth);
   secret      the held map shows the code in its top-left corner, faded (RelicMapRunesMixin); carve it with the Chisel,
               some runes already carved; all right, the runes light and each vault opens once per player; trial keys
               don't fit; the pedestal prize is free to take; only grand vaults may hold the Beginning or the End.
@@ -34,13 +35,15 @@ import book  # noqa: E402
 import guidekit as gk  # noqa: E402
 from guidekit import REPO  # noqa: E402
 import vanilla_jar  # noqa: E402
+from poses_treasures import rune_face  # noqa: E402
 from sga import _sga_img_tag  # noqa: E402
 from tunic_gems import _tint_gem_uri  # noqa: E402,F401  (kept importable for other spreads)
 
 NOTES: list = []
 PAGES = book.pages("relic_vaults")
 LINKS = {"crypt_vault": "graveyards", "vault_guard": "undead", "vault_weapon_gems": "gems", "pedestal_statue": "totems",
-         "rune_sites": "wander", "scuttler_runes": "scuttler", "crypt_shreds": "graveyards", "camp_shreds": "camps", "fabricator_shreds": "fabricators", "cairn_shreds": "endermen"}
+         "rune_sites": "wander", "scuttler_runes": "scuttler", "crypt_shreds": "graveyards", "camp_shreds": "camps", "fabricator_shreds": "fabricators", "cairn_shreds": "endermen",
+         "gate_runes": "beginning", "grand_pedestal_plinth": "beginning"}
 TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 WA_TEX = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures/item"
 
@@ -409,7 +412,8 @@ def build_html() -> str:
       <div class="abs" style="left:178px; top:106px; z-index:7;">{sparkle("#5FD0E8", 16)}</div>
       <div class="abs" style="left:46px; top:232px;">{page_tab(book.page("totems"))}</div>
       <div class="abs" style="left:178px; top:232px;">{page_tab(book.page("gems"))}</div>
-      <div class="abs" style="left:14px; top:262px;">{gk.cipher(["FREE TO TAKE", "ONLY A [/9] MAY HOLD", "[BEGINNING] OR [END]"], deep)}</div>''')}
+      <div class="abs" style="left:14px; top:262px;">{gk.cipher(["FREE TO TAKE", "ONLY A [/9] MAY HOLD", "[BEGINNING] OR [END]"], deep)}</div>
+      <div class="abs" style="left:212px; top:316px;">{page_tab(book.page("beginning"))}</div>''')}
 
     {gk.card(56, c1, 806, 300, "CARVE THE CODE", f'<img class="px" src="{chisel}" style="width:24px;" />', overflow=True, body=f'''
       <div class="abs" style="left:22px; top:50px;">{gk.cipher(["THE [MAP] IN YOUR HAND KNOWS IT", "SOME RUNES ARE CARVED ALREADY"], deep)}</div>
@@ -417,10 +421,11 @@ def build_html() -> str:
       <img class="abs px" src="{relic_map(runes=True)}" style="left:22px; top:160px; width:118px; transform:rotate(-4deg);" />
       <div class="abs" style="left:146px; top:204px;">{gk.arrow("#B9A88A", 40)}</div>
       <img class="abs" src="{found[0]}" style="left:192px; top:138px; width:142px;" />
-      <div class="abs" style="left:344px; top:150px; display:flex; flex-direction:column; align-items:center; gap:4px;">{gk.mouse(T)}<img class="px" src="{chisel}" style="width:40px;" />
+      <div class="abs" style="left:344px; top:136px; display:flex; flex-direction:column; align-items:center; gap:3px;">{gk.mouse(T)}<img class="px" src="{chisel}" style="width:40px;" />
         <div style="display:flex; align-items:center; gap:3px; margin-top:4px;"><img class="px" src="{wanderite}" style="width:20px;" />{page_tab(book.page("wander"))}</div>
-        <div style="display:flex; align-items:center; gap:3px;"><img class="px" src="{tex("block/sculk")}" style="width:20px; border:1.6px solid {ink};" />{page_tab(book.page("scuttler"))}</div></div>
-      <div class="abs" style="left:406px; top:204px;">{arrow}</div>
+        <div style="display:flex; align-items:center; gap:3px;"><img class="px" src="{tex("block/sculk")}" style="width:20px; border:1.6px solid {ink};" />{page_tab(book.page("scuttler"))}</div>
+        <div style="display:flex; align-items:center; gap:3px;"><img class="px" src="{_png_uri(rune_face("stone_bricks", "q", "carved"))}" style="width:20px; border:1.6px solid {ink};" /><span class="num" style="font-size:15px; color:{ink};">×14</span>{page_tab(book.page("beginning"))}</div></div>
+      <div class="abs" style="left:412px; top:194px;">{arrow}</div>
       <img class="abs" src="{solved[0]}" style="left:466px; top:138px; width:142px;" />
       <div class="abs" style="left:626px; top:204px;">{arrow}</div>
       <img class="abs px" src="{vault[0]}" style="left:688px; top:150px; width:96px;" />

@@ -13,7 +13,8 @@ Layers, all true to specs/soulfire.md, specs/world-tweaks/soulfire-lava.md, lava
              15 s cooldown, Ghost Puffer 3 s;
   secrets    ordinary fire never turns it orange; a Soulfire death skips the Totem of Undying and Keeping unless
              Soulguard; blazes change only in Soulfire Lava, not soul fire; bedrock holds a phasing player;
-  links      the Wither Captain's soul lava and helm, Keeping on the Totems page, the Stoker's fuel (LINKS).
+  links      the Wither Captain's soul lava and helm, Keeping on the Totems page, the Stoker's fuel; beside the Totem
+             of Undying a tiny plinth with a "?" and a tab to the Beginning (LINKS).
 """
 from __future__ import annotations
 
@@ -35,7 +36,8 @@ import vanilla_jar  # noqa: E402
 
 PAGES = book.pages("soulfire")
 LINKS = {"captain_soul_lava": "wither_captain", "captains_helm": "wither_captain", "keeping_soulfire": "totems",
-         "stoker_soul_lava": "stoker", "soul_lava_rod": "lava_fishing", "ghost_puffer_phasing": "lava_fishing"}
+         "stoker_soul_lava": "stoker", "soul_lava_rod": "lava_fishing", "ghost_puffer_phasing": "lava_fishing",
+         "undying_plinth": "beginning"}
 
 MOBS = REPO / "mods/bubbas_reworked_mobs/src/main/resources/assets/bubbas_reworked_mobs/textures"
 TWEAKS = REPO / "mods/bubbas_world_tweaks/src/main/resources/assets/bubbas_world_tweaks/textures"
@@ -199,6 +201,18 @@ def gutter_title() -> tuple[str, str]:
 
 # ---------- pages ----------
 
+def plinth_mark(n: int) -> str:
+    """A tiny plinth (chiseled stone bricks on gold, the Undying's), a faint totem shape on it, a "?" and a tab."""
+    totem = gk.item("totem_of_undying")
+    return (f'<div style="display:flex; flex-direction:column; align-items:center; gap:3px;">'
+            f'<div style="position:relative; width:24px; height:46px;">'
+            f'<img class="px" src="{totem}" style="position:absolute; left:2px; top:0; width:20px; filter:grayscale(1) brightness(.25); opacity:.55;" />'
+            f'<span style="position:absolute; left:24px; top:-6px; font:900 16px Liberation Serif; color:{T.ink};">?</span>'
+            f'<img class="px" src="{jar("block/chiseled_stone_bricks")}" style="position:absolute; left:0; top:18px; width:24px;" />'
+            f'<img class="px" src="{jar("block/gold_block", (0, 0, 16, 4))}" style="position:absolute; left:0; top:42px; width:24px; height:6px;" /></div>'
+            f'{page_tab(n)}</div>')
+
+
 def build_html() -> str:
     t = T
     I = {
@@ -296,6 +310,7 @@ def build_html() -> str:
           f'<div style="position:relative;"><div class="tile" style="background:{t.card}; border:2.4px solid {t.border};">{sprite(I["keeping"], 44)}</div>'
           f'<div style="position:absolute; left:11px; top:11px;">{cross(36)}</div></div>', page_tab(totems), gap=8)}</div>
       <div class="abs" style="left:18px; top:130px;">{row(sprite(I["soul_fire"], 40), plus(), sprite(I["book"], 40), arrow_d, sprite(I["totem"], 52), tick(30), gap=8)}</div>
+      <div class="abs" style="left:300px; top:112px;">{plinth_mark(book.page("beginning"))}</div>
       <div class="abs" style="left:18px; top:196px;">{gk.cipher(["WHAT SOUL FIRE TAKES", "NO [TOTEM] GIVES BACK"], DEEP)}</div>''')}
 
     <!-- the Eye of the Soul -->

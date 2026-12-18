@@ -17,6 +17,9 @@ reason to gather every totem. True to BeginningSanctuaryBuilder, BeginningPatter
              (a pocket gate for 30 s; a killing blow leaves 2 hearts, then 5 minutes of cooldown); its price drawn
              plainly: gem-armoured Apparitions, 2 at most within 32 blocks, dropping nothing.
 Never spelled out in plain English: the double-back, the fifth bridge, Unending's price.
+Halves of links (LINKS), small tabs only: each plinth to the page of its totem (Totems; Undying on Soulfire), Overworld to
+Wander (weathered gates), the altar's key row to the cairn's offering (Endermen) and the grand vault pedestal (Relic
+Vaults), the Chisel's ×14 to the rune panel (Relic Vaults), the Apparitions' gems to Infused Gems.
 """
 from __future__ import annotations
 
@@ -38,9 +41,10 @@ from tunic_front import engrave  # noqa: E402
 from tunic_gems import _tint_gem_uri  # noqa: E402
 
 PAGES = book.pages("beginning")
-LINKS = {"sanctuary_seen_first": "front"}
-PROPOSED_LINKS = {"ring_plinths": "totems", "undying_plinth": "soulfire", "gate_runes": "relic_vaults",
-                  "apparition_gems": "gems"}
+LINKS = {"sanctuary_seen_first": "front", "ring_plinths": "totems", "undying_plinth": "soulfire",
+         "gate_runes": "relic_vaults", "apparition_gems": "gems", "weathered_gates": "wander",
+         "heart_offering": "endermen", "grand_pedestal_plinth": "relic_vaults"}
+PROPOSED_LINKS: dict = {}
 NOTES = [
     Note("why won't this one open?", 500, 846,
          'specs/totems-artifacts/the-beginning.md "Sanctuary layout": South, the Sift, dormant until the Sift exists',
@@ -59,9 +63,9 @@ T = gk.Theme(
     trim="linear-gradient(to right,#256D7E,#D4A84A 50%,#256D7E)", corner="#96BCC4")
 
 # BeginningSanctuaryBuilder.PLINTHS (x, z) and the page of the totem each waits for
-PLINTHS = [("warding", 4, -7), ("keeping", 6, -5), ("gathering", 7, -3), ("fortification", 7, 3), ("growth", 6, 5),
-           ("seeking", 4, 7), ("end", -4, 7), ("herding", -6, 5), ("clear_skies", -7, 3), ("north_wind", -7, -3),
-           ("undying", -5, -6)]
+PLINTHS = [("warding", 3, -8), ("keeping", 6, -6), ("gathering", 8, -3), ("fortification", 8, 3), ("growth", 6, 6),
+           ("seeking", 3, 8), ("end", -6, 6), ("herding", -8, 3), ("clear_skies", -8, -3), ("north_wind", -6, -6),
+           ("undying", -3, -8)]   # the Sifting plinth (-3, 8) has its statue from the start: no tab
 # the top-down render: content centre and pixels per block (poses_beginning bg_sanctuary_top, orthoScale 70)
 MAP_HALF = 22.5
 
@@ -130,11 +134,10 @@ def gate_strip() -> str:
       <div class="abs" style="left:214px; top:112px; display:flex; flex-direction:column; align-items:center; gap:4px;">
         {sprite(gk.item("ender_eye"), 40)}{gk.arrow(T.accent, 50)}</div>
       {g(lit, 270)}
-      <div class="abs" style="left:466px; top:106px; display:flex; flex-direction:column; align-items:center; gap:4px;">
-        {sprite(ta("chisel"), 40)}<span class="num" style="font-size:20px;">×14</span>{gk.arrow(T.accent, 50)}</div>
+      <div class="abs" style="left:466px; top:92px; display:flex; flex-direction:column; align-items:center; gap:4px;">
+        {sprite(ta("chisel"), 40)}<span class="num" style="font-size:20px;">×14</span>{page_tab(book.pages("relic_vaults")[1])}{gk.arrow(T.accent, 50)}</div>
       {g(copy, 524)}
       <div class="abs" style="left:556px; top:252px;">{sprite(gk.item("ender_eye"), 26, "opacity:.9;")}</div>
-      <div class="abs" style="left:300px; top:250px; font:900 15px Liberation Sans; color:{T.head};">{page_tab(book.pages("relic_vaults")[1])}</div>
       <div class="abs" style="left:720px; top:76px; width:60px; display:flex; flex-direction:column; gap:10px; align-items:center;">
         <span class="keyn" style="background:#2B7A8C;">5</span><span style="font:900 16px Liberation Sans;">×</span><span class="keyn" style="background:#2B7A8C;">5</span>
         <span class="num" style="font-size:20px;">3×3</span></div>"""
@@ -173,12 +176,13 @@ def left_page() -> str:
       <div style="display:flex; align-items:center; gap:10px;">{gk.cipher(["FALL AND LAND IN THE MIDDLE"], T.deep)}</div>
     </div>
     <div class="edge" style="left:{mx + size / 2 - 58}px; top:{my - 36}px;">▲ OVERWORLD</div>
+    <div class="abs" style="left:{mx + size / 2 + 96}px; top:{my - 31}px; z-index:9;">{page_tab(book.page("wander"))}</div>
     <div class="edge" style="left:{mx + size - 30}px; top:{my + size / 2 + 26}px;">NETHER ▶</div>
     <div class="edge" style="left:{mx - 40}px; top:{my + size / 2 + 26}px;">◀ THE END</div>
     <div class="edge" style="left:{mx + size / 2 - 16}px; top:{my + size + 14}px; background:#6A7A7E;">▼ ?</div>
-    <div class="abs" style="left:{mx + size - 166}px; top:{my + 18}px; z-index:9; background:{T.card}; border:2.4px solid {T.border};
+    <div class="abs" style="left:{mx + size - 250}px; top:{my + 18}px; z-index:9; background:{T.card}; border:2.4px solid {T.border};
       border-radius:8px; padding:6px 12px;">
-      <div style="display:flex; align-items:center; gap:10px;"><span class="keyn">1</span>{key}</div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="keyn">1</span>{key}{page_tab(book.pages("endermen")[1])}{page_tab(book.pages("relic_vaults")[1])}</div>
       <div style="display:flex; align-items:center; gap:10px;"><span class="keyn">2</span>{gk.cipher(["ONE EACH"], T.deep)}</div>
     </div>
     <img class="abs" src="{_uri(engrave(gk.RENDERS / "bg_sanctuary_bird.png", width=190))}" style="left:640px; top:28px; width:190px; z-index:6; opacity:.85;" />
@@ -224,7 +228,7 @@ def right_page() -> str:
           <ellipse cx="220" cy="100" rx="200" ry="86" fill="none" stroke="#C9B6E4" stroke-width="2.4" stroke-dasharray="8 6"/></svg>
         <div class="abs" style="left:338px; top:60px;">{sprite(ta("totem_of_unending"), 56)}</div>
         <div class="abs" style="left:300px; top:20px; font:900 22px Liberation Sans; color:#E6DAF6;">32</div>
-        <div class="abs" style="left:134px; top:24px; display:flex; flex-direction:column; gap:4px;">{gems}</div>
+        <div class="abs" style="left:134px; top:20px; display:flex; flex-direction:column; align-items:center; gap:4px;">{gems}{page_tab(book.page("gems"), ink="#E6DAF6")}</div>
         <div class="abs" style="left:444px; top:110px; font:900 26px Liberation Sans; color:#E6DAF6;">×2</div>
         <div class="abs" style="left:540px; top:100px; width:44px; height:44px; background:#8B8B8B; border:3px solid #373737;
           display:flex; align-items:center; justify-content:center; font:900 22px Liberation Sans; color:#373737;">0</div>

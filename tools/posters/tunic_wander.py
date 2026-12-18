@@ -12,6 +12,8 @@ It teaches and hints only by showing; every line is true to specs/wanderings/ (R
              (structures.md), drawn dark with a "?" and a tab to the Sleeping Dead;
   down deep  a cave rune pattern: runes repeat along the stone, one face blank, carved with the Chisel (sites.md), with
              a tab to the Relic Vaults' rune panel;
+  far off    a weathered gate in fog behind the summit: a crumbled 5-wide frame, a few rune stones standing, a "?" in
+             its empty opening and an arrow box to the Beginning (WeatheredGatePiece; poses_fragments);
   visitors   the Wandering Trader, Explorer, Apothecary and Drover each show 3 Wanderite trades per visit; the Explorer's
              and Apothecary's real rows and prices (visitors.md "Wanderite trades"), the other two "???"; the
              Apothecary's gems 3 and 4, with a tab to Infused Gems.
@@ -35,10 +37,12 @@ from guidekit import REPO  # noqa: E402
 import vanilla_jar  # noqa: E402
 from poses_treasures import rune_face  # noqa: E402
 from tunic_gems import SPEED, _tint_gem_uri  # noqa: E402
+from tunic_relic_vaults import arrow_box  # noqa: E402
 
 NOTES: list = []
 PAGES = book.pages("wander")
-LINKS = {"rune_sites": "relic_vaults", "apothecary_gems": "gems", "flagpole_dead": "undead", "post_wanderers": "camps", "wanderite_beacon_base": "beacons_mining"}
+LINKS = {"rune_sites": "relic_vaults", "apothecary_gems": "gems", "flagpole_dead": "undead", "post_wanderers": "camps", "wanderite_beacon_base": "beacons_mining",
+         "weathered_gates": "beginning"}
 TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 
 WA = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
@@ -237,6 +241,21 @@ def rune_wall() -> str:
     return f'<div style="position:relative;">{tiles(cells, 6, 3, s)}{grid}</div>'
 
 
+def weathered_gate() -> str:
+    """A Weathered Ruined Gate far off in fog: the render faded, a "?" in its opening, an arrow box to the Beginning."""
+    uri, (w, h) = gk.render("fr_weathered_gate")
+    gw = 112
+    gh = round(gw * h / w)
+    card = "252,250,245"
+    return (f'<div class="abs" style="left:0; top:0; width:160px; height:{gh + 60}px;">'
+            f'<img src="{uri}" style="position:absolute; left:18px; top:44px; width:{gw}px; opacity:.72; filter:grayscale(.25);" />'
+            f'<div style="position:absolute; left:-6px; top:30px; width:{gw + 48}px; height:{gh + 30}px;'
+            f' background:radial-gradient(ellipse 60% 60% at 50% 50%, rgba({card},0) 40%, rgba({card},.6) 72%, rgba({card},1) 100%);"></div>'
+            f'<div style="position:absolute; left:{18 + gw * 0.47:.0f}px; top:{44 + gh * 0.12:.0f}px; font:400 30px/1 Oranienbaum, serif; color:{T.ink}; opacity:.7;">?</div>'
+            f'<div style="position:absolute; left:0; top:0; transform:scale(.72); transform-origin:0 0;">{arrow_box(book.page("beginning"), "FAR")}</div>'
+            '</div>')
+
+
 def build_html() -> str:
     deep, ink = T.deep, T.ink
     wanderite = gk.b64(WA / "item/wanderite.png")
@@ -291,6 +310,7 @@ def build_html() -> str:
     right = f"""
     {gk.card(56, 44, 395, 590, "SUMMIT", px(gk.item("lantern"), 22), body=f'''
       <div class="abs" style="left:26px; top:70px;">{flagpole()}</div>
+      <div class="abs" style="left:14px; top:46px;">{weathered_gate()}</div>
       <div class="abs" style="left:22px; top:456px;">{gk.cipher(["ON THE HIGHEST HILLTOPS", "A POLE HAS LOST ITS LIGHT", "SOMEONE OFTEN RESTS BESIDE IT"], deep)}</div>''')}
     {gk.card(467, 44, 395, 590, "DEEP", px(gk.b64(TA_TEX / "chisel.png"), 22), alt=True, overflow=True, body=f'''
       <div class="abs" style="left:0; top:40px; width:390px; height:398px; background:#1D1B22;"></div>

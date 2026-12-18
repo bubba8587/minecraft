@@ -16,7 +16,7 @@ A spread that teaches and invents no mystery; every line is true to specs/effect
   flaws       a fermented spider eye swaps a gem's drawback and its main, a grade weaker; the grindstone hands gems
               back, broken gear drops them;
   links       halves only (LINKS): where gems are found (the Apothecary for 3 or 4 Wanderite, the noble dead's
-              finery, a relic vault's pedestal weapon), shards ×4 for Base Power VI, a worn Silence gem and the
+              finery, a relic vault's pedestal weapon; an Apparition in shadow with a "?", seen wearing them), shards ×4 for Base Power VI, a worn Silence gem and the
               sleepers' noise meter.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ sys.path.insert(0, str(HERE))
 import book  # noqa: E402
 
 PAGES = book.pages("gems")
-LINKS = {"star_shards": "wither_captain", "noble_gems": "graveyards", "vault_weapon_gems": "relic_vaults",
+LINKS = {"apparition_gems": "beginning", "star_shards": "wither_captain", "noble_gems": "graveyards", "vault_weapon_gems": "relic_vaults",
          "silence_gem": "undead", "apothecary_gems": "wander", "lava_treasure_gems": "lava_fishing",
          "blindness_creeper": "creepers_drowned",
          "gems_in_beacons": "beacons_mining", "haste_mining": "beacons_mining"}
@@ -162,6 +162,19 @@ def found_row(T, gem_uri: str) -> str:
             f'{apothecary}{noble}{weapon}{lava}</div>')
 
 
+def apparition_mark(T, gem_uri: str) -> str:
+    """Seen wearing gems, never dropping them: an Apparition's shape in shadow, a glint, a "?" and a tab to the Beginning."""
+    import guidekit as gk
+    from tunic_totems import page_tab
+    uri = gk.render("bg_apparition")[0]
+    return (f'<div class="abs" style="left:792px; top:368px; display:flex; align-items:flex-end; gap:4px;">'
+            f'<div style="position:relative; width:32px; height:56px;">'
+            f'<img src="{uri}" style="position:absolute; left:0; top:0; width:32px; filter:grayscale(1) brightness(.22) contrast(1.3); opacity:.8;" />'
+            f'<img class="px" src="{gem_uri}" style="position:absolute; left:13px; top:20px; width:9px; filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff);" />'
+            f'<span style="position:absolute; left:34px; top:-6px; font:900 20px Liberation Serif; color:{T.ink};">?</span></div>'
+            f'{page_tab("beginning", T.ink)}</div>')
+
+
 def build_html() -> str:
     import guidekit as gk
     T = gk.Theme(
@@ -219,6 +232,7 @@ def build_html() -> str:
     {icon_banner(T, gem_speed)}
     {gk.blurb("INFUSED GEM", "A potion pressed into stone. It never wears off.", 56, 162, 470)}
     {found_row(T, _tint_gem_uri("gem", (255, 255, 255)))}
+    {apparition_mark(T, _tint_gem_uri("gem", (255, 255, 255)))}
     <svg class="abs" style="left:0; top:0;" width="918" height="1172" viewBox="0 0 918 1172">
       <circle cx="736" cy="270" r="104" fill="#E4F2F6" stroke="{T.accent}" stroke-width="2.2" stroke-dasharray="10,7"/>
     </svg>

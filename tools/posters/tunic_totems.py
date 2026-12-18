@@ -15,7 +15,8 @@ Every line is true to specs/totems-artifacts/ (README, shared-mechanics, statues
               "Statue links"); the Clear Skies totem ends a storm with a lightning strike on its holder;
   links       halves only (LINKS), each in or beside its artifact's entry: Warding's pulse on sleepers, the Boss
               Piglin and the Wither Captain, its statue in crypt aisles; the Grave Talisman near sleepers; Keeping
-              and Soulfire; a statue on a relic vault's pedestal.
+              and Soulfire; a statue on a relic vault's pedestal; the Beginning's ring in miniature (a dot per plinth, a
+              "?", a tab to its page).
 """
 from __future__ import annotations
 
@@ -41,7 +42,7 @@ LINKS = {"warding_captain": "wither_captain", "warding_piglin": "boss_piglin", "
          "crypt_talisman": "graveyards", "camp_warding": "camps",
          "totems_in_beacons": "beacons_mining",
          "warding_spiders": "spiders_slimes",
-         "cairn_beginning": "endermen", "end_kin": "endermen"}
+         "cairn_beginning": "endermen", "end_kin": "endermen", "ring_plinths": "beginning"}
 
 NOTES: list = []
 
@@ -155,6 +156,21 @@ def entry(icon: str, name: str, does: str, found: str, aside: str = "", height: 
             f'<div style="opacity:.75;">{gk.cipher([found], (150, 112, 46))}</div></div>{aside}</div>')
 
 
+def ring_miniature(size: int = 44) -> str:
+    """The sanctuary's ring in miniature: a dot per plinth at its real spot round the altar's dot, a "?", a tab to the
+    Beginning (positions from poses_beginning.PLINTHS, the builder's own list, so the count follows the ring)."""
+    from poses_beginning import PLINTHS
+    spots = [(p[1], p[2]) for p in PLINTHS]
+    r = max(max(abs(x), abs(z)) for x, z in spots) * 1.12
+    c = size / 2
+    dots = "".join(f'<circle cx="{c + x / r * (c - 3):.1f}" cy="{c + z / r * (c - 3):.1f}" r="2.6" fill="{T.ink}"/>' for x, z in spots)
+    return (f'<div style="position:relative; display:flex; align-items:flex-end; gap:18px;">'
+            f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}">{dots}'
+            f'<circle cx="{c}" cy="{c}" r="3.6" fill="none" stroke="{T.ink}" stroke-width="1.8"/></svg>'
+            f'<span style="position:absolute; left:{size + 4}px; top:{c - 10:.0f}px; font:900 18px Liberation Serif; color:{T.ink};">?</span>'
+            f'{page_tab("beginning")}</div>')
+
+
 def catalog_entry(e: tuple[str, str, str, str]) -> str:
     """One artifact, and beside it the halves of what it meets on other pages."""
     tex, name = e[0], e[1]
@@ -164,6 +180,8 @@ def catalog_entry(e: tuple[str, str, str, str]) -> str:
         aside = (f'<div class="abs" style="left:236px; top:-6px; display:flex; align-items:center; gap:4px;">'
                  f'<img class="px" src="{face}" style="width:26px;" /><span class="num" style="font-size:22px; color:{T.ink};">?</span>'
                  f'{page_tab("endermen", late=True)}</div>')
+        if tex == "totem_of_the_beginning":
+            aside += f'<div class="abs" style="left:300px; top:42px;">{ring_miniature()}</div>'
         return entry(icon, *e[1:], aside=aside)
     if tex == "totem_of_keeping":
         soul = _uri(vanilla_jar.open_image("textures/block/soul_fire_0.png").convert("RGBA").crop((0, 0, 16, 16)))

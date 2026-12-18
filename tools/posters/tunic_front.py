@@ -5,9 +5,11 @@ book.pages("front")).
 
   p.2 Contents   a banner (a chapter's first page), the chapters and their pages from book.py's running order, as
                  TUNIC's p.2 lists them; an entry not built yet prints "???", and chapter VII prints "???" whole.
-  p.3 old book   sepia paper, an engraved picture and IM Fell English, as TUNIC's p.3: the sanctuary from above, as
-                 the Beginning's first entry finds it (BeginningSanctuaryBuilder: the plaza, 11 empty plinths at their
-                 real spots, the Heart Altar, four bridges to four gates, only the north one open, clouds below).
+  p.3 old book   sepia paper, an engraved picture and IM Fell English, as TUNIC's p.3: the sanctuary from high up at an
+                 angle, as the Beginning's first entry finds it (BeginningSanctuaryBuilder: the plaza, the empty plinths
+                 at their real spots, the Heart Altar, three bridges to three gates with only the north one open, the
+                 south bridge breaking off into the void, clouds below), drawn as line and hatching by
+                 poses_beginning.engraved_sanctuary.
                  Cipher only, no lore, no page tab: the reader can't get there yet. Its partner half is the plan on the
                  Beginning's own page (link sanctuary_seen_first).
 """
@@ -44,17 +46,15 @@ T = gk.Theme(
           " radial-gradient(ellipse 80% 40% at 50% 100%, rgba(170,198,226,.55), transparent 75%)"),
     trim="linear-gradient(to right,#B03A44,#D8A64A 50%,#B03A44)", corner="#A8B4C8")
 
-# A subject's line in the contents
-TITLES = {
-    "wander": "Wander", "camps": "Camps & Trader Posts", "creepers_drowned": "Creepers | Drowned",
-    "undead": "The Sleeping Dead", "graveyards": "Graveyards & Crypts", "relic_vaults": "Relic Vaults",
-    "spiders_slimes": "Spiders | Slime Geodes", "endermen": "Endermen & Cairns", "fabricators": "Ancient Fabricators",
-    "amethyst": "Amethyst Golem", "stoker": "Stoker Golem", "scuttler": "Scuttler Golem", "tether": "Tether Golem",
-    "boss_piglin": "Boss Piglin", "wither_captain": "Wither Captain", "soulfire": "Soulfire", "lava_fishing": "Lava Fishing",
-    "totems": "Totems & Artifacts", "gems": "Infused Gems", "beacons_mining": "Beacons | Mining",
-    "secrets": "Hidden Secrets", "checklists": "Seen It All", "memo": "Memo Pages",
-}
-HIDDEN_CHAPTER = "VII. The Beginning"
+# The contents, as TUNIC's p.2: a short board of things, a "MAPS" board of places, two loose lines; not every page is
+# listed, and a line given as None prints only in cipher. (title or None, cipher word, subject whose first page it gives)
+THINGS = [("Creepers & Drowned", "", "creepers_drowned"), ("The Sleeping Dead", "", "undead"), (None, "WEBS", "spiders_slimes"),
+          ("Helpers", "", "amethyst"), (None, "FIRE", "soulfire"), ("Totems & Artifacts", "", "totems"),
+          ("Infused Gems", "", "gems"), ("Beacons & Mining", "", "beacons_mining")]
+PLACES = [("The Wide World", "", "wander"), ("Graveyards", "", "graveyards"), ("Relic Vaults", "", "relic_vaults"),
+          ("Ancient Fabricator", "", "fabricators"), ("The Nether", "", "boss_piglin"), (None, "START", "beginning")]
+LOOSE = [("Hidden Secrets", "", "secrets"), ("Memo Pages", "", "memo")]
+HIDDEN = {"beginning"}   # listed in cipher with "??" for its page: the reader can't get there yet
 
 
 def fonts_css() -> str:
@@ -102,47 +102,44 @@ def engrave(render: Path, width: int = 900, spacing: int = 5) -> Image.Image:
 
 
 def contents() -> str:
-    """The chapters and their pages, two columns on a parchment card."""
-    chapters: dict[str, list[book.Entry]] = {}
-    for e in book.RUNNING:
-        if e.subject == "front":
-            continue
-        chapters.setdefault(e.chapter, []).append(e)
+    """Two boards on a parchment card, as TUNIC's p.2: things on the left, places under a MAPS ribbon on the right."""
+    entries = {e.subject: e for e in book.RUNNING}
+    ink = (42, 34, 48)
 
-    def line(name: str, page: str, dim: bool = False) -> str:
-        col = "#8A8090" if dim else T.ink
-        return (f'<div style="display:flex; justify-content:space-between; border-bottom:2px solid #B8AEA0; padding:5px 2px 2px;'
-                f' font:700 24px Liberation Sans; color:{col};"><span>{name}</span><span>{page}</span></div>')
+    def line(item, rule: str = "#B8AEA0") -> str:
+        title, word, subject = item
+        e = entries[subject]
+        built = e.status == "built"
+        page = "??" if subject in HIDDEN else (str(e.pages[0]) if built else "???")
+        name = (f'<span style="display:flex; align-items:center; height:26px;">{gk._sga_img_tag(word, ink, scale=3, opacity=0.9)}</span>'
+                if title is None else f"<span>{title if built else '???'}</span>")
+        return (f'<div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid {rule};'
+                f' padding:6px 2px 2px; font:700 24px Liberation Sans; color:{T.ink};">{name}<span>{page}</span></div>')
 
-    def block(chapter: str, entries: list[book.Entry]) -> str:
-        if chapter == HIDDEN_CHAPTER:
-            return f'<div style="margin-bottom:18px;"><div class="chap">???</div>{line("???", "??", True)}</div>'
-        rows = []
-        for e in entries:
-            built = e.status == "built"
-            rows.append(line(TITLES.get(e.subject, e.left) if built else "???", str(e.pages[0]) if built else "???", not built))
-        title = chapter.split(". ", 1)[-1] if chapter != "Back" else "At the Back"
-        num = chapter.split(". ", 1)[0] + "." if ". " in chapter else ""
-        return f'<div style="margin-bottom:18px;"><div class="chap">{num} {title}</div>{"".join(rows)}</div>'
-
-    items = list(chapters.items())
-    split = 4
-    col1 = "".join(block(c, es) for c, es in items[:split])
-    col2 = "".join(block(c, es) for c, es in items[split:])
+    things = "".join(line(i) for i in THINGS)
+    places = "".join(line(i, "#A89A78") for i in PLACES)
+    loose = "".join(f'<div style="display:flex; justify-content:space-between; padding:3px 6px; font:700 24px Liberation Sans;'
+                    f' color:{T.ink};"><span>{t}</span><span>{entries[s].pages[0]}</span></div>' for t, _, s in LOOSE)
+    maps = (f'<svg width="330" height="62" viewBox="0 0 330 62"><polygon points="286,14 328,14 314,31 328,48 286,48" fill="{T.border}"'
+            f' stroke="#221830" stroke-width="2.6" stroke-linejoin="round"/><rect x="4" y="4" width="296" height="46" rx="6" fill="{T.accent}"'
+            f' stroke="#221830" stroke-width="2.8"/><text x="152" y="38" text-anchor="middle" font-family="Bitstream Charter, Liberation Serif, Georgia, serif"'
+            f' font-size="28" font-weight="900" letter-spacing="3" fill="#FFFFFF" stroke="#221830" stroke-width="4" paint-order="stroke">MAPS</text></svg>')
     return f"""
-    <style>.chap {{ font-family:'Oranienbaum',serif; font-size:30px; color:{T.head}; margin:0 0 4px; letter-spacing:1px; }}</style>
-    <div class="abs" style="left:58px; top:150px; width:802px; height:860px; background:#FBF6EA; border:3px solid {T.border};
+    <div class="abs" style="left:58px; top:170px; width:802px; height:540px; background:#FBF6EA; border:3px solid {T.border};
       border-radius:6px; box-shadow:6px 8px 0 rgba(60,40,60,.18); z-index:5;">
       <div class="abs" style="left:10px; top:10px; right:10px; bottom:10px; border:1.6px solid #C9B88E; border-radius:3px;"></div>
-      <div class="abs" style="left:40px; top:34px; width:345px;">{col1}</div>
-      <div class="abs" style="left:420px; top:34px; width:345px;">{col2}</div>
+      <div class="abs" style="left:44px; top:96px; width:330px;">{things}</div>
+      <div class="abs" style="left:420px; top:46px; width:340px;">{maps}</div>
+      <div class="abs" style="left:430px; top:112px; width:300px; padding:10px 16px 14px; background:#EFE4C6; border:2.5px solid {T.border};
+        box-shadow:inset 0 0 0 4px #EFE4C6, inset 0 0 0 5.5px #9A8A68;">{places}</div>
+      <div class="abs" style="left:430px; top:{112 + 34 + 36 * len(PLACES) + 22}px; width:330px;">{loose}</div>
     </div>"""
 
 
 def clouds() -> str:
     """Soft clouds along the bottom of the contents page, as TUNIC's p.2."""
-    blobs = [(40, 1010, 220, 90), (200, 1040, 260, 100), (430, 1020, 240, 96), (640, 1040, 260, 110), (-30, 1080, 360, 120),
-             (330, 1090, 380, 120), (700, 1090, 300, 110)]
+    blobs = [(-20, 700, 240, 110), (690, 690, 260, 120), (40, 880, 260, 100), (250, 920, 300, 110), (520, 890, 280, 110),
+             (-30, 1000, 360, 140), (330, 1030, 380, 140), (680, 1000, 300, 140), (120, 1090, 420, 120), (560, 1090, 400, 120)]
     out = []
     for x, y, w, h in blobs:
         out.append(f'<div class="abs" style="left:{x}px; top:{y}px; width:{w}px; height:{h}px; border-radius:50%; z-index:2;'
@@ -167,13 +164,19 @@ def engraved_clouds(ink: str) -> str:
             f'<g fill="url(#hatch)" clip-path="url(#in)" opacity=".7">{lower}</g></g></svg>')
 
 
+RING_COUNT = "TWELVE"   # the plinths in the ring, spelled for the cipher (poses_beginning.PLINTHS has one per statue)
+DOOR_COUNT = "THREE"    # the sanctuary's gates (BeginningSanctuaryBuilder.GATES; the south side is a broken stub)
+
+
 def old_book() -> str:
-    """p.3: sepia paper, an engraved frame, the sanctuary from above, three cipher lines."""
-    eng = engrave(gk.RENDERS / "bg_sanctuary_bird.png", width=760)
-    ew, eh = eng.size
+    """p.3: sepia paper, an engraved frame, the sanctuary from high up at an angle, three cipher lines."""
+    svg = (gk.RENDERS / "bg_sanctuary_engraved.svg").read_text(encoding="utf-8")
+    ew = float(svg.split('width="', 1)[1].split('"', 1)[0])
+    eh = float(svg.split('height="', 1)[1].split('"', 1)[0])
     ink = f"rgb{SEPIA_INK}"
-    lines = gk.cipher(["ELEVEN STAND IN A [ring]", "ONE STANDS IN THE MIDDLE", "FOUR [doors], ONE OPEN"], SEPIA_INK)
+    lines = gk.cipher([f"{RING_COUNT} STAND IN A [ring]", "ONE STANDS IN THE MIDDLE", f"{DOOR_COUNT} [doors], ONE OPEN"], SEPIA_INK)
     lines = lines.replace('class="kw"', 'class="kw fell"')
+    top = max(140, 660 - eh)
     return f"""
     <style>.fell {{ font-family:'IMFell',serif !important; font-size:30px !important; font-weight:400 !important; letter-spacing:0 !important; }}</style>
     <div class="abs" style="left:0; top:0; width:918px; height:1172px; z-index:25;
@@ -183,9 +186,7 @@ def old_book() -> str:
       <div class="abs" style="left:52px; top:56px; width:814px; height:1060px; border:3px solid {ink}; outline:1.5px solid {ink};
         outline-offset:8px;"></div>
       {engraved_clouds(ink)}
-      <div class="abs" style="left:{459 - ew / 2:.0f}px; top:120px; width:{ew}px; height:{eh}px;">
-        <img class="abs" src="{_uri(eng)}" style="left:0; top:0; width:{ew}px;" />
-      </div>
+      <div class="abs" style="left:{459 - ew / 2:.0f}px; top:{top:.0f}px; width:{ew:.0f}px; height:{eh:.0f}px; mix-blend-mode:multiply;">{svg}</div>
       <div class="abs" style="left:150px; top:{930}px; width:640px; display:flex; flex-direction:column; align-items:center;">{lines}</div>
       <div class="abs" style="left:300px; top:1074px; width:318px; border-top:2px solid {ink};"></div>
     </div>"""

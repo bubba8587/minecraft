@@ -43,8 +43,6 @@ Each with the default that stands until the owner says otherwise.
 - **Rebuild the grandfathered upscaled 32x textures** (specs/textures.md "No scripted upscales"): from Faithful 32x or drawn at 32x, then take each script off `UPSCALE_GRANDFATHERED` in `tools/texcheck.py`: relics, talismans, statues and totem fallback icons (Totems and Artifacts). Off limits for now (owner, 2026-12-03): don't redesign Totems & Artifacts art until the owner says so; bug fixes are fine.
 - **Before each release with Faithful-derived 32x art:** the Faithful 32x credit and links (Faithful License, https://faithfulpack.net) on the Modrinth listing (`MODRINTH.md`) and player docs page of Extra Recipes, Reworked Mining, Reworked Mobs, Totems & Artifacts, Wanderings and World Tweaks, and on the Bubba's Mods 32x release; the per-texture list is `resourcepacks/bubbas_32x/CREDITS.md`.
 
-- Field guide, the Beginning's fragments on earlier pages (specs/field-guide.md "The Beginning"): a weathered gate on Wander, the ring in miniature on Totems, a rune face "×14" on Relic Vaults, small dark gate frames on the Nether and End pages; register each link as both halves exist (ring_plinths, undying_plinth, gate_runes, apparition_gems, weathered_gates, heart_offering, grand_pedestal_plinth).
-- Field guide p.3: the engraved sanctuary reads as a flat plan; redo it as a true bird's-eye engraving where "one door open" shows.
 - The Beginning: runes on the sanctuary's gates look dark in the client screenshot, though the spec says every rune glows inside the Beginning; check RuneRenderer's always-lit path there.
 
 ## Parked by the owner

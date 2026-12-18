@@ -13,7 +13,8 @@ Layers, all true to specs/boss-piglin.md, BossPiglinTuning, BossPiglinModel, Thr
              stair tunnel is too narrow (the one note asks why); one bribe from the barter table, then only slaps;
              chased, he runs off cliffs; a king with no throne claims any 2x2 of cushions and stays sat on it;
   cipher     enchanting-table text that says real things to whoever decodes it;
-  links      warded, he backs off his throne (warding_piglin, home here; the Totems page draws the "?" half).
+  links      warded, he backs off his throne (warding_piglin, home here; the Totems page draws the "?" half); a small dark
+             uncarved 5-wide frame low on the left page, no tab, nothing said (a hint at the Beginning's gates).
 """
 from __future__ import annotations
 
@@ -146,6 +147,7 @@ def build_html() -> str:
     <div class="abs" style="left:60px; top:596px; width:430px; z-index:7;">
       {gk.cipher(["STRIKE HIM AND THE", "PIGLINS NEAR HIM ANGER"], ROSE)}
     </div>
+    <img class="abs" src="{gk.render("fr_dark_gate_nether")[0]}" style="left:72px; top:700px; width:54px; z-index:4; opacity:.95;" />
 
     <!-- hero: on his throne -->
     <img class="abs" src="{throne[0]}" style="left:{700 - tw // 2}px; top:{792 - th}px; width:{tw}px; z-index:6;" />

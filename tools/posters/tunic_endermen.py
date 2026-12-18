@@ -16,8 +16,9 @@ whose cairns are CairnDesign ported line for line and checked block for block ag
              anger within 24; a vigil of 8 refilling ~4 a minute, a vanilla enderman 0-1 pearl;
   secrets    the tallest rod lies on its side pointing to the stronghold (the note); 3 in 10 finished cairns leave an
              offering once (the note); what comes back from the pad (a few answers and blank slots, no odds);
-  links      none registered; proposed halves: the Totem of the Beginning offering (totems), the Totem of the End's kin
-             (totems).
+  links      the Totem of the Beginning offering (totems; its silhouette also tabs to the Beginning: the Heart Altar's key),
+             the Totem of the End's kin (totems), a shred beside an answer (relic vaults) (LINKS); a small dark uncarved
+             5-wide frame by the island, no tab, nothing said (a hint at the Beginning's gates).
 """
 from __future__ import annotations
 
@@ -38,7 +39,7 @@ import guidekit as gk  # noqa: E402
 from guidekit import REPO  # noqa: E402
 import vanilla_jar  # noqa: E402
 
-LINKS = {"cairn_beginning": "totems", "end_kin": "totems", "cairn_shreds": "relic_vaults"}
+LINKS = {"cairn_beginning": "totems", "end_kin": "totems", "cairn_shreds": "relic_vaults", "heart_offering": "beginning"}
 
 NOTES = [
     gb.Note("why does this one<br>lie on its side?", 600, 58, size=30, rotate=-4.0,
@@ -318,7 +319,8 @@ def grows_card(left: float, top: float, w: float, h: float) -> str:
     gift = (f'<div class="abs" style="left:{w - 132}px; top:52px; width:118px; height:{h - 64}px; border-left:2px dashed {T.border};'
             f' display:flex; flex-direction:column; align-items:center; gap:8px; padding-top:18px;">'
             f'<div style="position:relative; width:54px; height:54px;">{px(ta("totem_of_the_beginning"), 54, "filter:grayscale(1) brightness(.25);")}'
-            f'<span style="position:absolute; left:0; right:0; top:6px; text-align:center; font:900 30px Liberation Serif; color:#F3F0E6;">?</span></div>'
+            f'<span style="position:absolute; left:0; right:0; top:6px; text-align:center; font:900 30px Liberation Serif; color:#F3F0E6;">?</span>'
+            f'<span style="position:absolute; left:52px; top:34px;">{page_tab("beginning")}</span></div>'
             f'{row(num("3/10", 17), gap=2)}{row(num("×1", 17), page_tab("totems"), gap=6)}</div>')
     return gk.card(left, top, w, h, "A CAIRN GROWS", px(tile("block/end_stone_bricks"), 20), body="".join(out) + gift + f'''
       <div class="abs" style="left:14px; top:{h - 36}px;">{gk.cipher(["THE MORE IT STANDS, THE MORE COME TO BUILD"], DEEP)}</div>''')
@@ -369,6 +371,7 @@ def build_html() -> str:
     {key_card(44, 486, 520, 360)}
     {sites_card(590, 500, 288, 230)}
     {forms_strip(40, 872, 838)}
+    <img class="abs" src="{gk.render("fr_dark_gate_end")[0]}" style="left:92px; top:372px; width:58px; z-index:4; filter:brightness(.5) saturate(.5); opacity:.8;" />
     """
     right = f"""
     {corner_title("ENDERMEN", "CARETAKERS OF THE LAND", None, 36, right=44, size=66, cipher_sub=True)}
