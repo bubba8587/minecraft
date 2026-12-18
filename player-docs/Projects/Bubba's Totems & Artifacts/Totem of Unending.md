@@ -74,7 +74,7 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 ### Never lost
 
 - There is only one in each world, and it always comes back. If a dropped one would be destroyed (lava, fire, cactus, lightning, an explosion), falls into the void, or sits long enough to despawn, it reappears on its pedestal on Finality Island with its charge. The same happens when its holder dies, even with keepInventory or a Totem of Keeping: in multiplayer, killing the holder puts it back up for grabs. Blowing up its statue always drops it.
-- If it falls out of the world, it stands again on its pedestal on Finality Island, charge and all (or lies on the central plaza if something else stands there).
+- If it falls out of the world, it stands again on its pedestal on Finality Island, charge and all.
 - Set down as a statue and picked back up, it keeps its charge and name.
 
 ## See also
