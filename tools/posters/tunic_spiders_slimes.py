@@ -7,24 +7,19 @@ Spiders (left page), true to specs/spiders/ and SpiderTuning:
   pictures   a tall cave room in section, four times: sleepers upside down in the nest's cobwebs and spun web, a
              player walking under; one dropping head down on its thread; reeling the player up rear first, the player
              hanging below its head; the player cocooned head down under the nest; a shot sleeper dangling on its
-             thread; a pig slung in a horizontal cocoon; little spider, spider, giant and player side by side; a giant
-             turning to a pig;
-  numbers    8 hearts; rooms of 10+ air; 2-3 sleepers; trigger 2.5 round; a 0.25 s hiss; drop 0.9 a tick (18 a
-             second), reel 0.12 (2.4 a second); grip 50 to 100 in 12.5 s, an axe frees in 3 hits, a sword in 6;
-             silk 300: fist 24 hits, sword 9, shears from outside 6; poison stops at half a heart; 30 s, then bites
-             of 1.5 hearts every 2 s; a miss dangles 1 s; giant 20 hearts (8), x1.75, sees 32 (16), little spiders
-             x0.5 with 3 hearts, 2 a call, 4 at most, 10 s apart; lairs: 6-8 giant trees, a web dome 17 up, woken
-             within 48; webs: 3 hits, shears for 2 string, fire; every web down and it never comes back;
+             thread; a pig slung in a horizontal cocoon; a giant turning to a pig;
+  numbers    8 hearts; rooms of 10+ air; 2-3 sleepers; trigger 2.5 round; drop 18 a second, reel 2.4; wrapped
+             after 30 s; an axe frees in 3 hits, a sword in 6; silk: shears from outside 6, sword 9, fist 24; the
+             giant's hearts "???" (it is met at a lair, under a web dome in tall forests); the rest (poison, bites,
+             little spiders, web counts) left to play ("Leave things missing");
   secrets    a shot sleeper drops straight down and misses you; a giant takes livestock before you.
 Slime geodes (right page), true to specs/slimes.md and SlimeTuning:
   pictures   a swamp geode as worldgen leaves it (SlimeGeodeFeature and SlimeGeodeBlend's mound and seep), slimes in
              its bowl; its blocks from the rind in (no shares); merging, the largest only pencil-traced; a Budding Slime spitting a Small Slime; merging at true scale;
-  numbers    radius 7-9 (amethyst 5-6); 1 chunk in 110 underground (Y -32 to 36), 1 in 55 in swamps (amethyst 1 in
-             24); hearts 1/2, 2, 8, 32 by size; buds spawn with a player within 28, to a cap of 8 small, 4 medium,
-             2 large or 1 largest, quiet while a Largest lives within 48; 4-14 buds; a merge once a minute old;
-             largest 4.1 wide (large 2.04), grows +0.1 and +4 hearts a creature, 10 at most (72 hearts, 8.2 wide);
-             hits: plain hands, blades and arrows bounce; fire, magic, enchantments, gems, water hurt (1/2 heart a
-             second in water, 2 hearts from a splash water bottle);
+  numbers    hearts 1/2, 2, 8, 32 by size; buds spawn with a player within 28, to a cap of 8 small, 4 medium,
+             2 large or 1 largest; 4-14 buds; largest 4.1 wide (large 2.04); what hurts as ticks and crosses (plain
+             hands, blades and arrows bounce; fire, magic, enchantments, gems, water hurt), no rates; where it
+             forms (deep stone or swamps) without its rarity or radius;
   secrets    a Largest Slime swallows other creatures and grows.
 Links: none registered yet. Proposed (PROPOSED_LINKS): a Warding totem keeps nest spiders up and sends a giant off
 (totems), a worn Weaving gem walks you through webs (gems), a gemmed weapon hurts a slime (gems).
@@ -268,9 +263,8 @@ def build_html() -> str:
     {bestiary("SPIDER", "Sleeping spider that hangs in cave webs. Drops on a passing player and reels them up.", 52, 40, 470, 186, "#4E3E6E")}
     {at(370, 54, fig("ss_spider", 170), z=7)}
     {chip(hearts("8"), 560, 44, 150)}
-    {chip(row(px(I["cobweb"], 30), num("9–15"), gap=6), 720, 44, 146)}
-    {chip(row(spider_face(26), num("2–3"), gap=6), 560, 106, 150)}
-    {chip(row(num("10+", 22), kw("HIGH", 14), gap=6), 720, 106, 146)}
+    {chip(row(spider_face(26), num("2–3"), gap=6), 720, 44, 146)}
+    {chip(row(num("10+", 22), kw("HIGH", 14), gap=6), 560, 106, 306)}
     {at(562, 172, gk.cipher(["NESTS HANG IN [TALL] CAVE ROOMS", "[Y −52 TO 56] IN ANY LAND"], DEEP))}
 
     <!-- a nest, four moments -->
@@ -281,35 +275,21 @@ def build_html() -> str:
 
     <!-- grip and silk -->
     {gk.card(52, 806, 410, 314, "GRIP AND SILK", px(I["string"], 22), overflow=True, body=f'''
-      <div class="abs" style="left:14px; top:52px;">{row(spider_face(24), gk.arrow(T.accent, 26), px(I["steve"], 24, f"border:2px solid {T.ink};"),
-          num("50", 20), gk.arrow(T.ink, 22), num("100", 20), px(I["clock_00"], 22), num("12.5s", 18), gap=6)}</div>
-      <div class="abs" style="left:14px; top:94px;">{row(px(I["iron_axe"], 28), num("×3", 20), px(I["iron_sword"], 28), num("×6", 20),
-          gk.arrow(T.ink, 22), kw("FREE", 14), gap=6)}</div>
-      <div class="abs" style="left:14px; top:134px;">{gk.cipher(["HIT IT TO BREAK ITS GRIP"], DEEP)}</div>
-      <div class="abs" style="left:10px; top:168px; width:390px; height:2px; background:{T.border}; opacity:.35;"></div>
-      <div class="abs" style="left:14px; top:180px;">{row(px(I["fist"], 14), num("×24", 19), px(I["iron_sword"], 26), num("×9", 19),
-          px(I["shears"], 26), num("×6", 19), gap=6)}</div>
-      <div class="abs" style="left:14px; top:218px;">{row(px(I["poison"], 24, "background:#1E2630; padding:2px; border-radius:4px;"),
-          gk.arrow(T.ink, 20), px(I["half"], 22), px(I["clock_00"], 22), num("30s", 19), gk.arrow(T.ink, 20),
-          px(I["heart"], 20), num("1.5", 19), kw("/2S", 13), gap=5)}</div>
-      <div class="abs" style="left:14px; top:256px;">{gk.cipher(["CUT FREE FROM IN OR OUT"], DEEP)}</div>
-      <div class="abs" style="left:300px; top:174px;">{fig("ss_cocoon_pig", 84)}</div>
-      <div class="abs" style="left:296px; top:48px;">{row(px(I["bow"], 26), gk.arrow(T.ink, 18), fig("ss_miss", 44), gap=2)}</div>
-      <div class="abs" style="left:298px; top:122px;">{row(px(I["clock_00"], 18), num("1s", 16), gk.arrow(T.ink, 16), spider_face(18), gap=3)}</div>''')}
+      <div class="abs" style="left:16px; top:62px;">{row(px(I["iron_axe"], 32), num("×3", 22), px(I["iron_sword"], 32), num("×6", 22),
+          gk.arrow(T.ink, 22), kw("FREE", 15), gap=7)}</div>
+      <div class="abs" style="left:16px; top:108px;">{gk.cipher(["HIT IT TO BREAK ITS GRIP"], DEEP)}</div>
+      <div class="abs" style="left:10px; top:150px; width:262px; height:2px; background:{T.border}; opacity:.35;"></div>
+      <div class="abs" style="left:16px; top:170px;">{row(px(I["shears"], 30), num("×6", 21), px(I["iron_sword"], 28), num("×9", 21),
+          px(I["fist"], 15), num("×24", 21), gap=7)}</div>
+      <div class="abs" style="left:16px; top:216px;">{gk.cipher(["CUT FREE FROM IN OR OUT"], DEEP)}</div>
+      <div class="abs" style="left:290px; top:48px;">{row(px(I["bow"], 30), gk.arrow(T.ink, 18), fig("ss_miss", 52), gap=2)}</div>
+      <div class="abs" style="left:296px; top:178px;">{fig("ss_cocoon_pig", 92)}</div>''')}
 
     <!-- giant spider -->
     {gk.card(480, 806, 386, 314, "GIANT SPIDER", px(I["spider_eye"], 22), alt=True, overflow=True, body=f'''
-      <div class="abs" style="left:8px; top:46px;">{fig("ss_lineup", 236)}</div>
-      <div class="abs" style="left:254px; top:50px; display:flex; flex-direction:column; gap:5px;">
-        {row(hearts("20", 20), vanilla("8"), gap=4)}
-        {row(num("×1.75", 20), gap=4)}
-        {row(num("32", 20), vanilla("16"), gap=4)}</div>
-      <div class="abs" style="left:12px; top:148px;">{row(px(I["spider_eye"], 20), num("×0.5", 17), hearts("3", 17), num("2", 17),
-          kw("A CALL", 12), num("≤4", 17), px(I["clock_00"], 18), num("10s", 17), gap=5)}</div>
-      <div class="abs" style="left:8px; top:182px;">{fig("ss_lure", 140)}</div>
-      <div class="abs" style="left:158px; top:180px;">{gk.cipher(["LAIRS IN [TALL] FORESTS", "A WEB DOME [17] UP", "TEAR EVERY WEB DOWN"], DEEP)}</div>
-      <div class="abs" style="left:158px; top:262px;">{row(px(I["cobweb"], 22), num("×3", 16), px(I["shears"], 22), px(I["string"], 20),
-          num("2", 16), px(I["flint_and_steel"], 22), gap=4)}</div>''')}
+      <div class="abs" style="left:10px; top:66px;">{fig("ss_lure", 330)}</div>
+      <div class="abs" style="left:262px; top:54px;">{row(px(I["heart"], 22), num("???", 22), gap=4)}</div>
+      <div class="abs" style="left:16px; top:250px;">{gk.cipher(["LAIRS IN [TALL] FORESTS", "UNDER A DOME OF WEB"], DEEP)}</div>''')}
 
     <!-- links: warding, weaving -->
     {at(120, 1126, row(px(I["warding"], 28), gk.arcs(24, T.accent), spider_face(18), num("↑", 17), tab(totems), gap=4), z=8)}
@@ -340,9 +320,7 @@ def build_html() -> str:
     {bestiary("SLIME", "Green cube of ooze that grows by merging. Plain blades bounce off it.", 52, 40, 470, 186, SLIME_HEAD, card="#FAF9F0")}
     {at(392, 40, fig("ss_slime", 120), z=7)}
     {chip(row(*[row(px(I["heart"], 16), num(h, 17), gap=2) for _, h in sizes], gap=7), 560, 44, 306, SLIME_INK)}
-    {chip(row(crossed(px(I["iron_sword"], 30)), crossed(px(I["fist"], 14), 20), crossed(px(I["arrow"], 28)), gap=12), 560, 106, 150, SLIME_INK)}
-    {chip(row(px(I["water"], 28), num("−½", 20), kw("/S", 13), gap=4), 720, 106, 146, SLIME_INK)}
-    {at(562, 172, gk.cipher(["HANDS AND PLAIN WEAPONS", "ONLY MAKE IT [BOUNCE]"], SLIME_DEEP))}
+    {at(562, 120, gk.cipher(["HANDS AND PLAIN WEAPONS", "ONLY MAKE IT [BOUNCE]"], SLIME_DEEP))}
 
     <!-- the geode -->
     <div class="abs" style="left:52px; top:248px; width:814px; height:448px; z-index:3; border:3px solid {SLIME_INK}; border-radius:6px; overflow:hidden;
@@ -354,21 +332,19 @@ def build_html() -> str:
       {at(614, 46, row(layer("mud", "MUD"), layer("packed_mud", "PACKED"), layer("muddy_mangrove_roots_side", "ROOTS"), gap=8))}
       {at(614, 128, row(layer("honey_block_side", "HONEY"), layer("honeycomb_block", "COMB"), gap=8))}
       {at(614, 210, row(layer("slime_block", "SLIME"), col(px(I["bud"], 34, f"border:2px solid {SLIME_INK};"), kw("BUDS", 12, SLIME_INK), num("4–14", 15, SLIME_INK), gap=1), gap=8))}
-      {at(614, 292, row(kw("R", 15, SLIME_INK), num("7–9", 22, SLIME_INK), px(I["amethyst_block"], 22), vanilla("5–6"), gap=5))}
-      {at(614, 330, row(px(I["stone"], 24), num("1:110", 20, SLIME_INK), gap=5))}
-      {at(614, 362, row(px(I["lily_pad"], 24, "background:#6A7039; border-radius:3px;"), num("1:55", 20, SLIME_INK), px(I["amethyst_block"], 18), vanilla("1:24"), gap=5))}
-      {at(614, 400, gk.cipher(["DEEP IN STONE OR IN SWAMPS"], SLIME_DEEP, scale=1))}
+      {at(614, 318, row(px(I["stone"], 30, f"border:2px solid {SLIME_INK};"), kw("OR", 13, SLIME_INK),
+          px(I["lily_pad"], 30, f"background:#6A7039; border:2px solid {SLIME_INK};"), gap=8))}
+      {at(614, 362, gk.cipher(["DEEP IN STONE", "OR IN SWAMPS"], SLIME_DEEP))}
     </div>
 
     <!-- what hurts it -->
     {gk.card(52, 716, 330, 404, "WHAT HURTS", px(I["slime_ball"], 22), overflow=True, body=f'''
       <div class="abs" style="left:16px; top:54px; display:flex; flex-direction:column; gap:12px;">
-        {row(crossed(px(I["iron_sword"], 30)), crossed(px(I["fist"], 14), 20), crossed(px(I["arrow"], 28)), num("0", 20), kw("≤1/S", 13), gap=10)}
-        {row(px(I["iron_sword"], 30, "filter:drop-shadow(0 0 4px #C68CFF);"), px(I["enchanted_book"], 26), tick(), gap=10)}
-        {row(px(I["flint_and_steel"], 28), px(jar("block/fire_0"), 26), tick(), gap=10)}
-        {row(px(I["water"], 30), num("−2", 20), kw("WITHIN 4", 13), tick(), gap=8)}
-        {row(px(jar("block/water_still"), 26), num("−½", 20), kw("/S", 13), tick(), gap=8)}
-        {row(px(I["iron_sword"], 30), px(I["strength"], 24), tick(), tab(gems), gap=8)}</div>
+        {row(crossed(px(I["iron_sword"], 32)), crossed(px(I["fist"], 15), 20), crossed(px(I["arrow"], 30)), gap=12)}
+        {row(px(I["iron_sword"], 32, "filter:drop-shadow(0 0 4px #C68CFF);"), px(I["enchanted_book"], 28), tick(), gap=10)}
+        {row(px(I["flint_and_steel"], 30), px(jar("block/fire_0"), 28), tick(), gap=10)}
+        {row(px(I["water"], 32), px(jar("block/water_still"), 28), tick(), gap=10)}
+        {row(px(I["iron_sword"], 32), px(I["strength"], 26), tick(), tab(gems), gap=10)}</div>
       <div class="abs" style="left:16px; top:332px;">{gk.cipher(["FIRE MAGIC WATER", "ENCHANTMENTS AND [GEMS]"], SLIME_DEEP)}</div>''')}
 
     <!-- buds -->
@@ -382,11 +358,8 @@ def build_html() -> str:
     <!-- merging -->
     {gk.card(400, 906, 466, 214, "MERGING", slime_face(22), overflow=True, body=f'''
       <div class="abs" style="left:14px; top:50px; display:flex; flex-direction:column; align-items:flex-start; gap:4px;">{merge}</div>
-      <div class="abs" style="left:318px; top:50px; display:flex; flex-direction:column; gap:7px;">
-        {row(num("4.1", 20, SLIME_INK), vanilla("2.04"), gap=4)}
-        {row(px(I["clock_00"], 20), num("1m", 18, SLIME_INK), kw("OLD", 12, SLIME_INK), gap=4)}
-        {row(num("1", 18, SLIME_INK), kw("IN", 12, SLIME_INK), num("48", 18, SLIME_INK), gap=4)}
-        {row(num("+4", 18, SLIME_INK), px(I["heart"], 16), kw("×10", 13, SLIME_INK), gap=3)}</div>''')}
+      <div class="abs" style="left:330px; top:132px; display:flex; flex-direction:column; gap:4px;">
+        {row(num("4.1", 22, SLIME_INK), vanilla("2.04"), gap=4)}</div>''')}
     """
     html = gk.spread("Spiders | Slime geodes", T, PAGES, left, right, NOTES)
     html = html.replace(".card-head.alt {", f".page:nth-of-type(2) .card-head {{ background:{SLIME_HEAD}; }}"

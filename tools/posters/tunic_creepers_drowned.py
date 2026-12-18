@@ -16,9 +16,9 @@ Drowned (right page), true to specs/drowned/ and DrownedTuning:
   pictures   a beach in cross-section: lurking in water 2 deep, eyes just above the surface; stared at, sunk and
              crouched; the player held by the ankles and dragged backwards to deep water; a boat's hull pounded;
   numbers    30 hearts (vanilla 10), armour 6 (2); grip starts 50, full in 10 s; a hit loosens 6 + 3 x damage (axe
-             x1.5: iron axe 49.5, iron sword 24, fist 9), Impaling +12, Knockback +10, Riptide frees; 8.5 / 12.7 /
-             17.6 s to drown; up to 3 holders; lunge 4.5 blocks at a turned back; swims 0.16 (you 0.11, sprinting
-             0.28); a boat breaks on the 4th blow, 3.75 s; a trident in 1 buried treasure chest in 10;
+             x1.5: iron axe 49.5, iron sword 24, fist 9), Riptide frees; 8.5 s to drown unarmoured (armour's longer
+             times, enchantment bonuses and swim speeds left out: "Leave things missing"); up to 3 holders; lunge 4.5
+             blocks at a turned back; a boat breaks on the 4th blow, 3.75 s; buried treasure holds a trident ("?");
   secrets    while anyone stares at the water it never lunges.
 Links (LINKS): Fortification's held totem and a blast (totems), a Blindness gem's hit
 (gems), a blast's finds in stone (beacons_mining, not built: an arrow box).
@@ -404,7 +404,7 @@ def build_html() -> str:
     {chip(row(heart(30), vanilla("10"), gap=6), 560, 44, 150)}
     {chip(row(px(I["armor"], 24), num("6"), vanilla("2"), gap=6), 720, 44, 146)}
     {chip(row(crossed(px(I["trident"], 34), 30), gap=6), 560, 106, 150)}
-    {chip(row(px(chest[0], 30), px(I["trident"], 28), num("1:10", 20), gap=5), 720, 106, 146)}
+    {chip(row(px(chest[0], 30), px(I["trident"], 28), num("?", 20), gap=6), 720, 106, 146)}
     {at(562, 172, gk.cipher(["IT NEVER THROWS ONE", "[BURIED TREASURE] HAS SOME"], SEA_DEEP))}
 
     <!-- the shallows, in section -->
@@ -436,23 +436,18 @@ def build_html() -> str:
       <div class="abs" style="left:196px; top:54px;">{gk.cipher(["HELD BY THE ANKLES", "DRAGGED DEEPER"], SEA_DEEP)}</div>
       <div class="abs" style="left:196px; top:124px;">{grip_bar(252)}</div>
       <div class="abs" style="left:196px; top:150px; width:258px; display:flex; justify-content:space-between;">{kw("50")}{kw("10s → 100", 15)}</div>
-      <div class="abs" style="left:196px; top:184px; display:flex; flex-direction:column; gap:9px;">
+      <div class="abs" style="left:196px; top:196px; display:flex; flex-direction:column; gap:18px;">
         {row(px(I["axe"], 30), num("−49.5", 21), px(I["sword"], 30), num("−24", 21), kw("FIST", 14), num("−9", 21), gap=6)}
-        {row(px(I["book"], 26), kw("IMPALING", 14), num("+12", 20), kw("KNOCKBACK", 14), num("+10", 20), gap=5)}
         {row(px(I["trident"], 28), px(I["book"], 24), kw("RIPTIDE", 14), gk.arrow(SEA, 24), kw("FREE", 14), gap=6)}</div>
       <div class="abs" style="left:14px; top:352px; display:flex; gap:18px; align-items:center;">
         {row(px(I["steve_face"], 26, "border:2px solid #16222C;"), num("8.5s", 21), gap=5)}
-        {row(px(I["iron_chest"], 28), num("12.7s", 21), gap=5)}
-        {row(px(I["diamond_chest"], 28), num("17.6s", 21), gap=5)}
         {row(px(I["drowned_face"], 22, "border:2px solid #16222C;"), num("×3", 21), gap=4)}</div>
       <div class="abs" style="left:14px; top:398px;">{gk.cipher(["HIT IT HARD AND FAST TO BREAK FREE"], SEA_DEEP)}</div>''')}
 
     <!-- at sea -->
     {gk.card(542, 644, 324, 476, "AT SEA", px(I["boat"], 22), alt=True, overflow=True, body=f'''
-      <div class="abs" style="left:10px; top:48px;">{window("cd_boat", 300, 250, .33, 120, 0)}</div>
-      <div class="abs" style="left:16px; top:306px;">{row(px(I["boat"], 34), kw("×4", 16), arrow_s, crossed(px(I["boat"], 34), 26), num("3.75s", 21), gap=6)}</div>
-      <div class="abs" style="left:16px; top:354px;">{row(px(I["drowned_face"], 24, "border:2px solid #16222C;"), num("0.16", 21),
-          px(I["steve_face"], 24, "border:2px solid #16222C;"), num("0.11", 21), px(I["speed"], 22, "background:#1E2630; padding:2px; border-radius:4px;"), num("0.28", 21), gap=6)}</div>
+      <div class="abs" style="left:10px; top:48px;">{window("cd_boat", 300, 290, .33, 120, 0)}</div>
+      <div class="abs" style="left:16px; top:348px;">{row(px(I["boat"], 36), kw("×4", 16), arrow_s, crossed(px(I["boat"], 36), 26), num("3.75s", 22), gap=7)}</div>
       <div class="abs" style="left:16px; top:400px;">{gk.cipher(["IT HUNTS SWIMMERS", "AND POUNDS ON HULLS"], SEA_DEEP)}</div>''')}
     """
     html = gk.spread("Creepers | Drowned", T, PAGES, left, right, NOTES)

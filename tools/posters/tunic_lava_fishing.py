@@ -9,8 +9,8 @@ Layers, all true to specs/world-tweaks/lava-fishing.md, soulfire-lava.md, the lo
              a Soulfire Lava pool cut through, one deep at the rim and two in the middle, bubbling over soul sand;
              dripstone under Soulfire Lava over a lava cauldron;
   numbers    mostly fish, some junk, a chest now and then (the weights and most treasure left out: "Leave things
-             missing"); 20 s under open sky, 40 s under a roof (vanilla's wait); Fire Fishing in 1 of 37 bartered ingots,
-             8 % of Nether chests; cooked cod 5, salmon 6; Blaze Puffer fire 8 s; Soulfire Lava experience x2;
+             missing"); 20 s under open sky, 40 s under a roof (vanilla's wait); Fire Fishing from piglins and Nether chests
+             (the odds left out), never from the table; Lure's times left out; cooked cod 5, salmon 6; Blaze Puffer fire 8 s; Soulfire Lava experience x2;
              Soul Salmon 3-7 experience; Ghost Puffer 3 s of Phasing; a soul book, sometimes;
   secrets    a bare rod's line burns in lava, and each lava wants its own enchantment; treasure only in open lava,
              so only the biggest soul pools give it; a Bonefish can be eaten (the hidden advancement); the dripstone
@@ -296,7 +296,7 @@ def build_html() -> str:
       <div class="abs" style="left:262px; top:58px;">{gk.cipher(["THE LINE", "BURNS"], DEEP)}</div>
       <div class="abs" style="left:262px; top:112px;">{kw("FIRE FISHING", 17, "#963A1E")}</div>
       <div class="abs" style="left:16px; top:150px;">{row(f'<span style="display:inline-flex; padding:3px; border:2.4px solid {INK}; border-radius:4px; background:#fff;">{sprite(I["piglin"], 34)}</span>',
-          sprite(I["gold"], 30), num("1 : 37", 20), f'<span style="width:10px;"></span>', f'<img src="{chest[0]}" style="width:46px;" />', num("8%", 20),
+          f'<img src="{chest[0]}" style="width:46px;" />', num("?", 20, GREY),
           f'<span style="width:10px;"></span>', f'<img src="{table[0]}" style="width:44px;" />', cross(24), gap=6)}</div>
       <div class="abs" style="left:16px; top:202px;">{gk.cipher(["FOUND IN THE [NETHER]", "NEVER TAUGHT"], DEEP)}</div>''')}
 
@@ -305,7 +305,6 @@ def build_html() -> str:
       <div class="abs" style="left:22px; top:56px;">{row(f'<span style="display:inline-block; width:44px; height:44px; background:linear-gradient(#7FB4F0,#B8D8F6); border:2px solid {INK};"></span>',
           sprite(I["clock"], 32), num("20s"), gap=10)}</div>
       <div class="abs" style="left:22px; top:114px;">{row(tile(I["netherrack"], 44), sprite(I["clock"], 32), num("40s"), gap=10)}</div>
-      <div class="abs" style="left:236px; top:56px;">{col(kw("LURE III", 14), num("7s", 20, GREY), num("14s", 20, GREY), gap=14)}</div>
       <div class="abs" style="left:22px; top:180px;">{gk.cipher(["UNDER A ROOF HALF AS FAST", "IN [WATER] OR [LAVA]"], DSOUL)}</div>''')}
 
     <!-- the catch -->

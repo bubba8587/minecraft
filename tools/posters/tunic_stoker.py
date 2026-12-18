@@ -4,8 +4,8 @@
 continues the Helpers chapter and only its name card names it).
 
 Layers, all true to specs/world-tweaks/stoker-golem.md, WorldTweaksTuning.STOKER_* and client/golem/stoker/StokerGolemAnimations:
-  pictures   one round (rummage in a chest, carry, stoke a furnace with its own door open), which furnace gets what,
-             what it burns, how far a chain cooks, which chests it uses, where it idles, the build;
+  pictures   the golem beside a lit furnace; one round (rummage in a chest, carry, stoke a furnace with its own door
+             open), which furnace gets what, a few of the fuels it burns and a gap, how far a chain cooks, which chests it uses, where it idles, the build;
   details    every pose is the animation's own (model3d/poses_stoker.py); 10 hearts; 32 blocks; 16 a trip;
              6 blocks round home; built from a carved pumpkin on chiseled polished blackstone;
   no secrets a helper, so the page teaches warmly and invents no mystery;
@@ -81,15 +81,18 @@ def left_page(R: dict, B: dict, I: dict) -> str:
     arrow = gk.arrow(T.accent)
     return f"""
     {gk.blurb("STOKER GOLEM", "Furnace on stubby legs that tends nearby furnaces.", 56, 72, 400)}
-    <div class="abs" style="left:60px; top:318px; width:440px;">
-      {c(["A WALKING FURNACE", "IT WORKS NEARBY [FURNACES]", "[SMOKERS] AND [BLAST FURNACES]", "FROM NEARBY [CHESTS]", "FIRE CANNOT HURT IT",
-          "SMOKE RISES FROM ITS CROWN", "WHILE ITS DOOR GLOWS", "IT DROPS ONLY WHAT IT CARRIES"])}
+    <div class="abs" style="left:60px; top:250px; width:440px;">
+      {c(["IT WORKS NEARBY [FURNACES]", "[SMOKERS] AND [BLAST FURNACES]", "FROM NEARBY [CHESTS]"])}
+    </div>
+    <div class="abs" style="left:60px; top:420px; width:440px;">
+      {c(["FIRE CANNOT HURT IT", "SMOKE RISES FROM ITS CROWN", "WHILE ITS DOOR GLOWS"], SLATE)}
     </div>
 
     <svg class="abs" style="left:0; top:0;" width="918" height="1172" viewBox="0 0 918 1172">
       <circle cx="668" cy="352" r="196" fill="#FBE6D2" stroke="{T.accent}" stroke-width="2.2" stroke-dasharray="10,7"/>
     </svg>
-    {gk.img(R['stoker_idle'][0], 568, 164, 210, z=6)}
+    {gk.img(B['furnace_on'][0], 694, 330, 150, pixel=True, z=5)}
+    {gk.img(R['stoker_idle'][0], 520, 204, 200, z=6)}
 
     <div class="strip" style="left:56px; top:640px; width:806px; height:62px;">
       {gk.heart_row(10, T.ink)}
@@ -123,8 +126,9 @@ def right_page(R: dict, B: dict, I: dict) -> str:
         f'<div class="abs" style="left:26px; top:{top}px; display:flex; align-items:center; gap:12px;">{icon}{gk.arrow(T.accent, 42)}'
         f'<img class="px" src="{B[dest][0]}" style="width:56px;" /><span style="margin-left:6px;">{c([label], SLATE)}</span></div>')
     fuel = lambda k: f'<img class="px" src="{I[k]}" style="width:36px;" />'  # noqa: E731
-    fuels = ("".join(fuel(k) for k in ("coal", "charcoal", "blaze_rod", "lava_bucket", "soul_lava_bucket"))
-             + page_tab(book.page("soulfire")) + fuel("stick"))
+    unknown = ('<span style="display:inline-flex; width:36px; height:36px; border:2px dashed #5A3A30; border-radius:4px;'
+               ' align-items:center; justify-content:center; font:900 18px Liberation Sans; color:#5A3A30;">?</span>')
+    fuels = "".join(fuel(k) for k in ("coal", "charcoal")) + unknown + fuel("soul_lava_bucket") + page_tab(book.page("soulfire"))
     return f"""
     {gk.card(40, 40, 838, 452, "ONE TRIP", f'<img class="px" src="{I["raw_iron"]}" style="width:22px;" />', overflow=True, body=f'''
       <div class="abs" style="left:26px; top:54px;">{c(["UP TO SIXTEEN FROM A [CHEST]", "THEN A DIFFERENT ITEM NEXT"])}</div>

@@ -12,10 +12,11 @@ Beacons (left page), true to specs/reworked-beacons.md and ReworkedBeaconsTuning
              sideways (60 / 90 / 120 / 150) and 10 past each pyramid up and down; pulse every 4 s;
   secrets    a beacon placed under a block hangs upside down and pairs with one below it; corners flash on a change.
 Mining (right page), true to specs/reworked-mining.md and MiningTuning:
-  pictures   seconds per block for each pickaxe on stone and deepslate, vanilla's beside it; the tink and cloud of a
+  pictures   seconds per block for a wooden, iron and diamond pickaxe on stone and deepslate, vanilla's beside it; the tink and cloud of a
              block that won't drop; Efficiency V and Unbreaking; a few finds from stone and deepslate and a gap, the
              diamond; True Unbreaking, its crypt and "???" for the rest; the quartz set;
-  numbers    the curve (MiningReports.curve); Efficiency V on deepslate; Unbreaking III lasts x7 (vanilla x4); finds
+  numbers    the curve (MiningReports.curve); Efficiency V on deepslate; Unbreaking III lasts x7 (vanilla x4); three quartz pieces and "...?";
+             a few base blocks and a gap beside Wanderite; finds
              1 in 200 stone, 1 in 125 deepslate, Fortune doubles each level; True Unbreaking 20 % in noble crypts; quartz 1.6x on Nether blocks, 220 uses (iron 250);
   secrets    a diamond can come out of plain deepslate.
 Links (LINKS): quartz gear in lava treasure (lava_fishing), a blast's finds in stone (creepers_drowned).
@@ -286,10 +287,10 @@ CURVE = {  # MiningReports.curve: seconds per block (vanilla's)
 }
 
 
-def curve_bars(block: str, I: dict, scale: float, color: str) -> str:
+def curve_bars(block: str, I: dict, scale: float, color: str, tools=("wooden", "iron", "diamond")) -> str:
     """Seconds per block for each pickaxe: our bar, vanilla's time as a dark tick across it, the numbers right after."""
     rows = []
-    for tool, ours, van in CURVE[block]:
+    for tool, ours, van in [r for r in CURVE[block] if r[0] in tools]:
         w = max(ours, van) * scale + 4
         bar = (f'<div style="position:relative; width:{w:.0f}px; height:24px;">'
                f'<div style="position:absolute; left:0; top:3px; height:18px; width:{max(4, ours * scale):.0f}px; background:{color};'
@@ -297,7 +298,7 @@ def curve_bars(block: str, I: dict, scale: float, color: str) -> str:
                f'<div style="position:absolute; left:{van * scale - 1:.0f}px; top:-2px; width:3px; height:28px; background:{T.ink};"></div></div>')
         lab = row(num(f"{ours:g}s", 19), vanilla(f"{van:g}", 14), gap=4)
         rows.append(row(px(I[f"{tool}_pickaxe"], 28), bar, lab, gap=8))
-    return f'<div style="display:flex; flex-direction:column; gap:4px;">{"".join(rows)}</div>'
+    return f'<div style="display:flex; flex-direction:column; gap:10px;">{"".join(rows)}</div>'
 
 
 def finds_few(names: list[str], I: dict, cell: int = 26) -> str:
@@ -360,7 +361,8 @@ def build_html() -> str:
 
     {gk.card(592, 40, 274, 210, "BASE", px(I["iron_block"], 22), alt=True, body=f'''
       <div class="abs" style="left:18px; top:56px; display:grid; grid-template-columns:repeat(3, 40px); gap:10px 24px;">
-        {"".join(px(I[b], 40, f"border:2px solid {T.ink};") for b in ("iron_block", "gold_block", "emerald_block", "diamond_block", "netherite_block"))}
+        {"".join(px(I[b], 40, f"border:2px solid {T.ink};") for b in ("iron_block", "gold_block"))}
+        <span style="display:inline-flex; width:40px; height:40px; border:2px dashed {T.border}; border-radius:4px; align-items:center; justify-content:center; font:900 20px Liberation Sans; color:{T.border};">?</span>
         <span style="position:relative;">{px(I["wanderite"], 40, f"border:2px solid {T.ink};")}<span style="position:absolute; left:46px; top:10px;">{tab("wander")}</span></span></div>
       <div class="abs" style="left:18px; top:166px;">{cdeep(["ANY MIX WILL DO"])}</div>''')}
 
@@ -394,7 +396,7 @@ def build_html() -> str:
       {at(600, 90, pale(["UNDER A BLOCK", "IT HANGS", "UPSIDE DOWN"]))}
       <div class="abs" style="left:404px; top:190px; background:#F2F1EA; border:2px solid #0E1016; border-radius:6px; padding:10px 12px 6px;">{boxes_side()}</div>
       {at(404, 362, row(px(I["glass"], 24, "border:1.5px solid #ddd;"), tick(20), px(I["stone"], 24, "border:1.5px solid #ddd;"), cross(20),
-          num("60 90 120 150", 18, "#E6F2F4"), vanilla("20 30 40 50", 14), gap=6))}
+          pale(["BETWEEN THEM"]), gap=8))}
     </div>
     """
 
@@ -416,29 +418,29 @@ def build_html() -> str:
           f'<img class="px" src="{I["angry"]}" style="position:absolute; left:14px; top:-6px; width:38px;" /></span>', gk.arcs(30, RED), crossed(px(I["raw_gold"], 38), 22), gap=6)}</div>
       <div class="abs" style="left:14px; top:132px;">{cdeep(["A [TINK] AND A CLOUD", "NOTHING WILL DROP"])}</div>''')}
 
-    {gk.card(52, 270, 814, 326, "THE CURVE", px(I["iron_pickaxe"], 22), body=f'''
+    {gk.card(52, 270, 814, 286, "THE CURVE", px(I["iron_pickaxe"], 22), body=f'''
       <div class="abs" style="left:16px; top:54px;">{row(px(I["stone"], 28, f"border:2px solid {T.ink};"), cdeep(["[STONE] A LITTLE SLOWER"]), gap=8)}</div>
-      <div class="abs" style="left:16px; top:96px;">{curve_bars("stone", I, scale, "#B8B4AA")}</div>
+      <div class="abs" style="left:16px; top:100px;">{curve_bars("stone", I, scale, "#B8B4AA")}</div>
       <div class="abs" style="left:376px; top:54px;">{row(px(I["deepslate"], 28, f"border:2px solid {T.ink};"), cdeep(["[DEEPSLATE] MUCH SLOWER"]), gap=8)}</div>
-      <div class="abs" style="left:376px; top:96px;">{curve_bars("deepslate", I, scale, "#6E6A80")}</div>
-      <div class="abs" style="left:16px; top:290px;">{cdeep(["ONLY [DIAMOND] AND [NETHERITE] MAKE LIGHT WORK OF IT"])}</div>''')}
+      <div class="abs" style="left:376px; top:100px;">{curve_bars("deepslate", I, scale, "#6E6A80")}</div>
+      <div class="abs" style="left:16px; top:232px;">{cdeep(["ONLY [DIAMOND] AND [NETHERITE] MAKE LIGHT WORK OF IT"])}</div>''')}
 
-    {gk.card(52, 612, 388, 220, "EFFICIENCY", px(I["book"], 22), alt=True, body=f'''
+    {gk.card(52, 576, 388, 236, "EFFICIENCY", px(I["book"], 22), alt=True, body=f'''
       <div class="abs" style="left:16px; top:60px;">{row(px(I["iron_pickaxe"], 28), px(I["deepslate"], 24, f"border:1.5px solid {T.ink};"), num("2s", 20), gk.arrow(T.accent, 24), kw("V", 15), num("0.35s", 20), vanilla("0.15"), gap=6)}</div>
-      <div class="abs" style="left:16px; top:106px;">{row(px(I["book"], 28), kw("UNBREAKING", 13), num("×3", 19), vanilla("2"), num("×5", 19), vanilla("3"), num("×7", 19), vanilla("4"), gap=5)}</div>
+      <div class="abs" style="left:16px; top:106px;">{row(px(I["book"], 28), kw("UNBREAKING III", 13), num("×7", 20), vanilla("4"), gap=6)}</div>
       <div class="abs" style="left:16px; top:154px;">{row(px(I["haste_gem"], 28), px(I["haste"], 24, "background:#1E2630; padding:2px; border-radius:4px;"), tab("gems"), gap=6)}</div>
       <div class="abs" style="left:150px; top:148px;">{cdeep(["[HASTE] ADDS MORE"])}</div>''')}
 
-    {gk.card(456, 612, 410, 220, "QUARTZ", px(I["quartz_pickaxe"], 22), alt=True, overflow=True, body=f'''
+    {gk.card(456, 576, 410, 236, "QUARTZ", px(I["quartz_pickaxe"], 22), alt=True, overflow=True, body=f'''
       <div class="abs" style="left:12px; top:52px; display:flex; gap:8px;">
-        {"".join(px(I[f"quartz_{q}"], 36) for q in ("sword", "shovel", "pickaxe", "axe", "hoe", "helmet", "chestplate", "leggings", "boots"))}</div>
+        {"".join(px(I[f"quartz_{q}"], 38) for q in ("pickaxe", "sword", "chestplate"))}<span style="font:900 26px Liberation Sans; color:{T.border}; align-self:center;">…?</span></div>
       <div class="abs" style="left:14px; top:102px;">{row(px(I["netherrack"], 24, f"border:1.5px solid {T.ink};"), num("×1.6", 19), px(I["debris"], 24, f"border:1.5px solid {T.ink};"), cross(18),
           px(I["quartz"], 24), num("220", 18), px(I["iron_pickaxe"], 18), vanilla("250"), gap=7)}</div>
       <div class="abs" style="left:14px; top:142px;">{cdeep(["FASTER IN THE [NETHER]"])}</div>
       <div class="abs" style="left:14px; top:180px;">{row(px(I["quartz_pickaxe"], 30), f'<span style="transform:scaleX(-1); display:inline-block;">{gk.arrow(T.accent, 22)}</span>',
           px(I["lava_bucket"], 26), px(I["fishing_rod"], 26), tab("lava_fishing"), gap=6)}</div>''')}
 
-    {gk.card(52, 848, 548, 282, "FINDS", px(I["iron_nugget"], 22), overflow=True, body=f'''
+    {gk.card(52, 832, 548, 298, "FINDS", px(I["iron_nugget"], 22), overflow=True, body=f'''
       <div class="abs" style="left:12px; top:50px;">{row(px(I["stone"], 20, f"border:1.5px solid {T.ink};"), num("1:200", 17), gap=5)}</div>
       <div class="abs" style="left:208px; top:50px;">{row(px(I["deepslate"], 20, f"border:1.5px solid {T.ink};"), num("1:125", 17), gap=5)}</div>
       <div class="abs" style="left:12px; top:92px;">{finds_few(["iron_nugget", "gold_nugget"], I)}</div>
@@ -451,7 +453,7 @@ def build_html() -> str:
         {row(px(I["book"], 22), kw("SILK", 12), cross(18), gap=4)}
         {row(px(I["stone"], 26, f"border:1.5px solid {T.ink};"), burst(22), tab("creepers_drowned"), gap=4)}</div>''')}
 
-    {gk.card(616, 848, 250, 282, "TRUE UNBREAKING", "", overflow=True, body=f'''
+    {gk.card(616, 832, 250, 298, "TRUE UNBREAKING", "", overflow=True, body=f'''
       <div class="abs" style="left:14px; top:52px;">{row(px(I["book"], 32), num("∞", 30), px(I["book"], 22), kw("MENDING", 12), cross(18), gap=6)}</div>
       <div class="abs" style="left:14px; top:96px;">{cdeep(["NEVER WEARS", "ONLY FOUND"])}</div>
       <div class="abs" style="left:14px; top:160px; display:flex; flex-direction:column; gap:3px;">
