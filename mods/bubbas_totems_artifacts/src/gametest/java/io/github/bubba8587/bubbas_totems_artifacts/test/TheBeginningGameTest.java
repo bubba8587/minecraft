@@ -262,11 +262,12 @@ public class TheBeginningGameTest {
 		beginning.setBlock(plinth.plinthPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
 		// A slab placed onto a sanctuary slab (a double slab) comes back and the sanctuary slab stays
-		BlockPos slab = new BlockPos(0, BeginningTuning.PLAZA_Y - 1, -BeginningTuning.PLAZA_RADIUS - 2);
+		BlockPos slab = new BlockPos(0, BeginningTuning.PLAZA_Y - 1, -BeginningTuning.PLAZA_RADIUS - 6);
 		BlockState slabState = BeginningSanctuaryBuilder.canonical(slab, false);
-		helper.assertTrue(slabState != null && slabState.is(Blocks.POLISHED_DEEPSLATE_SLAB), "no sanctuary slab under the bridge");
+		helper.assertTrue(slabState != null && slabState.getBlock() instanceof SlabBlock, "no sanctuary slab under the bridge: " + slabState);
+		net.minecraft.world.item.Item slabItem = slabState.getBlock().asItem();
 		beginning.setBlock(slab, slabState.setValue(SlabBlock.TYPE, SlabType.DOUBLE), Block.UPDATE_ALL);
-		BeginningSelfHeal.onPlayerPlaced(beginning, slab, player, new ItemStack(Items.POLISHED_DEEPSLATE_SLAB));
+		BeginningSelfHeal.onPlayerPlaced(beginning, slab, player, new ItemStack(slabItem));
 
 		// A block placed into a spot waiting to heal comes back
 		BlockPos broken = new BlockPos(-3, BeginningTuning.PLAZA_Y, 1);
@@ -277,10 +278,11 @@ public class TheBeginningGameTest {
 
 		helper.succeedWhen(() -> {
 			helper.assertTrue(beginning.getBlockState(plaza).equals(plazaState), "the plaza block did not heal");
-			helper.assertTrue(beginning.getBlockState(plinth.plinthPos()).is(Blocks.CHISELED_STONE_BRICKS), "the plinth did not heal");
+			helper.assertTrue(beginning.getBlockState(plinth.plinthPos()).equals(BeginningSanctuaryBuilder.canonical(plinth.plinthPos(), false)),
+					"the plinth did not heal");
 			helper.assertTrue(Runes.at(beginning, plinth.plinthPos(), plinth.runeFace()) == plinth.runeId(), "the plinth's rune did not come back");
 			helper.assertTrue(beginning.getBlockState(slab).equals(slabState), "the sanctuary slab was not put back as it was");
-			helper.assertTrue(player.getInventory().countItem(Items.POLISHED_DEEPSLATE_SLAB) == 1, "the placed slab did not come back");
+			helper.assertTrue(player.getInventory().countItem(slabItem) == 1, "the placed slab did not come back");
 			helper.assertTrue(beginning.getBlockState(broken).equals(brokenState), "the broken block did not heal");
 			helper.assertTrue(player.getInventory().countItem(Items.COBBLESTONE) == 1, "the block placed into a healing spot was lost");
 		});
@@ -374,6 +376,67 @@ public class TheBeginningGameTest {
 		helper.assertTrue(stray.isAir() || BeginningSanctuaryBuilder.sanctuaryLayout().containsKey(new BlockPos(1, y, 20)), "the old bridge stays: " + stray);
 		helper.assertTrue(beginning.getBlockState(sifting.statuePos()).equals(BeginningSanctuaryBuilder.siftingStatue()), "no Sifting statue after migration");
 		beginning.setBlock(warding.statuePos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		helper.succeed();
+	}
+
+	/**
+	 * Layout 3 (the isles): a layout-2 world loses everything the old layout placed that the isles don't (its block
+	 * clouds, the old deepslate rim) and keeps its statues; every hanging detail stands as built, and stays put when a
+	 * player breaks what it hangs from.
+	 */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void islesMigrateAndHangingDetailsHold(GameTestHelper helper) {
+		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		BeginningState state = BeginningState.get(helper.getLevel().getServer());
+		BeginningSanctuary.ensureReady(beginning);
+		int y = BeginningTuning.PLAZA_Y;
+		BlockPos cloud = new BlockPos(-22, 44, -18);
+		BlockPos oldRim = new BlockPos(11, y, 1).offset(0, -2, 0);
+		helper.assertTrue(BeginningSanctuaryBuilder.canonical(cloud, false) == null && BeginningSanctuaryBuilder.canonical(oldRim, false) == null,
+				"test spots are part of the isles");
+		beginning.setBlock(cloud, Blocks.SNOW_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+		beginning.setBlock(oldRim, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Block.UPDATE_ALL);
+		BeginningSanctuaryBuilder.Plinth warding = BeginningSanctuaryBuilder.PLINTHS.stream().filter(p -> p.type() == TotemType.WARDING).findFirst().orElseThrow();
+		beginning.setBlock(warding.statuePos(), TotemStatueBlock.stateFor(TotemType.WARDING), Block.UPDATE_ALL);
+		state.markLayoutVersion(2);
+		BeginningSanctuary.ensureReady(beginning);
+		helper.assertFalse(state.needsLayoutMigration(), "migration did not finish");
+		helper.assertTrue(beginning.getBlockState(cloud).isAir(), "an old block cloud stays");
+		helper.assertTrue(beginning.getBlockState(oldRim).isAir(), "an old layout block stays");
+		BlockState kept = beginning.getBlockState(warding.statuePos());
+		helper.assertTrue(kept.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(kept) == TotemType.WARDING, "the Warding statue was lost: " + kept);
+		beginning.setBlock(warding.statuePos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+		// Every hanging or standing detail is in place as built
+		int details = 0;
+		for (var e : BeginningSanctuaryBuilder.sanctuaryLayout().entrySet()) {
+			BlockState s = e.getValue();
+			if (s.is(Blocks.POINTED_DRIPSTONE) || s.is(Blocks.LANTERN) || s.is(Blocks.IRON_CHAIN) || s.is(Blocks.HANGING_ROOTS)
+					|| s.is(Blocks.WEEPING_VINES) || s.is(Blocks.CANDLE) || s.is(Blocks.CHORUS_FLOWER)) {
+				details++;
+				helper.assertTrue(beginning.getBlockState(e.getKey()).is(s.getBlock()), "a detail popped off at " + e.getKey() + ": "
+						+ beginning.getBlockState(e.getKey()));
+			}
+		}
+		helper.assertTrue(details > 40, "only " + details + " details");
+
+		// A player breaking a pier leaves its lantern hanging (no shape update, so nothing pops off or drops) until it heals
+		BlockPos chain = BeginningSanctuaryBuilder.sanctuaryLayout().entrySet().stream()
+				.filter(e -> e.getValue().is(Blocks.IRON_CHAIN) && BeginningSanctuaryBuilder.canonical(e.getKey().above(), false) != null
+						&& !BeginningSanctuaryBuilder.canonical(e.getKey().above(), false).is(Blocks.IRON_CHAIN))
+				.map(java.util.Map.Entry::getKey).findFirst().orElseThrow();
+		BlockPos support = chain.above();
+		BlockState supportState = beginning.getBlockState(support);
+		helper.assertTrue(BeginningSelfHeal.onPlayerBreaking(beginning, support, supportState), "the pier break was not intercepted");
+		beginning.setBlock(support, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		helper.assertTrue(beginning.getBlockState(chain).is(Blocks.IRON_CHAIN), "the chain fell when its support broke");
+		helper.assertTrue(beginning.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				new net.minecraft.world.phys.AABB(chain).inflate(3)).isEmpty(), "something dropped under the pier");
+		beginning.setBlock(support, supportState, Block.UPDATE_ALL);
 		helper.succeed();
 	}
 

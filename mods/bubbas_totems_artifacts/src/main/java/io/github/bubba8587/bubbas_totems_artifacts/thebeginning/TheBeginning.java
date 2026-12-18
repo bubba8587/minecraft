@@ -89,7 +89,8 @@ public final class TheBeginning {
 		// Self-healing sanctuary breaks: intercept drops and schedule ripple restore
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, blockState, blockEntity) -> {
 			if (level instanceof ServerLevel serverLevel && BeginningSelfHeal.onPlayerBreaking(serverLevel, pos, blockState)) {
-				serverLevel.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+				// No shape updates: a lantern, dripstone or chain hanging from it stays put (and drops nothing) until it heals
+				serverLevel.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 				return false;
 			}
 			return true;

@@ -38,7 +38,7 @@ public final class BeginningSanctuary {
 			BeginningSanctuaryBuilder.buildSanctuary(beginning);
 			state.markSanctuaryBuilt();
 		} else if (state.needsLayoutMigration()) {
-			// Old world: 12 plinths, 5x5 gates, the south gate gone; statues move to their new plinths
+			// Old world: rebuilt as the current isles; statues move to their plinths
 			BeginningSanctuaryBuilder.migrateLayout(beginning, state);
 			state.markLayoutCurrent();
 		}

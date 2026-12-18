@@ -8,6 +8,7 @@ import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctua
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.minecraft.client.CloudStatus;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -37,6 +38,8 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 				.adjustSettings(s -> s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE))
 				.create()) {
 			sp.getConnection().waitForChunksRender();
+			// The Beginning's real clouds drift below the isles; the test client starts with clouds off
+			context.runOnClient(mc -> mc.options.cloudStatus().set(CloudStatus.FANCY));
 			TestServerContext server = sp.getServer();
 			server.runCommand("gamerule send_command_feedback false");
 
@@ -75,6 +78,21 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			context.waitTicks(15);
 			context.takeScreenshot("beginning-ring-top");
 
+			// From the side, below deck height: the plaza's underside, the bridges and the islands floating over the clouds
+			shot(context, server, 19.5, BeginningTuning.PLAZA_Y - 8.0, 16.5, 130.0F, -10.0F, "beginning-side");
+			shot(context, server, 34.5, BeginningTuning.PLAZA_Y - 2.0, 30.5, 132.0F, -2.0F, "beginning-side-far");
+			shot(context, server, -26.5, BeginningTuning.PLAZA_Y + 9.0, 30.5, 220.0F, 14.0F, "beginning-isles");
+			// The Heart Altar close up
+			shot(context, server, 3.5, BeginningTuning.PLAZA_Y + 2.6, 4.5, 145.0F, 18.0F, "beginning-altar");
+			// A bridge: its posts, lamps and the piers underneath
+			shot(context, server, 5.5, BeginningTuning.PLAZA_Y - 1.0, 17.5 - 36.0, 120.0F, 2.0F, "beginning-bridge");
+			// Each gate island from off its corner, a little below the deck
+			int d = BeginningTuning.GATE_DISTANCE;
+			shot(context, server, 10.5, BeginningTuning.PLAZA_Y + 2.0, -d + 11.5, 135.0F, 8.0F, "beginning-island-overworld");
+			shot(context, server, d - 11.5, BeginningTuning.PLAZA_Y + 2.0, 11.5, 225.0F, 8.0F, "beginning-island-nether");
+			shot(context, server, -d + 11.5, BeginningTuning.PLAZA_Y + 2.0, 11.5, 135.0F, 8.0F, "beginning-island-end");
+			shot(context, server, -d + 12.5, BeginningTuning.PLAZA_Y - 8.0, -10.5, 50.0F, -14.0F, "beginning-island-end-under");
+
 			// Move in front of the lit Overworld 14-rune white gate
 			server.runOnServer(s -> {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
@@ -111,5 +129,12 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.takeScreenshot("beginning-finality");
 		}
+	}
+
+	private static void shot(ClientGameTestContext context, TestServerContext server, double x, double y, double z, float yaw, float pitch,
+			String name) {
+		server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().connection.teleport(x, y, z, yaw, pitch));
+		context.waitTicks(15);
+		context.takeScreenshot(name);
 	}
 }

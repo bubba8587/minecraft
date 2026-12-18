@@ -29,7 +29,6 @@ public final class BeginningTuning {
 	public static final int FINALITY_ISLAND_Z = -74;
 	public static final int FINALITY_ISLAND_Y = 74;
 	public static final int FINALITY_ISLAND_RADIUS = 7;
-	public static final int CLOUD_Y = 44;
 
 	/** Void rescue threshold. */
 	public static final int VOID_RESCUE_Y = 32;

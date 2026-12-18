@@ -24,8 +24,9 @@
 
 ## Dimension travel
 
-- Three narrow bridges radiate from the central plaza to three standing dimension gates: **Overworld** (north), **The Nether** (east) and **The End** (west).
-- To the south there is no gate: the plaza's edge crumbles, and a broken bridge thins out into the void, its last pieces drifting loose in the air.
+- The sanctuary is a handful of floating islands: a pale stone plaza hanging over the clouds like an upturned dome of calcite and tuff tipped with dripstone, and three small islands built from their own dimension's stone and ground.
+- Three narrow bridges, lit by lanterns on posts and hanging under their piers, radiate from the central plaza to three standing dimension gates: **Overworld** (north, a grassy island of stone bricks and dirt), **The Nether** (east, blackstone over crimson and warped nylium, hung with weeping vines) and **The End** (west, end stone and purpur on an obsidian point).
+- To the south there is no gate: the plaza's edge crumbles, and a broken bridge thins out into the void, its last pieces and a few small islets drifting loose in the air.
 - Every carved rune inside The Beginning glows white permanently.
 - On the first visit from the Overworld, only the Overworld gate has a white portal; the other frames stand blank and dark.
 - After the player visits the Nether or The End the normal way for the first time, that dimension's full 14-rune pattern appears carved and glowing on its gate frame inside The Beginning (without a portal yet).
@@ -36,13 +37,13 @@
 - Any block placed in The Beginning (other than valid Totem Statues on their plinths) breaks after 3 seconds and returns to the player's inventory (or drops nearby if full).
 - Any sanctuary block destroyed, by a player, an explosion or anything else, drops nothing and ripples back into place after 3 seconds.
 - Buckets, fire, boats, minecarts, armour stands, end crystals, item frames, paintings and spawn eggs do nothing in The Beginning.
-- Falling off a platform blinks the player safely back to the central plaza without fall damage.
+- Falling off an island blinks the player safely back to the central plaza without fall damage.
 
 ## Finality
 
 - Twelve stone plinths ring the central plaza, three between each pair of bridges, one for each [[Totem Statue]] other than the [[Totem of the Beginning]] (Warding, Keeping, Gathering, Fortification, Growth, Seeking, Sifting, The End, Herding, Clear Skies, North Wind, and Undying).
 - The [[Totem of Sifting]] already stands on its plinth beside the broken south bridge, looking out over the void. It can't be taken.
-- An elevated emerald-and-amethyst Heart Altar at the center is reserved for the [[Totem of the Beginning]].
+- An elevated quartz Heart Altar at the center, with gold corners and lit candles, is reserved for the [[Totem of the Beginning]].
 - Attempting to place the [[Totem of the Beginning]] on the Heart Altar before the eleven other statues are on the ring and all available dimensions are linked returns the totem to the player's inventory.
 - Once every statue is in place and the [[Totem of the Beginning]] crowns the Heart Altar, a **fifth ascending bridge** appears behind the Overworld gate, climbing up to an elevated island holding the [[Totem of Unending]].
 - After Finality, the player may take the other eleven Totem Statues back off their plinths; the fifth bridge remains open and The Beginning remains self-healing.
