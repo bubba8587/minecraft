@@ -47,9 +47,13 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 /** The Wither Captain, Soulfire Blazes and the Captain's Helm (specs/wither-captain.md). Milestone; one core smoke test. */
 public class CaptainGameTest {
 	static WitherCaptain captain(GameTestHelper helper, double x, double z) {
+		return captain(helper, x, 1.0, z);
+	}
+
+	static WitherCaptain captain(GameTestHelper helper, double x, double y, double z) {
 		ServerLevel level = helper.getLevel();
 		WitherCaptain captain = Captains.WITHER_CAPTAIN.create(level, EntitySpawnReason.COMMAND);
-		Vec3 at = helper.absoluteVec(new Vec3(x, 1.0, z));
+		Vec3 at = helper.absoluteVec(new Vec3(x, y, z));
 		captain.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		captain.finalizeSpawn(level, level.getCurrentDifficultyAt(captain.blockPosition()), EntitySpawnReason.COMMAND, null);
 		captain.setPersistenceRequired();

@@ -39,12 +39,12 @@ Each page of the in-game book and what opens it (any one listed, unless a count 
 | 13 | Crypts, the crypt vault in fog | first noble crypt | "Old Money", "Skeletons in the Closet" |
 | 14 | Relic Vaults: maps | first relic map shred | "Scrap Paper" |
 | 15 | Relic Vaults: the room | first relic vault opened | "Dig Here" |
-| 16 | Spiders | first spider nest | "Drop In Anytime", "Walk Into My Parlour" |
+| 16 | Spiders | first spider nest | `bubbas_field_guide:page/spider_nest`, "Walk Into My Parlour" |
 | 17 | Slime geodes | first slime geode | "Ooze There?" |
 | 18 | Endermen and cairns | first cairn | "Purple Patch" |
 | 19 | Endermen and cairns | first cairn trade | "No Refunds" |
 | 20 | Ancient Fabricators | first Fabricator seen | "Some Assembly Required" |
-| 21 | Ancient Fabricators | its secrets found | "Express Elevator", "Factory Reset", "Hostile Takeover", "Quality Control" |
+| 21 | Ancient Fabricators | its secrets found | `bubbas_field_guide:page/fabricator_buried`, "Quality Control", "Factory Reset" |
 | 22 | Amethyst Golem | first Amethyst Golem | `bubbas_field_guide:page/amethyst_golem` |
 | 23 | Amethyst Golem | first song sung back | "Play It Again" |
 | 24 | Stoker Golem | first Stoker Golem | `bubbas_field_guide:page/stoker_golem` |
@@ -55,7 +55,7 @@ Each page of the in-game book and what opens it (any one listed, unless a count 
 | 29 | Tether Golem | first trip home on its line | "Cable Car" |
 | 30 | Boss Piglin | first Nether outpost | `bubbas_field_guide:page/nether_outpost` |
 | 31 | Boss Piglin | the Boss Piglin flees | `bubbas_field_guide:page/boss_piglin_fled`, "Hogwash" |
-| 32 | Wither Captain | first Wither Captain seen | `bubbas_field_guide:page/wither_captain_met` |
+| 32 | Wither Captain | first Wither Captain seen | `bubbas_field_guide:page/wither_captain_seen` |
 | 33 | Wither Captain | first Wither Captain killed | "Chain of Command" |
 | 34 | Soulfire | first soul burning | `bubbas_field_guide:page/soul_burned` |
 | 35 | Soulfire | first Eye of the Soul or Soulguard | `bubbas_field_guide:page/eye_of_the_soul`, "Blue Flame" |

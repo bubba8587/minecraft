@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "seen": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "wither_captain_seen"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "seen"
+    ]
+  ]
+}

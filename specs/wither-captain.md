@@ -7,7 +7,7 @@
 
 - **Entity:** `bubbas_reworked_mobs:wither_captain`, a `WitherSkeleton` subclass (B15 is about blocks). Health 120 (wither skeleton 20; raised from 80 once it became undead, so a Smite V netherite sword takes 6 hits, about 5.6 with Smite's outright kill, where it took 4; Sharpness V takes 11); attack damage base 5 (wither skeleton 4) plus the stone sword; inflicts Wither like a wither skeleton; scale attribute 1.1 (model and hitbox); knockback resistance 0.3; follow range 24; 50 xp.
 - **Gear:** stone sword, and the Captain's Helm always worn (equipment drop chance 0: the loot table drops it).
-- **Boss bar:** vanilla boss bar, blue, notched; players (not spectators) within 32 blocks, checked every 10 ticks.
+- **Boss bar:** vanilla boss bar, blue, notched; players (not spectators) within 32 blocks, checked every 10 ticks. A player in that range with a clear line to it (vanilla `hasLineOfSight`) gets the `wither_captain_seen` event, which opens the Field Guide's Wither Captain page ([events](advancements/reworked-mobs.md#events-for-the-field-guide)).
 - **Normal phase:** plain wither skeleton AI.
 - **Summoning phase:**
   - starts on its first fight (it targets a player within 16 blocks, or is first hit by any living thing; it then turns persistent so it won't despawn mid-fight), and again after 4 hits taken in the normal phase;

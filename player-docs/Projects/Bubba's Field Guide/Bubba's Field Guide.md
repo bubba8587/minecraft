@@ -20,14 +20,14 @@ side: client and server
 
 **Bubba's Field Guide** is a Fabric mod that adds a field guide to the world of Bubba's mods: a book of illustrated pages that fills in as you play.
 
-- A red book button on the pause menu, just left of Advancements, opens the guide.
+- A red book button on the pause menu, just left of Advancements, opens the guide; so does the B key in game (change it under Options, Controls, Key Binds, "Bubba's Field Guide").
 - Each page appears the first time you meet what it shows; until then it is a blank page with only its number.
 - The contents page, the old page facing it and the memo pages at the back are there from the start.
 
 ## Reading the guide
 
 - The guide opens on two facing pages. Turn pages with the arrows under the book, the Left and Right arrow keys, A and D, Page Up and Page Down, or the mouse wheel.
-- It opens where you last left it. Escape closes it and goes back to the pause menu.
+- It opens where you last left it. Escape closes it and goes back to where you opened it from (the pause menu or the game); the B key closes it too.
 - Pages point to each other by page number. A thing half shown on one page often makes sense only once you find another, so it pays to flip back.
 - In singleplayer the game is paused while the guide is open; a page earned in play shows the next time you open it.
 

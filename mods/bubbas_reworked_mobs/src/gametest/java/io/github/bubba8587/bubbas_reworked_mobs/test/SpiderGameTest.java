@@ -36,7 +36,7 @@ public class SpiderGameTest {
 	private static final BlockPos TOP = new BlockPos(4, 14, 4);
 
 	/** A nest with one sleeper hanging over the middle; returns the sleeper. */
-	private static NestSpider nest(GameTestHelper helper) {
+	static NestSpider nest(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		helper.setBlock(TOP, Blocks.COBWEB);
 		helper.setBlock(TOP.east(), Blocks.COBWEB);

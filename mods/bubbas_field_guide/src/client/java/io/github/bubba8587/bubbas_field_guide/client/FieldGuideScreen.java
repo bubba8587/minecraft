@@ -38,7 +38,7 @@ public class FieldGuideScreen extends Screen {
 	/** The left page of the spread last read, kept while the game runs. */
 	private static int lastLeft = -1;
 
-	private final Screen parent;
+	private final @Nullable Screen parent;
 	private final PageIndex book;
 	private final List<Integer> spreads;
 	private final Set<Identifier> loaded = new HashSet<>();
@@ -47,7 +47,8 @@ public class FieldGuideScreen extends Screen {
 	private @Nullable ImageButton back;
 	private @Nullable ImageButton forward;
 
-	public FieldGuideScreen(Screen parent) {
+	/** Opens at the spread last read; closing returns to {@code parent}, or to the game when it is null. */
+	public FieldGuideScreen(@Nullable Screen parent) {
 		super(Component.translatable("gui.bubbas_field_guide.title"));
 		this.parent = parent;
 		this.book = index();
@@ -138,6 +139,10 @@ public class FieldGuideScreen extends Screen {
 		}
 		if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_A || key == InputConstants.KEY_PAGEUP) {
 			this.turn(-1);
+			return true;
+		}
+		if (OpenKey.KEY.matches(event)) {
+			this.onClose();
 			return true;
 		}
 		return super.keyPressed(event);

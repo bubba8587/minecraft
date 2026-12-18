@@ -49,6 +49,18 @@
 			}
 		},
 		{
+			"id": "page/spider_nest",
+			"display": false,
+			"criteria": {
+				"dropped_on": {
+					"trigger": "bubbas_reworked_mobs:event",
+					"conditions": {
+						"event": "spider_nest_drop"
+					}
+				}
+			}
+		},
+		{
 			"id": "page/amethyst_golem",
 			"display": false,
 			"criteria": {
@@ -103,6 +115,18 @@
 			}
 		},
 		{
+			"id": "page/fabricator_buried",
+			"display": false,
+			"criteria": {
+				"buried_chest": {
+					"trigger": "minecraft:player_generates_container_loot",
+					"conditions": {
+						"loot_tables": "bubbas_reworked_mobs:chests/fabricator_buried"
+					}
+				}
+			}
+		},
+		{
 			"id": "page/nether_outpost",
 			"display": false,
 			"criteria": {
@@ -135,30 +159,13 @@
 			}
 		},
 		{
-			"id": "page/wither_captain_met",
+			"id": "page/wither_captain_seen",
 			"display": false,
-			"any": true,
 			"criteria": {
-				"hurt_by": {
-					"trigger": "minecraft:entity_hurt_player",
+				"seen": {
+					"trigger": "bubbas_reworked_mobs:event",
 					"conditions": {
-						"damage": {
-							"source_entity": {
-								"minecraft:entity_type": "bubbas_reworked_mobs:wither_captain"
-							}
-						}
-					}
-				},
-				"hurt": {
-					"trigger": "minecraft:player_hurt_entity",
-					"conditions": {
-						"entity": {
-							"type": "minecraft:entity_properties",
-							"entity": "this",
-							"predicate": {
-								"minecraft:entity_type": "bubbas_reworked_mobs:wither_captain"
-							}
-						}
+						"event": "wither_captain_seen"
 					}
 				}
 			}

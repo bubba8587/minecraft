@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "dropped_on": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "spider_nest_drop"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dropped_on"
+    ]
+  ]
+}

@@ -2,6 +2,7 @@ package io.github.bubba8587.bubbas_field_guide.test;
 
 import io.github.bubba8587.bubbas_field_guide.client.ClientUnlocks;
 import io.github.bubba8587.bubbas_field_guide.client.FieldGuideScreen;
+import io.github.bubba8587.bubbas_field_guide.client.OpenKey;
 import io.github.bubba8587.bubbas_field_guide.client.PauseButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -18,7 +19,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 /**
  * Client part "fieldguide": the pause menu with the book button hovered, at 16x and 32x; the book open on the front spread; the crypt yard's
  * advancement granted and the book on pp.12-13 with p.13 still locked, at 1280x720 (art shrunk to fit) and 1920x1080 (art at
- * its own size). Screenshots go to build/run/clientGameTest/screenshots/.
+ * its own size); the B key opening the book from play on the spread last read and closing it again. Screenshots go to build/run/clientGameTest/screenshots/.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class BubbasFieldGuideClientGameTest implements FabricClientGameTest {
@@ -84,6 +85,21 @@ public class BubbasFieldGuideClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("fieldguide-spread-1080");
 			context.getInput().resizeWindow(1280, 720);
 			context.setScreen(() -> null);
+
+			// The key: opens the book from play at the spread last read; pressed again, back to play.
+			context.waitTicks(2);
+			context.getInput().pressKey(OpenKey.KEY);
+			context.waitForScreen(FieldGuideScreen.class);
+			context.runOnClient(mc -> {
+				int left = ((FieldGuideScreen) mc.gui.screen()).left();
+				if (left != 12) {
+					throw new AssertionError("the key opened the book on p." + left + ", not the spread last read (p.12)");
+				}
+			});
+			context.waitTicks(5);
+			context.takeScreenshot("fieldguide-key");
+			context.getInput().pressKey(OpenKey.KEY);
+			context.waitForScreen(null);
 		}
 	}
 

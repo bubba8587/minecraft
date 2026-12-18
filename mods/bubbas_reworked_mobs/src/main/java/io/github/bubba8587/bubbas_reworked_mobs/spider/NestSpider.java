@@ -205,6 +205,9 @@ public class NestSpider extends Spider implements Gripper {
 		setNoGravity(true);
 		playSound(SoundEvents.SPIDER_AMBIENT, 1.0F, 1.4F);
 		go(Phase.DROPPING, who == null ? "woken" : "dropping on " + who.getName().getString());
+		if (who instanceof net.minecraft.server.level.ServerPlayer player) {
+			io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "spider_nest_drop");
+		}
 	}
 
 	@Override

@@ -377,6 +377,9 @@ public class WitherCaptain extends WitherSkeleton {
 		}
 		for (ServerPlayer player : near) {
 			this.bossEvent.addPlayer(player);
+			if (player.hasLineOfSight(this)) {
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.award(player, "wither_captain_seen");
+			}
 		}
 	}
 

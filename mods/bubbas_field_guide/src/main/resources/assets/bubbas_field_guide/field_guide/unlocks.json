@@ -42,7 +42,7 @@
       "bubbas_totems_artifacts:relic_vault"
     ],
     "16": [
-      "bubbas_reworked_mobs:wild/drop_in",
+      "bubbas_field_guide:page/spider_nest",
       "bubbas_reworked_mobs:wild/spider_lair"
     ],
     "17": [
@@ -58,10 +58,9 @@
       "bubbas_reworked_mobs:dead/fabricator"
     ],
     "21": [
-      "bubbas_reworked_mobs:dead/teleporter",
-      "bubbas_reworked_mobs:dead/factory_reset",
-      "bubbas_reworked_mobs:dead/hostile_takeover",
-      "bubbas_reworked_mobs:dead/quality_control"
+      "bubbas_field_guide:page/fabricator_buried",
+      "bubbas_reworked_mobs:dead/quality_control",
+      "bubbas_reworked_mobs:dead/factory_reset"
     ],
     "22": [
       "bubbas_field_guide:page/amethyst_golem"
@@ -95,7 +94,7 @@
       "bubbas_reworked_mobs:dead/boss_piglin"
     ],
     "32": [
-      "bubbas_field_guide:page/wither_captain_met"
+      "bubbas_field_guide:page/wither_captain_seen"
     ],
     "33": [
       "bubbas_reworked_mobs:dead/wither_captain"

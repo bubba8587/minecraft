@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "buried_chest": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "bubbas_reworked_mobs:chests/fabricator_buried"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "buried_chest"
+    ]
+  ]
+}

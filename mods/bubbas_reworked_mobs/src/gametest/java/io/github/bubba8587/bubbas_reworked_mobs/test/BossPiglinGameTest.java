@@ -54,7 +54,7 @@ public class BossPiglinGameTest {
 	private static final BlockPos OUTPOST = new BlockPos(16, 8, 24);
 
 	/** A medium outpost built in the test field, with its portal in the state asked for (null: any). */
-	private static CampPiece outpost(GameTestHelper helper, CampPiece.Portal portal) {
+	static CampPiece outpost(GameTestHelper helper, CampPiece.Portal portal) {
 		BlockPos at = helper.absolutePos(OUTPOST);
 		long seed = 5L;
 		while (portal != null && new CampPiece(seed, at, CampKind.PIGLIN, CampTuning.Size.MEDIUM).portal() != portal) {
@@ -63,7 +63,7 @@ public class BossPiglinGameTest {
 		return CampsGameTest.build(helper, at, CampKind.PIGLIN, CampTuning.Size.MEDIUM, seed);
 	}
 
-	private static CampSite site(GameTestHelper helper, CampPiece piece) {
+	static CampSite site(GameTestHelper helper, CampPiece piece) {
 		for (CampSite site : CampSites.all(helper.getLevel())) {
 			if (site.centre().equals(piece.centre())) {
 				return site;
@@ -73,7 +73,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** The outpost's roster, its hoglins and its boss, cleared away when the test is done. */
-	private static List<Mob> roster(GameTestHelper helper, CampSite site) {
+	static List<Mob> roster(GameTestHelper helper, CampSite site) {
 		ServerLevel level = helper.getLevel();
 		List<Mob> roster = CampRoster.spawn(level, site);
 		TestCleanup.whenDone(helper, () -> {
@@ -85,7 +85,7 @@ public class BossPiglinGameTest {
 	}
 
 	/** Every living member of the outpost's roster gone (the camp counts them off). */
-	private static void clear(GameTestHelper helper, CampSite site) {
+	static void clear(GameTestHelper helper, CampSite site) {
 		for (var uuid : site.members()) {
 			Entity e = helper.getLevel().getEntity(uuid);
 			if (e != null) {
@@ -94,7 +94,7 @@ public class BossPiglinGameTest {
 		}
 	}
 
-	private static BossPiglin boss(GameTestHelper helper, CampSite site) {
+	static BossPiglin boss(GameTestHelper helper, CampSite site) {
 		List<BossPiglin> bosses = BossPiglin.of(helper.getLevel(), site);
 		helper.assertTrue(bosses.size() == 1, "one boss for the outpost, found " + bosses.size());
 		return bosses.getFirst();

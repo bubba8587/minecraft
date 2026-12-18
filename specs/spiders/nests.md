@@ -41,6 +41,7 @@ Player-facing: `player-docs/Projects/Bubba's Reworked Mobs/Spiders.md`. Numbers 
 - **(builder) After any let-go, a miss or a lost victim** the spider hangs on its thread a second, then turns into a vanilla spider, persistent (it doesn't despawn), and targets the player it held.
 - **(builder) A short hiss before the drop:** a sleeper set off by its nest hangs still for a quarter second (5 ticks), hissing, before it lets go.
 - **(builder) Nest spiders drop vanilla spider loot.**
+- **(builder) The player a sleeper drops on gets the `spider_nest_drop` event** (`NestSpider.drop`), which opens the Field Guide's spider page ([events](../advancements/reworked-mobs.md#events-for-the-field-guide)).
 - **(builder) The victim hangs below the spider,** head just under it.
 - **(builder) A sleeper saved mid-drop or mid-hold** goes back to sleep where its thread is tied, and the victim is not kept.
 - **(builder) The thread** is a straight off-white line, drawn like vanilla's fishing line (B17).

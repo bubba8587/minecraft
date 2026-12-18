@@ -1,0 +1,10 @@
+{
+	"criteria": {
+		"event": {
+			"trigger": "bubbas_reworked_mobs:event",
+			"conditions": {
+				"event": "sleeper_stirred"
+			}
+		}
+	}
+}

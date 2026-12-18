@@ -126,3 +126,6 @@ Fired on the same `bubbas_reworked_mobs:event` trigger with no advancement of ou
 - `sleeper_stirred`: a sleeper's warning groan (`SleeperListener.stir`), to players within `UndeadTuning.STIR_WITNESS_RADIUS` (16, the groan's reach).
 - `sleeper_woken`: a sleeper breaks out (`SleeperWaking.wake`), same radius.
 - `boss_piglin_fled`: the Boss Piglin turns to flee for any reason (`BossPiglin.entered`), to players within `BossPiglinTuning.FLED_WITNESS_RADIUS` (32).
+- `spider_nest_drop`: a nest sleeper lets go of the ceiling to drop on a player (`NestSpider.drop`: its nest felt them below, or they hit it), to that player.
+- `wither_captain_seen`: a player in the Wither Captain's boss bar range (`CaptainTuning.BOSS_BAR_RANGE` 32, checked every 10 ticks with the bar) with a clear line to it (vanilla `LivingEntity.hasLineOfSight`, block colliders, from their eyes to its eyes).
+- Tested in `BookEventGameTest` (milestone): each event grants a criteria-only advancement listening for it (the test mod's `event/*`, the Field Guide's shape) to the players it should reach and not past its radius.
