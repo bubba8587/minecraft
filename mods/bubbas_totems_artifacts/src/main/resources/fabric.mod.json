@@ -51,8 +51,7 @@
 		"bubbas_reworked_mobs": "*",
 		"bubbas_reworked_beacons": "*",
 		"bubbas_infused_gems": "*",
-		"bubbas_world_tweaks": "*",
-		"bubbas_reworked_mining": "*"
+		"bubbas_world_tweaks": "*"
 	},
 	"suggests": {
 		"jei": "*",

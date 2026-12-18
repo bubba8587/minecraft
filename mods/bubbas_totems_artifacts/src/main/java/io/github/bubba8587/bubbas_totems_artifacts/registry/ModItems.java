@@ -80,6 +80,10 @@ public final class ModItems {
 	public static final Item CHISEL = registerNew("chisel", io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselItem::new,
 			new Item.Properties().stacksTo(1));
 
+	/** Echo Sword: what Echoes hold (thebeginning/EchoEntity); a sword of echo shard, iron's stats; creative and commands only. */
+	public static final Item ECHO_SWORD = registerNew("echo_sword", Item::new,
+			new Item.Properties().sword(net.minecraft.world.item.ToolMaterial.IRON, 3.0F, -2.4F).rarity(Rarity.UNCOMMON));
+
 	private ModItems() {
 	}
 

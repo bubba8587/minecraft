@@ -57,7 +57,7 @@ public class EchoGameTest {
 		player.setYHeadRot(yaw);
 	}
 
-	/** The carrier's armour, socketed and glinting, and their skin are copied; it holds the quartz sword and glows (core). */
+	/** The carrier's armour, socketed and glinting, and their skin are copied; it holds the Echo Sword and glows (core). */
 	public void echoMirrorsItsCarrier(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = carrier(helper, new BlockPos(4, 1, 4), 0.0F);
@@ -73,7 +73,7 @@ public class EchoGameTest {
 		helper.assertTrue(Sockets.gems(echo.getItemBySlot(EquipmentSlot.CHEST)).size() > 0, "its gems weren't copied");
 		helper.assertTrue(echo.getItemBySlot(EquipmentSlot.HEAD).is(Items.NETHERITE_HELMET), "the helmet wasn't copied");
 		helper.assertTrue(echo.getItemBySlot(EquipmentSlot.LEGS).isEmpty(), "bare legs stay bare");
-		helper.assertTrue(ItemStack.matches(echo.getMainHandItem(), EchoEntity.sword()), "it should hold the quartz sword: " + echo.getMainHandItem());
+		helper.assertTrue(ItemStack.matches(echo.getMainHandItem(), EchoEntity.sword()), "it should hold the Echo Sword: " + echo.getMainHandItem());
 		helper.assertTrue(Ghostly.isGhostly(echo), "it should be ghostly");
 		helper.assertTrue(echo.profile().partialProfile().id().equals(player.getUUID())
 				&& echo.profile().name().map("test-survivor"::equals).orElse(false), "it should wear its carrier's skin: " + echo.profile());
@@ -110,9 +110,9 @@ public class EchoGameTest {
 		});
 	}
 
-	/** Slain by its carrier it drops nothing (no loot, no XP) and fills their totem's bar by one Echo's worth. */
+	/** Slain by its carrier it drops 1-2 echo shards (nothing else, no XP) and fills their totem's bar by one Echo's worth. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
-	public void slainEchoDropsNothingAndChargesTheTotem(GameTestHelper helper) {
+	public void slainEchoDropsShardsAndChargesTheTotem(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = carrier(helper, new BlockPos(4, 1, 4), 0.0F);
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
@@ -124,7 +124,10 @@ public class EchoGameTest {
 		helper.assertTrue(echo.isDeadOrDying(), "it should die");
 		helper.runAfterDelay(5, () -> {
 			AABB box = new AABB(Vec3.atCenterOf(helper.absolutePos(new BlockPos(0, 0, 0))), Vec3.atCenterOf(helper.absolutePos(new BlockPos(23, 3, 15))));
-			helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, box).isEmpty(), "an Echo drops no items");
+			java.util.List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, box);
+			int shards = drops.stream().filter(e -> e.getItem().is(Items.ECHO_SHARD)).mapToInt(e -> e.getItem().getCount()).sum();
+			helper.assertTrue(drops.stream().allMatch(e -> e.getItem().is(Items.ECHO_SHARD)), "an Echo drops only echo shards: " + drops);
+			helper.assertTrue(shards >= 1 && shards <= 2, "a player's kill drops 1-2 echo shards, dropped " + shards);
 			helper.assertTrue(level.getEntitiesOfClass(ExperienceOrb.class, box).isEmpty(), "an Echo drops no experience");
 			helper.assertTrue(UnendingCharge.get(totem) == EchoTuning.CHARGE_PER_ECHO, "its kill should add " + EchoTuning.CHARGE_PER_ECHO
 					+ " charge, has " + UnendingCharge.get(totem));

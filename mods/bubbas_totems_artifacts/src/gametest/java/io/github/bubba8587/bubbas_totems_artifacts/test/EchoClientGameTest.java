@@ -29,7 +29,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * Echoes by eye (client part {@code echo}): an armoured Echo and a bare one beside a ghostly vanilla husk (the shared
  * look) from the front (echo-front), the side (echo-side), behind (echo-back) and close (echo-close), at night
- * (echo-night), and the Totem of Unending's charge bar and the quartz sword in the hotbar (echo-hotbar); each at
+ * (echo-night), and the Totem of Unending's charge bar and the Echo Sword in the hotbar (echo-hotbar); each at
  * 32x too (-32x). The Echoes have no AI here, so they stand still for the camera.
  */
 @SuppressWarnings("UnstableApiUsage")

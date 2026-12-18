@@ -17,10 +17,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 public final class GhostlyRendering {
 	/** Set on a living entity's render state while it is ghostly (GhostlyRenderMixin). */
 	public static final RenderStateDataKey<Boolean> GHOSTLY = RenderStateDataKey.create(() -> "bubbas_reworked_mobs:ghostly");
-	/** The body's tint: pale blue-white, a little over half opaque. */
-	public static final int TINT = ARGB.color(150, 214, 228, 255);
-	/** The glow added over the body (additive): how far it is pushed toward white. */
-	public static final int GLOW = ARGB.color(255, 120, 132, 150);
+	/** The body's tint before whitening: pale blue-white, a little over half opaque. */
+	public static final int TINT = ARGB.color(165, 190, 215, 255);
+	/** The white overlay's column (vanilla's OverlayTexture: 0 = none, 15 = 75% white): how far the body is whitened. */
+	public static final int WHITE_U = 12;
 	/** One mote every this many ticks on average, per ghostly entity. */
 	private static final int MOTE_EVERY = 3;
 
