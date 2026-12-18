@@ -41,7 +41,11 @@ public final class TickingChunks {
 
 	/** Generates the chunks 2 out round each, then forces each; only the ones forced here are unforced when the test is done. */
 	public static void force(GameTestHelper helper, Collection<ChunkPos> chunks) {
-		ServerLevel level = helper.getLevel();
+		force(helper, helper.getLevel(), chunks);
+	}
+
+	/** As {@link #force(GameTestHelper, Collection)}, in another level (a mod's own dimension, which no test area ticks). */
+	public static void force(GameTestHelper helper, ServerLevel level, Collection<ChunkPos> chunks) {
 		Set<ChunkPos> ring = new LinkedHashSet<>();
 		for (ChunkPos c : chunks) {
 			for (int dx = -2; dx <= 2; dx++) {
@@ -67,8 +71,12 @@ public final class TickingChunks {
 
 	/** Forces {@code chunks} and runs {@code start} on the first tick they all tick entities; the test fails if they never do. */
 	public static void thenStart(GameTestHelper helper, Collection<ChunkPos> chunks, Runnable start) {
-		force(helper, chunks);
-		ServerLevel level = helper.getLevel();
+		thenStart(helper, helper.getLevel(), chunks, start);
+	}
+
+	/** As {@link #thenStart(GameTestHelper, Collection, Runnable)}, in another level. */
+	public static void thenStart(GameTestHelper helper, ServerLevel level, Collection<ChunkPos> chunks, Runnable start) {
+		force(helper, level, chunks);
 		helper.startSequence()
 				.thenWaitUntil(() -> helper.assertTrue(ticking(level, chunks), "chunks never ticked entities: "
 						+ chunks.stream().filter(c -> !level.areEntitiesActuallyLoadedAndTicking(c)).toList()))

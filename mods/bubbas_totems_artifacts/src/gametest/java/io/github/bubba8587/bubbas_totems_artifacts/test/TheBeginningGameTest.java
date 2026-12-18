@@ -654,32 +654,31 @@ public class TheBeginningGameTest {
 			return;
 		}
 		BeginningSanctuary.ensureReady(beginning);
-		int[][] chunks = {{-1, -1}, {0, -1}, {-1, 0}, {0, 0}};
-		for (int[] c : chunks) {
-			beginning.setChunkForced(c[0], c[1], true);
-		}
 		net.minecraft.world.phys.AABB plaza = new net.minecraft.world.phys.AABB(new BlockPos(0, BeginningTuning.PLAZA_Y, 0)).inflate(24);
 		java.util.function.Supplier<List<GlimmerEntity>> wild = () -> beginning.getEntitiesOfClass(GlimmerEntity.class, plaza, g -> g.isAlive() && g.isWild());
+		// The plaza, ticking (specs/quality/test-isolation.md)
+		io.github.bubba8587.shared.test.TickingChunks.force(helper, beginning, io.github.bubba8587.shared.test.TickingChunks.of(plaza));
 		helper.startSequence()
 				.thenWaitUntil(() -> {
 					BeginningGlimmers.topUp(beginning);
 					helper.assertTrue(!wild.get().isEmpty(), "no wild Glimmer yet");
 				})
 				.thenWaitUntil(() -> {
-					GlimmerEntity g = wild.get().getFirst();
+					List<GlimmerEntity> found = wild.get();
+					helper.assertTrue(!found.isEmpty(), "the wild Glimmer is gone from the plaza");
+					GlimmerEntity g = found.getFirst();
 					helper.assertTrue(g.state() == GlimmerEntity.State.SETTLED && g.lightStage() == 3 && g.litPos() != null
 							&& beginning.getBlockState(g.litPos()).is(Blocks.LIGHT), "not settled and lit yet: " + g.state());
 				})
 				.thenExecute(() -> {
-					GlimmerEntity g = wild.get().getFirst();
+					List<GlimmerEntity> found = wild.get();
+					helper.assertTrue(!found.isEmpty(), "the wild Glimmer is gone from the plaza");
+					GlimmerEntity g = found.getFirst();
 					ServerPlayer player = helper.makeMockServerPlayerInLevel();
 					g.interact(player, InteractionHand.MAIN_HAND, g.position());
 					helper.assertTrue(g.state() == GlimmerEntity.State.SETTLED && g.ownerUuid() == null, "a wild Glimmer listened to a player: " + g.state());
 					player.discard();
 					wild.get().forEach(net.minecraft.world.entity.Entity::discard);
-					for (int[] c : chunks) {
-						beginning.setChunkForced(c[0], c[1], false);
-					}
 				})
 				.thenSucceed();
 	}

@@ -66,14 +66,14 @@ public final class EchoTuning {
 	public static final int VANISH_COOLDOWN_MIN_TICKS = 200;
 	public static final int VANISH_COOLDOWN_MAX_TICKS = 300;
 	public static final int FADE_TICKS = 20;
-	/** Ticks between ward checks. */
-	public static final int WARD_CHECK_TICKS = 10;
 
 	// --- the spot behind ---
 	/** Distances behind the carrier tried, nearest first after the first. */
 	public static final double[] BEHIND_DISTANCES = {3.0, 2.0, 4.0};
 	/** Angles off straight behind tried (degrees), straight behind first. */
 	public static final int[] BEHIND_ANGLES = {0, 30, -30, 60, -60};
+	/** The Finality Echo's further angles off straight behind (degrees) when nothing behind passes: round the sides to the front. */
+	public static final int[] FALLBACK_ANGLES = {90, -90, 120, -120, 150, -150, 180};
 	/** Heights tried round the carrier's feet. */
 	public static final int[] BEHIND_HEIGHTS = {0, 1, -1, 2, -2, -3};
 

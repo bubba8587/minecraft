@@ -14,6 +14,8 @@ import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoMind;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSpawner;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoTuning;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingCharge;
+import io.github.bubba8587.shared.test.TestCleanup;
+import io.github.bubba8587.shared.test.TickingChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -181,7 +183,7 @@ public class EchoGameTest {
 	}
 
 	/** In The Beginning the Finality Echo, once fighting, follows its carrier through a void rescue and keeps fighting. */
-	@GameTest(structure = TestSupport.FIELD, maxTicks = 200)
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 400)
 	public void finalityEchoKeepsFightingThroughAVoidRescue(GameTestHelper helper) {
 		ServerLevel beginning = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.level(helper.getLevel().getServer());
 		if (beginning == null) {
@@ -189,27 +191,56 @@ public class EchoGameTest {
 			return;
 		}
 		io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.ensureReady(beginning);
-		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		player.getInventory().setItem(8, new ItemStack(ModItems.TOTEM_OF_UNENDING));
 		BlockPos landing = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.GATES.getFirst().landingPos();
-		player.teleport(new net.minecraft.world.level.portal.TeleportTransition(beginning, Vec3.atBottomCenterOf(landing), Vec3.ZERO, 0.0F, 0.0F,
-				net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
-		EchoEntity echo = EchoSpawner.spawnWaiting(beginning, player);
-		helper.assertTrue(echo != null, "no Finality Echo spawned");
-		echo.hurtServer(beginning, beginning.damageSources().playerAttack(player), 1.0F);
-		boolean[] fell = {false};
-		helper.succeedWhen(() -> {
-			helper.assertTrue(!echo.isRemoved(), "the Finality Echo must not fade in The Beginning: " + echo.mind().state());
-			helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK), "waiting for the fight, state=" + echo.mind().state());
-			if (!fell[0]) {
-				fell[0] = true;
-				// Off the edge: below the void line, the Beginning's rescue blinks the carrier back to the plaza
-				player.teleportTo(player.getX() + 3.0, 20.0, player.getZ());
-			}
-			helper.assertTrue(player.getY() > 60.0, "waiting for the void rescue, y=" + player.getY());
-			helper.assertTrue(echo.distanceTo(player) < 6.0, "it should step back in behind its carrier, " + echo.distanceTo(player) + " away");
-			helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK), "and still be fighting: " + echo.mind().state());
+		BlockPos plaza = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.PLAZA_SPAWN;
+		// The gate and the plaza, ticking (specs/quality/test-isolation.md)
+		AABB gateBox = new AABB(landing).inflate(8.0);
+		AABB plazaBox = new AABB(plaza).inflate(8.0);
+		java.util.Set<net.minecraft.world.level.ChunkPos> chunks = new java.util.LinkedHashSet<>(TickingChunks.of(gateBox));
+		chunks.addAll(TickingChunks.of(plazaBox));
+		TickingChunks.thenStart(helper, beginning, chunks, () -> {
+			ServerPlayer player = TestSupport.survivalPlayer(helper);
+			player.getInventory().setItem(8, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+			player.teleport(new net.minecraft.world.level.portal.TeleportTransition(beginning, Vec3.atBottomCenterOf(landing), Vec3.ZERO, 0.0F, 0.0F,
+					net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
+			EchoEntity echo = EchoSpawner.spawnWaiting(beginning, player);
+			helper.assertTrue(echo != null, "no Finality Echo spawned");
+			echo.hurtServer(beginning, beginning.damageSources().playerAttack(player), 1.0F);
+			boolean[] fell = {false};
+			helper.succeedWhen(() -> {
+				helper.assertTrue(!echo.isRemoved(), "the Finality Echo must not fade in The Beginning: " + echo.mind().state());
+				helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK), "waiting for the fight, state=" + echo.mind().state());
+				if (!fell[0]) {
+					fell[0] = true;
+					// Off the edge: below the void line, the Beginning's rescue blinks the carrier back to the plaza
+					player.teleportTo(player.getX() + 3.0, 20.0, player.getZ());
+				}
+				helper.assertTrue(player.getY() > 60.0, "waiting for the void rescue, y=" + player.getY());
+				helper.assertTrue(echo.distanceTo(player) < 6.0, "it should step back in behind its carrier, " + echo.distanceTo(player) + " away (echo at "
+						+ echo.position() + ", entities ticking there " + beginning.areEntitiesActuallyLoadedAndTicking(net.minecraft.world.level.ChunkPos.containing(echo.blockPosition())) + ")");
+				helper.assertTrue(echo.mind().is(EchoMind.State.ATTACK), "and still be fighting: " + echo.mind().state());
+				echo.discard();
+			});
+		});
+	}
+
+	/** Echoes ignore wards (owner, 2026-12-18): inside a ward and beside a held Totem of Warding's pulse it stays, unpushed, and keeps stalking. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 60)
+	public void wardsDoNotTouchAnEcho(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = carrier(helper, new BlockPos(8, 1, 8), 0.0F);
+		BlockPos at = helper.absolutePos(new BlockPos(12, 1, 12));
+		EchoEntity echo = EchoSpawner.spawnAt(level, at, player);
+		helper.assertTrue(echo != null, "no Echo spawned");
+		io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.put(level, "echo-ward-test", new AABB(at).inflate(6.0), true, 200);
+		TestCleanup.whenDone(helper, () -> io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.remove(level, "echo-ward-test"));
+		io.github.bubba8587.bubbas_totems_artifacts.warding.TotemOfWardingItem.pulse(level, player);
+		helper.assertFalse(io.github.bubba8587.bubbas_totems_artifacts.warding.Wards.blocksNaturalSpawn(level, EchoSpawner.ECHO, at), "a ward would stop an Echo appearing");
+		helper.runAfterDelay(40, () -> {
+			helper.assertTrue(!echo.isRemoved() && !echo.mind().is(EchoMind.State.FADE), "a ward faded the Echo: " + echo.mind().state());
+			helper.assertTrue(level.getEntitiesOfClass(EchoEntity.class, new AABB(at).inflate(6.0)).contains(echo), "a ward pushed the Echo out, now at " + echo.position());
 			echo.discard();
+			helper.succeed();
 		});
 	}
 

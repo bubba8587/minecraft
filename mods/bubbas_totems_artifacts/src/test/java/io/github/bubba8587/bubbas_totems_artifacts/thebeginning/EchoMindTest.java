@@ -46,7 +46,7 @@ class EchoMindTest {
 	}
 
 	private static Senses with(boolean stared, boolean hurt, boolean inReach) {
-		return new Senses(true, false, stared, hurt, inReach, false, false, false);
+		return new Senses(true, stared, hurt, inReach, false, false, false);
 	}
 
 	/** Ticks until the mind is in {@code state}, failing after {@code max}. */
@@ -90,7 +90,7 @@ class EchoMindTest {
 		EchoMind mind = new EchoMind(new FakeBody(), new SplittableRandom(2), null, false);
 		mind.tick(with(false, false, true));
 		assertEquals(State.ATTACK, mind.state());
-		run(mind, new Senses(true, false, true, false, true, true, false, false), 100);
+		run(mind, new Senses(true, true, false, true, true, false, false), 100);
 		assertEquals(State.ATTACK, mind.state());
 	}
 
@@ -129,7 +129,7 @@ class EchoMindTest {
 		mind.tick(with(true, false, false));
 		until(mind, Senses.quiet(), State.ATTACK, EchoTuning.SEEN_TICKS + EchoTuning.HIDDEN_MAX_TICKS);
 		// Landing hits keeps it fighting
-		run(mind, new Senses(true, false, false, false, true, true, false, false), 60);
+		run(mind, new Senses(true, false, false, true, true, false, false), 60);
 		assertEquals(State.ATTACK, mind.state());
 		// No contact: it vanishes again, but not before its last vanish has cooled down
 		int ticks = until(mind, Senses.quiet(), State.SEEN, EchoTuning.NO_CONTACT_TICKS + EchoTuning.VANISH_COOLDOWN_MAX_TICKS);
@@ -142,7 +142,7 @@ class EchoMindTest {
 
 	@Test
 	void everyStateFadesWhenTheCarrierIsGone() {
-		Senses gone = new Senses(false, false, false, false, false, false, false, false);
+		Senses gone = new Senses(false, false, false, false, false, false, false);
 		for (boolean waiting : new boolean[] {false, true}) {
 			EchoMind mind = new EchoMind(new FakeBody(), new SplittableRandom(7), null, waiting);
 			mind.tick(gone);
@@ -155,10 +155,12 @@ class EchoMindTest {
 	}
 
 	@Test
-	void aWardMakesItFade() {
-		EchoMind mind = new EchoMind(new FakeBody(), new SplittableRandom(9), null, false);
-		mind.tick(new Senses(true, true, false, false, false, false, false, false));
-		assertEquals(State.FADE, mind.state());
+	void aWardDoesNothing() {
+		for (boolean waiting : new boolean[] {false, true}) {
+			EchoMind mind = new EchoMind(new FakeBody(), new SplittableRandom(9), null, waiting);
+			mind.tick(Senses.quiet());
+			assertTrue(mind.state() != State.FADE, "nothing in its senses is a ward: " + mind.state());
+		}
 	}
 
 	@Test
@@ -167,7 +169,7 @@ class EchoMindTest {
 		assertEquals(State.WAIT, mind.state());
 		run(mind, with(true, false, true), 200);
 		assertEquals(State.WAIT, mind.state(), "stares and closeness don't end the wait");
-		mind.tick(new Senses(true, false, false, false, false, false, true, false));
+		mind.tick(new Senses(true, false, false, false, false, true, false));
 		assertEquals(State.ATTACK, mind.state());
 	}
 
@@ -185,11 +187,11 @@ class EchoMindTest {
 	void theFinalityEchoNeverLeavesTheFightButStepsBackInWhenFarOrStuck() {
 		FakeBody body = new FakeBody();
 		EchoMind mind = new EchoMind(body, new SplittableRandom(13), null, true);
-		mind.tick(new Senses(true, false, false, false, false, false, true, false));
+		mind.tick(new Senses(true, false, false, false, false, true, false));
 		assertEquals(State.ATTACK, mind.state());
 		run(mind, Senses.quiet(), EchoTuning.ATTACK_BEAT);
 		// A void rescue blinks the carrier to the plaza: far off, it steps back in behind them at once
-		mind.tick(new Senses(true, false, false, false, false, false, false, true));
+		mind.tick(new Senses(true, false, false, false, false, false, true));
 		assertEquals(1, body.spotAsks);
 		assertEquals(State.ATTACK, mind.state());
 		// Long past a hunting Echo's fight limit and with no contact, it stays fighting and keeps re-closing
@@ -198,7 +200,7 @@ class EchoMindTest {
 		assertTrue(body.spotAsks > 2, "out of reach it repositions: " + body.spotAsks);
 		assertEquals(0, body.vanished, "it never vanishes");
 		// It still fades when its carrier leaves
-		mind.tick(new Senses(false, false, false, false, false, false, false, false));
+		mind.tick(new Senses(false, false, false, false, false, false, false));
 		assertEquals(State.FADE, mind.state());
 	}
 
@@ -212,6 +214,16 @@ class EchoMindTest {
 		}
 		// Facing east (yaw -90): behind is west
 		assertEquals(new BlockPos(-3, 64, 0), EchoMind.behind(new Vec3(0.5, 64.0, 0.5), -90.0F).getFirst());
+	}
+
+	@Test
+	void theFinalityEchoTriesBehindFirstThenAllRoundTheCarrier() {
+		Vec3 feet = new Vec3(0.5, 64.0, 0.5);
+		List<BlockPos> behind = EchoMind.behind(feet, 0.0F);
+		List<BlockPos> all = EchoMind.anywhereNear(feet, 0.0F);
+		assertEquals(behind, all.subList(0, behind.size()), "every spot behind comes first, in the same order");
+		assertTrue(all.contains(new BlockPos(0, 64, 3)), "straight in front is tried last of all");
+		assertTrue(all.contains(new BlockPos(3, 64, 0)) && all.contains(new BlockPos(-3, 64, 0)), "both sides are tried");
 	}
 
 	@Test

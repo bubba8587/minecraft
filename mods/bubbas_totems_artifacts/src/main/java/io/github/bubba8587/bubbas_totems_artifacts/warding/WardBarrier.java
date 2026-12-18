@@ -27,9 +27,9 @@ final class WardBarrier {
 	private WardBarrier() {
 	}
 
-	/** Monsters (all treated the same) and happy ghasts are kept out of wards. */
+	/** Monsters (all treated the same) and happy ghasts are kept out of wards; mobs in {@link Wards#IGNORE} aren't. */
 	static boolean keptOut(Entity entity) {
-		return (entity instanceof Enemy || entity.getType() == EntityTypes.HAPPY_GHAST) && !SleeperHook.get().wardIgnores(entity);
+		return (entity instanceof Enemy || entity.getType() == EntityTypes.HAPPY_GHAST) && !entity.is(Wards.IGNORE) && !SleeperHook.get().wardIgnores(entity);
 	}
 
 	/** After a kept-out mob's own tick (it has moved). */

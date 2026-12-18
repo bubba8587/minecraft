@@ -32,10 +32,10 @@ public final class EchoMind {
 	}
 
 	/** One tick of what it senses (specs/totems-artifacts/echoes.md, "The mind"). */
-	public record Senses(boolean carrierValid, boolean warded, boolean stared, boolean hurt, boolean inReach, boolean landedHit, boolean leaving,
+	public record Senses(boolean carrierValid, boolean stared, boolean hurt, boolean inReach, boolean landedHit, boolean leaving,
 			boolean far) {
 		public static Senses quiet() {
-			return new Senses(true, false, false, false, false, false, false, false);
+			return new Senses(true, false, false, false, false, false, false);
 		}
 	}
 
@@ -119,8 +119,8 @@ public final class EchoMind {
 		if (state == State.GONE || state == State.FADE) {
 			return;
 		}
-		if (!senses.carrierValid() || senses.warded()) {
-			this.phases.go(State.FADE, senses.warded() ? "warded off" : "its carrier is gone");
+		if (!senses.carrierValid()) {
+			this.phases.go(State.FADE, "its carrier is gone");
 			return;
 		}
 		switch (state) {
@@ -168,8 +168,23 @@ public final class EchoMind {
 
 	/** The spots tried behind a player standing at {@code feet} facing {@code yaw}, best first (straight behind, near, level). */
 	public static List<BlockPos> behind(Vec3 feet, float yaw) {
+		return around(feet, yaw, EchoTuning.BEHIND_ANGLES);
+	}
+
+	/** The Finality Echo's spots: behind first, then round the carrier's sides to their front. */
+	public static List<BlockPos> anywhereNear(Vec3 feet, float yaw) {
+		List<BlockPos> spots = new ArrayList<>(behind(feet, yaw));
+		for (BlockPos pos : around(feet, yaw, EchoTuning.FALLBACK_ANGLES)) {
+			if (!spots.contains(pos)) {
+				spots.add(pos);
+			}
+		}
+		return spots;
+	}
+
+	private static List<BlockPos> around(Vec3 feet, float yaw, int[] angles) {
 		List<BlockPos> spots = new ArrayList<>();
-		for (int angle : EchoTuning.BEHIND_ANGLES) {
+		for (int angle : angles) {
 			double back = Math.toRadians(yaw + 180.0 + angle);
 			for (double distance : EchoTuning.BEHIND_DISTANCES) {
 				double x = feet.x - Math.sin(back) * distance;

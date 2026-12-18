@@ -529,7 +529,9 @@ public class GiantSpiderGameTest {
 		helper.onEachTick(meter::tick);
 		helper.runAtTickTime(1200, () -> {
 			helper.assertTrue(meter.moved > 20.0, "it barely wandered: " + Report.num(meter.moved) + " blocks");
-			helper.assertTrue(meter.walkingPerBlock() < WANDER_TURN_LIMIT, "turned " + Report.num(meter.walkingPerBlock()) + " degrees a block walking (vanilla spider about 40)");
+			helper.assertTrue(meter.walkingPerBlock() < WANDER_TURN_LIMIT, "turned " + Report.num(meter.walkingPerBlock()) + " degrees a block walking (vanilla spider about 40), over "
+					+ Report.num(meter.moved) + " blocks, " + Report.num(meter.turnedStill) + " of " + Report.num(meter.turned) + " degrees standing still, "
+					+ meter.flips + " flips; " + io.github.bubba8587.shared.test.MobTrace.minds(giant));
 			helper.assertTrue(meter.flips <= WANDER_FLIP_LIMIT, meter.flips + " flips, at " + meter.flipSpots(3));
 			helper.succeed();
 		});

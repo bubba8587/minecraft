@@ -9,12 +9,14 @@ import java.util.WeakHashMap;
 
 import io.github.bubba8587.bubbas_totems_artifacts.compat.SleeperHook;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -28,6 +30,10 @@ public final class Wards {
 	/** One active ward. */
 	public record Ward(WardShape area, boolean keepsSleepersAsleep, boolean stopsProjectiles, long expiresAt) {
 	}
+
+	/** Mobs no ward holds, pushes, scares or keeps from spawning (Echoes). */
+	public static final TagKey<EntityType<?>> IGNORE = TagKey.create(Registries.ENTITY_TYPE,
+			io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts.id("ignores_wards"));
 
 	private static final Map<ServerLevel, Map<Object, Ward>> WARDS = new WeakHashMap<>();
 
@@ -117,7 +123,7 @@ public final class Wards {
 
 	/** Whether a ward stops this natural monster spawn. */
 	public static boolean blocksNaturalSpawn(Level level, EntityType<?> type, BlockPos pos) {
-		return type.getCategory() == MobCategory.MONSTER && isWarded(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+		return type.getCategory() == MobCategory.MONSTER && !type.builtInRegistryHolder().is(IGNORE) && isWarded(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 	}
 
 	/** Whether a ward blocks this path node for a kept-out mob. */

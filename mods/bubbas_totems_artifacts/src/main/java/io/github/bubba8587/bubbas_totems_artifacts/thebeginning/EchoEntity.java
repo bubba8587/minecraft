@@ -7,7 +7,6 @@ import java.util.UUID;
 
 import io.github.bubba8587.bubbas_totems_artifacts.compat.SleeperHook;
 import io.github.bubba8587.bubbas_totems_artifacts.shared.ai.Every;
-import io.github.bubba8587.bubbas_totems_artifacts.warding.Wards;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -61,13 +60,10 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 	private boolean waiting;
 	private boolean hurtThisTick;
 	private boolean landedThisTick;
-	private boolean warded;
-	private final Every wardCheck;
 	private final Every repath;
 
 	public EchoEntity(EntityType<? extends EchoEntity> type, Level level) {
 		super(type, level);
-		this.wardCheck = new Every(EchoTuning.WARD_CHECK_TICKS, new SplittableRandom(this.getRandom().nextLong()));
 		this.repath = new Every(10, new SplittableRandom(this.getRandom().nextLong()));
 		this.xpReward = 0;
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -175,14 +171,11 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 				&& (bound || this.distanceToSqr(carrier) <= EchoTuning.LOSE_RANGE * EchoTuning.LOSE_RANGE);
 		boolean far = valid && bound && (this.distanceToSqr(carrier) > EchoTuning.REPOSITION_RANGE * EchoTuning.REPOSITION_RANGE
 				|| this.getY() < BeginningTuning.VOID_RESCUE_Y);
-		if (this.wardCheck.due(level.getGameTime())) {
-			this.warded = Wards.isWarded(level, this.getX(), this.getY() + 1.0, this.getZ());
-		}
 		boolean stared = valid && mind.is(EchoMind.State.STALK) && !this.isHidden()
 				&& this.isLookingAtMe(carrier, EchoTuning.STARE_CONE, true, false, this.getEyeY(), this.getY() + this.getBbHeight() * 0.5);
 		boolean inReach = valid && this.distanceToSqr(carrier) <= EchoTuning.STRIKE_RANGE * EchoTuning.STRIKE_RANGE && this.hasLineOfSight(carrier);
 		boolean leaving = valid && this.anchor != null && carrier.position().distanceToSqr(this.anchor) > EchoTuning.LEAVE_DISTANCE * EchoTuning.LEAVE_DISTANCE;
-		mind.tick(new EchoMind.Senses(valid, this.warded, stared, this.hurtThisTick, inReach, this.landedThisTick, leaving, far));
+		mind.tick(new EchoMind.Senses(valid, stared, this.hurtThisTick, inReach, this.landedThisTick, leaving, far));
 		this.hurtThisTick = false;
 		this.landedThisTick = false;
 		if (valid && this.getTarget() != carrier) {
@@ -230,16 +223,20 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		return true;
 	}
 
-	/** The first safe spot behind the carrier, or null: a place a mob can stand (vanilla's walkable test and room for its body), in clear sight of them, outside wards. */
+	/**
+	 * The first safe spot behind the carrier, or null: a place a mob can stand (vanilla's walkable test and room for its
+	 * body), in clear sight of them. The Finality Echo also tries round their sides to their front.
+	 */
 	private @Nullable BlockPos spotBehind(ServerLevel level, ServerPlayer carrier) {
 		Vec3 eye = carrier.getEyePosition();
-		for (BlockPos pos : EchoMind.behind(carrier.position(), carrier.getYRot())) {
+		java.util.List<BlockPos> spots = this.waiting ? EchoMind.anywhereNear(carrier.position(), carrier.getYRot())
+				: EchoMind.behind(carrier.position(), carrier.getYRot());
+		for (BlockPos pos : spots) {
 			if (!level.isLoaded(pos) || WalkNodeEvaluator.getPathTypeStatic(this, pos) != PathType.WALKABLE) {
 				continue;
 			}
 			Vec3 feet = new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-			if (!level.noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(feet))
-					|| Wards.isWarded(level, feet.x, feet.y + 1.0, feet.z)) {
+			if (!level.noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(feet))) {
 				continue;
 			}
 			Vec3 chest = feet.add(0.0, 1.2, 0.0);

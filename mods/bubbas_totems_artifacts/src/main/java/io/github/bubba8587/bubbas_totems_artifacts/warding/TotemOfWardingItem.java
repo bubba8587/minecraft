@@ -65,7 +65,7 @@ public class TotemOfWardingItem extends io.github.bubba8587.bubbas_totems_artifa
 		Vec3 centre = holder.position();
 		double r = WardingTuning.PULSE_RADIUS;
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, holder.getBoundingBox().inflate(r),
-				EntitySelector.withinDistance(holder.getX(), holder.getY(), holder.getZ(), r).and(EntitySelector.ENTITY_STILL_ALIVE).and(m -> m != holder && m instanceof Enemy))) {
+				EntitySelector.withinDistance(holder.getX(), holder.getY(), holder.getZ(), r).and(EntitySelector.ENTITY_STILL_ALIVE).and(m -> m != holder && m instanceof Enemy && WardBarrier.keptOut(m)))) {
 			scare(mob, holder);
 		}
 		SleeperHook.get().calm(level, centre, r, WardingTuning.PULSE_CALM_POINTS);
