@@ -165,6 +165,9 @@ LINKS: list[Link] = [
     Link('sanctuary_seen_first', 'front', 'beginning',
          "the sanctuary the old-book page shows from above is the plan on the Beginning's own page",
          'specs/field-guide.md "The Beginning" (seen first, understood last); BeginningSanctuaryBuilder'),
+    Link('cairn_shreds', 'endermen', 'relic_vaults',
+         'a cairn trade sometimes brings back a relic map shred beside its answer (10 %)',
+         'specs/totems-artifacts/relics.md shred table; specs/endermen/trading.md'),
 ]
 
 

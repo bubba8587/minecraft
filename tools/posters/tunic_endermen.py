@@ -38,7 +38,7 @@ import guidekit as gk  # noqa: E402
 from guidekit import REPO  # noqa: E402
 import vanilla_jar  # noqa: E402
 
-LINKS = {"cairn_beginning": "totems", "end_kin": "totems"}
+LINKS = {"cairn_beginning": "totems", "end_kin": "totems", "cairn_shreds": "relic_vaults"}
 
 NOTES = [
     gb.Note("why does this one<br>lie on its side?", 600, 58, size=30, rotate=-4.0,
@@ -292,6 +292,7 @@ def answers_card(left: float, top: float, w: float, h: float) -> str:
     return gk.card(left, top, w, h, "ANSWERS", num("?", 20, "#fff"), alt=True, body=f'''
       <div class="abs" style="left:14px; top:54px;">{row(icons(["ender_pearl", "emerald", "golden_apple"]), unknown, unknown, gap=6)}</div>
       <div class="abs" style="left:14px; top:100px;">{row(px(gk.item("music_disc_pigstep"), 26), unknown, gap=6)}</div>
+      <div class="abs" style="left:150px; top:100px;">{row(num("+", 18), px(ta("relic_map_shred_4"), 26), page_tab("relic_vaults"), gap=6)}</div>
       <div class="abs" style="left:14px; top:146px;">{row(icons(["dirt", "poisonous_potato"]), unknown, unknown, unknown, gap=6)}</div>
       <div class="abs" style="left:14px; top:212px;">{gk.cipher(["SOMETIMES GOOD", "SOMETIMES WEIRD"], EARTH)}</div>''')
 
