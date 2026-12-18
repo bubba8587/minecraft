@@ -168,5 +168,12 @@
   "advancements.bubbas_totems_artifacts.the_beginning_finality.title": "And So It Begins",
   "advancements.bubbas_totems_artifacts.the_beginning_finality.description": "Link every dimension, set every Totem Statue on its plinth, and crown the Heart Altar with the Totem of the Beginning",
   "advancements.bubbas_totems_artifacts.unending_saved.title": "The Far Shore",
-  "advancements.bubbas_totems_artifacts.unending_saved.description": "Be pulled back to The Beginning by a Totem of Unending instead of dying"
+  "advancements.bubbas_totems_artifacts.unending_saved.description": "Be pulled back to The Beginning by a Totem of Unending instead of dying",
+  "item.bubbas_totems_artifacts.echo_upgrade_smithing_template": "Echo Upgrade",
+  "item.bubbas_totems_artifacts.smithing_template.echo_upgrade.applies_to": "Diamond Sword and Armor",
+  "item.bubbas_totems_artifacts.smithing_template.echo_upgrade.ingredients": "Echo Shard",
+  "item.bubbas_totems_artifacts.smithing_template.echo_upgrade.base_slot_description": "Add diamond sword or armor",
+  "item.bubbas_totems_artifacts.smithing_template.echo_upgrade.additions_slot_description": "Add Echo Shard",
+  "death.attack.bubbas_totems_artifacts.echo_strike": "%1$s was struck down by the echo of %2$s's blow",
+  "death.attack.bubbas_totems_artifacts.echo_strike.item": "%1$s was struck down by the echo of %2$s's blow with %3$s"
 }

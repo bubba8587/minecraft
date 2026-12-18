@@ -35,6 +35,7 @@ public final class ModCreativeTabs {
 						output.accept(ModItems.GRAVE_TALISMAN);
 						output.accept(ModItems.CHISEL);
 						output.accept(ModItems.ECHO_SWORD);
+						output.accept(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE);
 					})
 					.build());
 

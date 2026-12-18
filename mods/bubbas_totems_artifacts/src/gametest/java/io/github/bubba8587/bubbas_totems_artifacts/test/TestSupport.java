@@ -30,12 +30,22 @@ final class TestSupport {
 
 	/** A real survival-mode player on a fake connection, taken off the player list when its test is done, pass or fail. */
 	static ServerPlayer survivalPlayer(GameTestHelper helper) {
+		return survivalPlayer(helper, false);
+	}
+
+	/** As {@link #survivalPlayer(GameTestHelper)}; with {@code fullSwings} every attack is at full strength (a test player's swing timer never runs). */
+	static ServerPlayer survivalPlayer(GameTestHelper helper, boolean fullSwings) {
 		ServerLevel level = helper.getLevel();
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-survivor"), false);
 		ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
 			@Override
 			public GameType gameMode() {
 				return GameType.SURVIVAL;
+			}
+
+			@Override
+			public float getAttackStrengthScale(float a) {
+				return fullSwings ? 1.0F : super.getAttackStrengthScale(a);
 			}
 		};
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);

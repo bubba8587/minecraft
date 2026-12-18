@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:is_player_attack",
+    "#minecraft:is_projectile",
+    "#minecraft:is_explosion",
+    "minecraft:mob_attack",
+    "minecraft:mob_attack_no_aggro",
+    "minecraft:sting",
+    "minecraft:falling_anvil",
+    "minecraft:falling_block",
+    "minecraft:falling_stalactite"
+  ]
+}

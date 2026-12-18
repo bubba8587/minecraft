@@ -80,9 +80,14 @@ public final class ModItems {
 	public static final Item CHISEL = registerNew("chisel", io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselItem::new,
 			new Item.Properties().stacksTo(1));
 
-	/** Echo Sword: what Echoes hold (thebeginning/EchoEntity); a sword of echo shard, iron's stats; creative and commands only. */
-	public static final Item ECHO_SWORD = registerNew("echo_sword", Item::new,
-			new Item.Properties().sword(net.minecraft.world.item.ToolMaterial.IRON, 3.0F, -2.4F).rarity(Rarity.UNCOMMON));
+	/** Echo Sword (thebeginning/EchoSwordItem): a diamond sword smithed with an echo shard; a player's hits echo. What Echoes hold. */
+	public static final Item ECHO_SWORD = registerNew("echo_sword", io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSwordItem::new,
+			new Item.Properties().sword(net.minecraft.world.item.ToolMaterial.DIAMOND, 3.0F, -2.4F)
+					.repairable(net.minecraft.world.item.Items.ECHO_SHARD).rarity(Rarity.UNCOMMON));
+
+	/** Echo Upgrade smithing template (thebeginning/EchoUpgradeTemplate): diamond gear plus an echo shard; the Finality Echo drops it. */
+	public static final Item ECHO_UPGRADE_SMITHING_TEMPLATE = registerNew("echo_upgrade_smithing_template",
+			io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoUpgradeTemplate::create, new Item.Properties().rarity(Rarity.UNCOMMON));
 
 	private ModItems() {
 	}

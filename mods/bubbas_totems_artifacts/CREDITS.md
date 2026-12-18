@@ -6,5 +6,7 @@ The 32x Totem of Undying statue texture in the 32x resource pack (`src/main/reso
 
 The 32x Echo Sword (`.../bubbas_totems_artifacts_32x/assets/bubbas_totems_artifacts/textures/item/echo_sword.png`) is Faithful 32x's `assets/minecraft/textures/item/iron_sword.png` recoloured to the echo shard's palette, with a few flecks and glints added.
 
+The 32x Echo Upgrade smithing template (`.../textures/item/echo_upgrade_smithing_template.png`) is Faithful 32x's `assets/minecraft/textures/item/netherite_upgrade_smithing_template.png` recoloured to the echo shard's palette, and its 32x empty-slot icon (`.../textures/gui/sprites/container/slot/echo_shard.png`) is the outline of Faithful 32x's `assets/minecraft/textures/item/echo_shard.png`.
+
 Website: https://faithfulpack.net
 Used under the Faithful License: https://faithfulpack.net/license

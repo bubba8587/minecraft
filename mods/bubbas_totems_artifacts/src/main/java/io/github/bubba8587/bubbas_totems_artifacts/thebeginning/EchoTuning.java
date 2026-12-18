@@ -77,6 +77,18 @@ public final class EchoTuning {
 	/** Heights tried round the carrier's feet. */
 	public static final int[] BEHIND_HEIGHTS = {0, 1, -1, 2, -2, -3};
 
+	// --- the Echo Sword's echo strike and Echoes' damage rules ---
+	/** Ticks from a player's sword hit to its echo: half of vanilla's 20-tick hurt cooldown, so the echo lands just as a second hit could, before the sword's next full swing (12.5 ticks). */
+	public static final int STRIKE_DELAY_TICKS = 10;
+	/** The echo's share of the hit it repeats (the hit's damage before armour). */
+	public static final float STRIKE_DAMAGE_FRACTION = 1.0F / 3.0F;
+	/** The echo's pull toward the attacker: vanilla's own melee knockback strength, reversed. */
+	public static final double STRIKE_PULL = 0.4;
+	/** What an Echo takes of normal physical damage (melee, projectiles, explosions, falling blocks). */
+	public static final float PHYSICAL_DAMAGE_TAKEN = 1.0F / 3.0F;
+	/** What an Echo takes of an echo strike. */
+	public static final float STRIKE_DAMAGE_TAKEN = 3.0F;
+
 	// --- the Unending charge (one placed block each) ---
 	/** A full bar: nine stacks, a hotbar's worth. */
 	public static final int CHARGE_CAPACITY = 576;

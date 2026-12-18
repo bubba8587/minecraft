@@ -36,6 +36,8 @@
 	"bubbas_reworked_mobs:soul_blaze_powder": ["bubbas_reworked_mobs:soul_blaze_rod"],
 	"bubbas_reworked_mobs:soul_fire_charge": ["bubbas_reworked_mobs:soul_blaze_powder"],
 	"bubbas_totems_artifacts:chisel": ["minecraft:iron_ingot"],
+	"bubbas_totems_artifacts:echo_sword_smithing": ["bubbas_totems_artifacts:echo_upgrade_smithing_template"],
+	"bubbas_totems_artifacts:echo_upgrade_smithing_template": ["bubbas_totems_artifacts:echo_upgrade_smithing_template"],
 	"bubbas_wanderings:wanderite": ["bubbas_wanderings:wanderite_block"],
 	"bubbas_wanderings:wanderite_block": ["bubbas_wanderings:wanderite"],
 	"bubbas_world_tweaks:bone_meal_from_bonefish": ["bubbas_world_tweaks:bonefish"]

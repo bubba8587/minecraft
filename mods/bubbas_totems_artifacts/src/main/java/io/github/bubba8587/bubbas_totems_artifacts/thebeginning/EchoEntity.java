@@ -29,6 +29,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -111,9 +112,11 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		this.setPersistenceRequired();
 	}
 
-	/** The Echo Sword, for the look (the Echo's damage is its own). */
+	/** The Echo Sword, for the look: without its attack modifiers, so the Echo's damage stays its own. */
 	public static ItemStack sword() {
-		return new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.ECHO_SWORD);
+		ItemStack sword = new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.ECHO_SWORD);
+		sword.set(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+		return sword;
 	}
 
 	/** The Finality Echo: it waits, watching, until its carrier moves {@link EchoTuning#LEAVE_DISTANCE} from {@code spot}. */
@@ -281,6 +284,27 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 			this.hurtThisTick = true;
 		}
 		return hurt;
+	}
+
+	/** A third of physical damage, triple of an echo strike (the Witch's shape for magic). */
+	@Override
+	protected float getDamageAfterMagicAbsorb(DamageSource source, float damage) {
+		damage = super.getDamageAfterMagicAbsorb(source, damage);
+		EchoDamage.Kind kind = source.is(EchoStrike.ECHO_WEAK_TO) ? EchoDamage.Kind.ECHO_STRIKE
+				: source.is(EchoStrike.ECHO_RESISTANT_TO) ? EchoDamage.Kind.PHYSICAL : EchoDamage.Kind.OTHER;
+		return EchoDamage.echoTakes(damage, kind);
+	}
+
+	/** The Finality Echo, slain by a player, leaves the Echo Upgrade template (the Wither's shape for its star). */
+	@Override
+	protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+		super.dropCustomDeathLoot(level, source, killedByPlayer);
+		if (this.waiting && killedByPlayer) {
+			ItemEntity template = this.spawnAtLocation(level, new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE));
+			if (template != null) {
+				template.setExtendedLifetime();
+			}
+		}
 	}
 
 	@Override

@@ -12,6 +12,7 @@
 		"KeepingDeathSourceMixin",
 		"LevelChunkRunesMixin",
 		"LevelPrecipitationMixin",
+		"LivingEntityAccessor",
 		"LivingEntityUnendingMixin",
 		"MobAccessor",
 		"MobTickMixin",

@@ -126,13 +126,16 @@ What changed: each creeper pixel takes the closest colour (OKLch lightness match
 
 What changed: the elytra's silhouette and its membrane's light and shade kept; a bamboo frame (spar, crossbar, battens), phantom membrane colours, a diamond clasp and a feather fringe drawn over it at 32x.
 
-### Bubba's Totems & Artifacts: Totem of Undying statue
+### Bubba's Totems & Artifacts: Totem of Undying statue and Echo gear
 
 | Our texture (`assets/bubbas_totems_artifacts/textures/`) | Derived from (Faithful 32x, `assets/minecraft/textures/`) |
 |---|---|
-| `block/totem_statue_undying.png` (front elevation quadrant) | `item/totem_of_undying.png`  |
+| `block/totem_statue_undying.png` (front elevation quadrant) | `item/totem_of_undying.png` |
+| `item/echo_sword.png` | `item/iron_sword.png` (grey shades recoloured to the echo shard palette, flecks and glints added) |
+| `item/echo_upgrade_smithing_template.png` | `item/netherite_upgrade_smithing_template.png` (recoloured to the echo shard palette) |
+| `gui/sprites/container/slot/echo_shard.png` | `item/echo_shard.png` (outline in slot grey) |
 
-What changed: the outer silhouette outline is stripped onto the 3D statue's front elevation; the sculpted back and side tiles are our own.
+What changed: the statue strips the outer silhouette outline onto its 3D front elevation with our own sculpted back and side tiles; Echo gear textures recolour Faithful 32x's sprites to the echo shard palette.
 
 ### Bubba's Field Guide: the pause-menu button
 
