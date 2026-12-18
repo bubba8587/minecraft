@@ -200,10 +200,7 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 	/** Ticks a dropped item lives in vanilla (ItemEntity's despawn age): a dropped totem goes home at this age. */
 	public static final int DROPPED_LIFETIME = 6000;
 
-	/**
-	 * A dropped Totem of Unending fallen out of the world, about to be destroyed (lava, fire, cactus, an explosion) or about to despawn stands again on Finality's
-	 * pedestal, keeping its charge; if the pedestal is taken, it lies on the plaza. Returns true when it was caught.
-	 */
+	/** A dropped Totem of Unending lost or about to be: back on Finality's pedestal, or the plaza; true when caught. */
 	public static boolean returnHome(net.minecraft.world.entity.Entity entity) {
 		if (!(entity instanceof ItemEntity item) || !item.getItem().is(ModItems.TOTEM_OF_UNENDING)
 				|| !(item.level() instanceof ServerLevel from)) {
