@@ -252,6 +252,34 @@
 									}
 								]
 							}
+						},
+						{
+							"type": "minecraft:item",
+							"name": "bubbas_totems_artifacts:totem_of_sifting",
+							"condition": {
+								"type": "minecraft:all_of",
+								"terms": [
+									{
+										"type": "minecraft:survives_explosion"
+									},
+									{
+										"type": "minecraft:match_block",
+										"blocks": "bubbas_totems_artifacts:totem_statue",
+										"state": {
+											"totem": "sifting"
+										}
+									},
+									{
+										"type": "minecraft:inverted",
+										"term": {
+											"type": "minecraft:location_check",
+											"predicate": {
+												"dimension": "bubbas_totems_artifacts:the_beginning"
+											}
+										}
+									}
+								]
+							}
 						}
 					]
 				}

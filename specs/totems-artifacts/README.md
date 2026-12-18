@@ -34,6 +34,7 @@ Previews (client test screenshots, still current): `docs/previews/totems/`
 - [Totem of the North Wind](north-wind.md): a gust for gliders.
 - [Totem of the Beginning](beginning.md): the ground ripples back toward how it generated.
 - [Totem of the End](end.md): endermen treat the holder as kin; aimed teleport.
+- [Totem of Sifting](statues.md#totem-of-sifting-owner-2026-12-18-a-pretty-statue-for-now): decorative, dormant until the Sift; its statue stands pre-placed in The Beginning.
 - [Totem statue](statues.md): the one shared statue block, each statue's area effect, totem art, the Totem of Undying statue.
 - [Relic maps and relic vaults](relics.md): shreds, combined maps, cartographer trades, seeded vaults, crypt vaults, the rune panel that opens a vault.
 - [The Chisel](chisel.md): carves vanilla's enchanting runes on any full block face; shaded in the block's texture, glowing white when powered or solved.

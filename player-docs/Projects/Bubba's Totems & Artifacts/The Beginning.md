@@ -24,7 +24,8 @@
 
 ## Dimension travel
 
-- Four narrow bridges radiate from the central plaza to four standing dimension gates: **Overworld** (north), **The Nether** (east), **The End** (west), and **The Sift** (south, dormant until that dimension is present).
+- Three narrow bridges radiate from the central plaza to three standing dimension gates: **Overworld** (north), **The Nether** (east) and **The End** (west).
+- To the south there is no gate: the plaza's edge crumbles, and a broken bridge thins out into the void, its last pieces drifting loose in the air.
 - Every carved rune inside The Beginning glows white permanently.
 - On the first visit from the Overworld, only the Overworld gate has a white portal; the other frames stand blank and dark.
 - After the player visits the Nether or The End the normal way for the first time, that dimension's full 14-rune pattern appears carved and glowing on its gate frame inside The Beginning (without a portal yet).
@@ -39,9 +40,10 @@
 
 ## Finality
 
-- Eleven stone plinths ring the central plaza, one for each [[Totem Statue]] other than the [[Totem of the Beginning]] (Warding, Keeping, Gathering, Fortification, Growth, Seeking, The End, Herding, Clear Skies, North Wind, and Undying).
+- Twelve stone plinths ring the central plaza, three between each pair of bridges, one for each [[Totem Statue]] other than the [[Totem of the Beginning]] (Warding, Keeping, Gathering, Fortification, Growth, Seeking, Sifting, The End, Herding, Clear Skies, North Wind, and Undying).
+- The [[Totem of Sifting]] already stands on its plinth beside the broken south bridge, looking out over the void. It can't be taken.
 - An elevated emerald-and-amethyst Heart Altar at the center is reserved for the [[Totem of the Beginning]].
-- Attempting to place the [[Totem of the Beginning]] on the Heart Altar before all eleven other statues are on the ring and all available dimensions are linked returns the totem to the player's inventory.
+- Attempting to place the [[Totem of the Beginning]] on the Heart Altar before the eleven other statues are on the ring and all available dimensions are linked returns the totem to the player's inventory.
 - Once every statue is in place and the [[Totem of the Beginning]] crowns the Heart Altar, a **fifth ascending bridge** appears behind the Overworld gate, climbing up to an elevated island holding the [[Totem of Unending]].
 - After Finality, the player may take the other eleven Totem Statues back off their plinths; the fifth bridge remains open and The Beginning remains self-healing.
 
@@ -49,5 +51,6 @@
 
 - [[Totem of the Beginning]]
 - [[Totem of Unending]]
+- [[Totem of Sifting]]
 - [[Totem Statue]]
 - [[Chisel]]

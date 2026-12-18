@@ -314,6 +314,69 @@ public class TheBeginningGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * The Sifting statue stands from the start and heals back when broken; no south gate, a dissolving stub instead;
+	 * Finality counts only the other eleven; an old world (layout 1) gets its statues moved to the 12 new plinths and
+	 * its south gate, platform and bridge cleared.
+	 */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void siftingStatueDissolvingSouthAndMigration(GameTestHelper helper) {
+		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		BeginningState state = BeginningState.get(helper.getLevel().getServer());
+		BeginningSanctuary.ensureReady(beginning);
+		BeginningSanctuaryBuilder.Plinth sifting = BeginningSanctuaryBuilder.siftingPlinth();
+		helper.assertTrue(beginning.getBlockState(sifting.statuePos()).equals(BeginningSanctuaryBuilder.siftingStatue()),
+				"no Sifting statue: " + beginning.getBlockState(sifting.statuePos()));
+		helper.assertTrue(BeginningSelfHeal.onPlayerBreaking(beginning, sifting.statuePos(), BeginningSanctuaryBuilder.siftingStatue()),
+				"breaking the Sifting statue isn't caught by self-healing");
+
+		// South: a stub, no gate or platform
+		int y = BeginningTuning.PLAZA_Y;
+		int d = BeginningTuning.GATE_DISTANCE;
+		helper.assertTrue(beginning.getBlockState(new BlockPos(0, y, BeginningTuning.PLAZA_RADIUS + 1)).is(Blocks.SMOOTH_QUARTZ), "no stub start");
+		helper.assertTrue(beginning.getBlockState(new BlockPos(0, y, d)).isAir(), "the south platform still stands");
+		helper.assertTrue(beginning.getBlockState(new BlockPos(-2, y + 1, d + 1)).isAir(), "the south gate still stands");
+		long stub = BeginningSanctuaryBuilder.sanctuaryLayout().keySet().stream()
+				.filter(p -> p.getZ() > BeginningTuning.PLAZA_RADIUS + 2 && p.getZ() < d - BeginningTuning.PLATFORM_HALF && Math.abs(p.getX()) <= 4
+						&& p.getY() >= y - 4)
+				.count();
+		helper.assertTrue(stub > 8 && stub < 60, "the dissolving stub has " + stub + " blocks");
+
+		// Finality counts the eleven others, never Sifting
+		for (var p : BeginningSanctuaryBuilder.PLINTHS) {
+			beginning.setBlock(p.statuePos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		helper.assertTrue(BeginningSanctuary.countMissingPlinths(beginning) == 11, "missing plinths " + BeginningSanctuary.countMissingPlinths(beginning));
+		beginning.setBlock(sifting.statuePos(), BeginningSanctuaryBuilder.siftingStatue(), Block.UPDATE_ALL);
+
+		// Old world: a Warding statue on its old plinth, the old south platform and gate
+		BlockPos oldWarding = new BlockPos(4, y + 2, -7);
+		beginning.setBlock(oldWarding.below(), Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
+		beginning.setBlock(oldWarding, TotemStatueBlock.stateFor(TotemType.WARDING), Block.UPDATE_ALL);
+		beginning.setBlock(new BlockPos(0, y, d), Blocks.SEA_LANTERN.defaultBlockState(), Block.UPDATE_ALL);
+		beginning.setBlock(new BlockPos(-2, y + 1, d + 1), Blocks.BRAIN_CORAL_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+		beginning.setBlock(new BlockPos(1, y, 20), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Block.UPDATE_ALL);
+		beginning.setBlock(sifting.statuePos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		state.markLayoutVersion(1);
+		BeginningSanctuary.ensureReady(beginning);
+		helper.assertFalse(state.needsLayoutMigration(), "migration did not finish");
+		helper.assertTrue(beginning.getBlockState(oldWarding).isAir() && beginning.getBlockState(oldWarding.below()).isAir(), "the old plinth stays");
+		BeginningSanctuaryBuilder.Plinth warding = BeginningSanctuaryBuilder.PLINTHS.stream().filter(p -> p.type() == TotemType.WARDING).findFirst().orElseThrow();
+		BlockState moved = beginning.getBlockState(warding.statuePos());
+		helper.assertTrue(moved.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(moved) == TotemType.WARDING, "the Warding statue didn't move: " + moved);
+		helper.assertTrue(beginning.getBlockState(new BlockPos(0, y, d)).isAir(), "the old south platform stays");
+		helper.assertTrue(beginning.getBlockState(new BlockPos(-2, y + 1, d + 1)).isAir(), "the old south gate stays");
+		BlockState stray = beginning.getBlockState(new BlockPos(1, y, 20));
+		helper.assertTrue(stray.isAir() || BeginningSanctuaryBuilder.sanctuaryLayout().containsKey(new BlockPos(1, y, 20)), "the old bridge stays: " + stray);
+		helper.assertTrue(beginning.getBlockState(sifting.statuePos()).equals(BeginningSanctuaryBuilder.siftingStatue()), "no Sifting statue after migration");
+		beginning.setBlock(warding.statuePos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		helper.succeed();
+	}
+
 	/** Bug: the sanctuary gates' runes must all be lit on the server (the client also lights them), keystones blank. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void revealedGateRunesAreLitAndKeystonesBlank(GameTestHelper helper) {

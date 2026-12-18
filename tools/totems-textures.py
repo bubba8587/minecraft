@@ -277,6 +277,69 @@ GROWTH_32 = check([
 ], 32)
 GROWTH_MAT = {**{k: "resin" for k in "123456"}, **{k: "leaf" for k in "lmn"}, "k": "flower", "K": "flower", "y": "flower", **GEM_MAT}
 
+# --- Sifting: the Sift's idol (Minecraft Dungeons II), Growth's figure carved in red sculk — frosted teal fronds like
+# the Sift's trees with a soft soul bloom, soul-blue gem eyes, a teal sprout growing on the chest, a tide on the hem ---
+SIFT_PAL = {
+	**shades((52, 20, 34), (120, 52, 72), (158, 74, 94), (190, 100, 118), (214, 130, 144), (234, 164, 170), (248, 204, 204)),
+	"L": (18, 52, 56), "l": (36, 96, 96), "m": (70, 156, 150), "n": (160, 224, 214),
+	"k": (164, 212, 236), "K": (104, 164, 204), "y": (232, 250, 255),
+	"t": (146, 212, 204), "T": (56, 132, 130),
+	**gem((190, 240, 255), (70, 150, 210)),
+}
+SIFTING = check([
+	"....LLL.LLL.....",
+	"...LmnnLkykL....",
+	"..LmnnnmkKmmL...",
+	"..oLmmllllmLo...",
+	"....o654432o....",
+	"....o5X33X2o....",
+	"....o4Z33Z1o....",
+	".....o2111o.....",
+	"..ooo43LL21ooo..",
+	".o65o3LnnL2o32o.",
+	"..ooo3LmLm2ooo..",
+	"....o31Ll11o....",
+	"....o11XZ11o....",
+	"....o4t22t1o....",
+	"...ootTttTtoo...",
+	"....oooooooo....",
+])
+SIFTING_32 = check([
+	"................................",
+	".........LLLLL..LLLLLL..........",
+	".......LLmmnnnLLkkykkLL.........",
+	"......LmmnnnnnmkkyykkmmL........",
+	".....LmmnnmmnnmkkKKkkmmnL.......",
+	".....LmmnmmmmmmllKKllmmmlL......",
+	"......oLmmmmllllllllmmmLo.......",
+	"........ooLLllllllllLLoo........",
+	"........o66554433332211o........",
+	"........o55444333322211o........",
+	"........o541XX3333XX121o........",
+	"........o541XZ3333ZX121o........",
+	"........o431ZZ3333ZZ111o........",
+	".........oo3222221111oo.........",
+	"..........o2211111111o..........",
+	"..........o2111111111o..........",
+	".....oooo44333222221111oooo.....",
+	"...oo665o4332LL22LL2211o332oo...",
+	"..o66543o33LnnmLLmnnL21o32211o..",
+	"...oo432o32LnnmLLmnnL11o221oo...",
+	".....oooo322LmmLLmmL111oooo.....",
+	"........o3222LLmmLL1111o........",
+	"........o32222LllL11111o........",
+	"........o22111XZZX11111o........",
+	"........o22111ZZZZ11111o........",
+	"........o4tt3322tt11tt1o........",
+	".......o4TttT22TttT1TttTo.......",
+	"......o4T33Tt1TT11TT1TT21o......",
+	"......oo3221oo2222oo1121oo......",
+	".......ooooo..oooo..ooooo.......",
+	"................................",
+	"................................",
+], 32)
+SIFT_MAT = {**{k: "sculk" for k in "123456"}, **{k: "leaf" for k in "lmntT"}, "k": "soul", "K": "soul", "y": "soul", **GEM_MAT}
+
 # --- Seeking: lapis navigator idol — gold-trimmed explorer's hood, glowing gold eyes in deep shadow,
 # indented neck, compact cloaked arms cradling a big gold-bezeled compass dial ('y' rows 9-12, x 6-9) ---
 SEEK_PAL = {
@@ -689,6 +752,7 @@ def main():
 		("totem_of_herding", HERDING, HERDING_32, HERD_PAL, HERD_MAT, "oK", {"o": "1", "K": "h"}, 18),
 		("totem_of_clear_skies", CLEAR_SKIES, CLEAR_SKIES_32, SKY_PAL, SKY_MAT, "oA", {"o": "1", "A": "y"}, 19),
 		("totem_of_north_wind", NORTH_WIND, NORTH_WIND_32, NORTH_PAL, NORTH_MAT, "o", {"o": "1"}, 20),
+		("totem_of_sifting", SIFTING, SIFTING_32, SIFT_PAL, SIFT_MAT, "oL", {"o": "1", "L": "l"}, 21),
 	]
 	for name, grid, grid32, pal, mat, outline, inner, seed in plain:
 		img32 = render(grid32, pal) if grid32 is not None else render32(grid, pal, mat, outline=outline, inner=inner, bevel=1, seed=seed, cf=True)

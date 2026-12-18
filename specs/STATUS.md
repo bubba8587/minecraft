@@ -158,6 +158,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: rune panels open named relic vaults (vanilla vault blocks); the map shows the code, some cells start carved, and enchanting glyphs fly from a solved panel into its vaults; checked end to end (craft the map, chisel the code, the vault pays out) ([§](totems-artifacts/relics.md#the-rune-panel))
 - built: relic vaults are a prize, not a treasure room: a few chests, a pedestal weapon or statue, a gem (Infused Gems) ([§](totems-artifacts/relics.md))
 - built: The Beginning dimension: serene floating nexus, self-healing sanctuary, void rescue, 14-rune white gates, Weathered Ruined Gates, double-back dimension linking, Finality 5th bridge, Totem of Unending, and Gem-Armored Apparitions ([§](totems-artifacts/the-beginning.md))
+- built: Totem of Sifting: decorative, dormant until the Sift; creative only; its statue stands pre-placed on the 12th Beginning plinth, and the Beginning's south is a dissolving quadrant with no gate ([§](totems-artifacts/statues.md#totem-of-sifting-owner-2026-12-18-a-pretty-statue-for-now))
 - parked: Grave Talisman as a rare sleeper drop ([§](totems-artifacts/grave-talisman.md))
 
 ## Bubba's Infused Gems ([spec](effect-gems/README.md))

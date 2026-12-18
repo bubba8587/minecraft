@@ -12,11 +12,10 @@ public final class BeginningTuning {
 	public static final Identifier DIMENSION_ID = BubbasTotemsArtifacts.id("the_beginning");
 	public static final ResourceKey<Level> DIMENSION = ResourceKey.create(Registries.DIMENSION, DIMENSION_ID);
 
-	/** Dimension slot ids for the four cardinal gates. */
+	/** Dimension slot ids for the three cardinal gates. */
 	public static final Identifier OVERWORLD_ID = Identifier.withDefaultNamespace("overworld");
 	public static final Identifier NETHER_ID = Identifier.withDefaultNamespace("the_nether");
 	public static final Identifier END_ID = Identifier.withDefaultNamespace("the_end");
-	public static final Identifier SIFT_ID = Identifier.withDefaultNamespace("the_sift");
 
 	/** Sanctuary geometry. */
 	public static final int PLAZA_Y = 64;
@@ -24,6 +23,8 @@ public final class BeginningTuning {
 	public static final int PLINTH_RADIUS = 8;
 	public static final int GATE_DISTANCE = 36;
 	public static final int PLATFORM_HALF = 4;
+	/** Last z the dissolving south bridge stub reaches (loose fragments drift a few blocks further). */
+	public static final int SOUTH_STUB_END = 26;
 	public static final int FINALITY_BRIDGE_START_Z = -41;
 	public static final int FINALITY_ISLAND_Z = -74;
 	public static final int FINALITY_ISLAND_Y = 74;

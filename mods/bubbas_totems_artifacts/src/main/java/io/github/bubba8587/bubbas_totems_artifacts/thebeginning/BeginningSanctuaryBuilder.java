@@ -23,16 +23,16 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Constructs the open-air floating sanctuary, bridges, 4 cardinal 5x5 gates, clouds,
+ * Constructs the open-air floating sanctuary, bridges, 3 cardinal 5x5 gates, the dissolving south quadrant, clouds,
  * and post-Finality 5th bridge & Finality Island in The Beginning
  * (specs/totems-artifacts/the-beginning.md).
  */
 public final class BeginningSanctuaryBuilder {
-	/** One of the 11 outer ring plinths around the central plaza. */
+	/** One of the 12 outer ring plinths around the central plaza. */
 	public record Plinth(TotemType type, BlockPos plinthPos, BlockPos statuePos, Direction runeFace, Block accentBlock, int runeId) {
 	}
 
-	/** One of the 4 standing cardinal dimension gates in The Beginning. */
+	/** One of the 3 standing cardinal dimension gates in The Beginning. */
 	public record CardinalGate(Identifier dimensionId, Direction cardinal, BlockPos origin, Direction.Axis axis,
 			Direction frontFace, Block frameBlock, Block accentBlock, Block keystoneBlock, BlockPos landingPos) {
 	}
@@ -51,19 +51,50 @@ public final class BeginningSanctuaryBuilder {
 
 	private static List<Plinth> buildPlinthSpecs() {
 		int y = BeginningTuning.PLAZA_Y;
-		List<Plinth> list = new ArrayList<>(11);
-		list.add(plinth(TotemType.WARDING, 4, y, -7, Direction.SOUTH, Blocks.IRON_BLOCK, 22));
-		list.add(plinth(TotemType.KEEPING, 6, y, -5, Direction.WEST, Blocks.CRYING_OBSIDIAN, 10));
-		list.add(plinth(TotemType.GATHERING, 7, y, -3, Direction.WEST, Blocks.COPPER_BLOCK.waxed().oxidized(), 6));
-		list.add(plinth(TotemType.FORTIFICATION, 7, y, 3, Direction.WEST, Blocks.POLISHED_BLACKSTONE, 5));
-		list.add(plinth(TotemType.GROWTH, 6, y, 5, Direction.WEST, Blocks.MOSS_BLOCK, 17));
-		list.add(plinth(TotemType.SEEKING, 4, y, 7, Direction.NORTH, Blocks.LAPIS_BLOCK, 18));
-		list.add(plinth(TotemType.END, -4, y, 7, Direction.NORTH, Blocks.PURPUR_BLOCK, 4));
-		list.add(plinth(TotemType.HERDING, -6, y, 5, Direction.EAST, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED), 7));
-		list.add(plinth(TotemType.CLEAR_SKIES, -7, y, 3, Direction.EAST, Blocks.QUARTZ_BLOCK, 2));
-		list.add(plinth(TotemType.NORTH_WIND, -7, y, -3, Direction.EAST, Blocks.PACKED_ICE, 13));
-		list.add(plinth(TotemType.UNDYING, -5, y, -6, Direction.SOUTH, Blocks.GOLD_BLOCK, 20));
+		List<Plinth> list = new ArrayList<>(12);
+		// Three per quadrant, mirror-symmetric round the four bridges, all about 8.5 from the altar
+		list.add(plinth(TotemType.WARDING, 3, y, -8, Direction.SOUTH, Blocks.IRON_BLOCK, 22));
+		list.add(plinth(TotemType.KEEPING, 6, y, -6, Direction.SOUTH, Blocks.CRYING_OBSIDIAN, 10));
+		list.add(plinth(TotemType.GATHERING, 8, y, -3, Direction.WEST, Blocks.COPPER_BLOCK.waxed().oxidized(), 6));
+		list.add(plinth(TotemType.FORTIFICATION, 8, y, 3, Direction.WEST, Blocks.POLISHED_BLACKSTONE, 5));
+		list.add(plinth(TotemType.GROWTH, 6, y, 6, Direction.NORTH, Blocks.MOSS_BLOCK, 17));
+		list.add(plinth(TotemType.SEEKING, 3, y, 8, Direction.NORTH, Blocks.LAPIS_BLOCK, 18));
+		list.add(plinth(TotemType.SIFTING, -3, y, 8, Direction.NORTH, Blocks.WARPED_WART_BLOCK, 24));
+		list.add(plinth(TotemType.END, -6, y, 6, Direction.NORTH, Blocks.PURPUR_BLOCK, 4));
+		list.add(plinth(TotemType.HERDING, -8, y, 3, Direction.EAST, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED), 7));
+		list.add(plinth(TotemType.CLEAR_SKIES, -8, y, -3, Direction.EAST, Blocks.QUARTZ_BLOCK, 2));
+		list.add(plinth(TotemType.NORTH_WIND, -6, y, -6, Direction.SOUTH, Blocks.PACKED_ICE, 13));
+		list.add(plinth(TotemType.UNDYING, -3, y, -8, Direction.SOUTH, Blocks.GOLD_BLOCK, 20));
 		return List.copyOf(list);
+	}
+
+	/** Statue spots of the 11 plinths before layout version 2 (old-world migration only). */
+	private static final Map<TotemType, BlockPos> OLD_STATUE_SPOTS = Map.ofEntries(
+			Map.entry(TotemType.WARDING, new BlockPos(4, BeginningTuning.PLAZA_Y + 2, -7)),
+			Map.entry(TotemType.KEEPING, new BlockPos(6, BeginningTuning.PLAZA_Y + 2, -5)),
+			Map.entry(TotemType.GATHERING, new BlockPos(7, BeginningTuning.PLAZA_Y + 2, -3)),
+			Map.entry(TotemType.FORTIFICATION, new BlockPos(7, BeginningTuning.PLAZA_Y + 2, 3)),
+			Map.entry(TotemType.GROWTH, new BlockPos(6, BeginningTuning.PLAZA_Y + 2, 5)),
+			Map.entry(TotemType.SEEKING, new BlockPos(4, BeginningTuning.PLAZA_Y + 2, 7)),
+			Map.entry(TotemType.END, new BlockPos(-4, BeginningTuning.PLAZA_Y + 2, 7)),
+			Map.entry(TotemType.HERDING, new BlockPos(-6, BeginningTuning.PLAZA_Y + 2, 5)),
+			Map.entry(TotemType.CLEAR_SKIES, new BlockPos(-7, BeginningTuning.PLAZA_Y + 2, 3)),
+			Map.entry(TotemType.NORTH_WIND, new BlockPos(-7, BeginningTuning.PLAZA_Y + 2, -3)),
+			Map.entry(TotemType.UNDYING, new BlockPos(-5, BeginningTuning.PLAZA_Y + 2, -6)));
+
+	/** The Totem of Sifting's plinth: its statue stands there from the start and can't be taken off. */
+	public static Plinth siftingPlinth() {
+		for (Plinth p : PLINTHS) {
+			if (p.type() == TotemType.SIFTING) {
+				return p;
+			}
+		}
+		throw new IllegalStateException("no Sifting plinth");
+	}
+
+	/** The pre-placed Sifting statue, looking out over the dissolving south quadrant. */
+	public static BlockState siftingStatue() {
+		return TotemStatueBlock.stateFor(TotemType.SIFTING).setValue(TotemStatueBlock.FACING, Direction.SOUTH);
 	}
 
 	private static Plinth plinth(TotemType type, int x, int y, int z, Direction runeFace, Block accent, int runeId) {
@@ -80,9 +111,7 @@ public final class BeginningSanctuaryBuilder {
 				new CardinalGate(BeginningTuning.NETHER_ID, Direction.EAST, new BlockPos(d + 1, y + 1, -2), Direction.Axis.Z,
 						Direction.WEST, Blocks.POLISHED_BLACKSTONE, Blocks.GILDED_BLACKSTONE, Blocks.CHISELED_POLISHED_BLACKSTONE, new BlockPos(d - 2, y + 1, 0)),
 				new CardinalGate(BeginningTuning.END_ID, Direction.WEST, new BlockPos(-d - 1, y + 1, -2), Direction.Axis.Z,
-						Direction.EAST, Blocks.PURPUR_BLOCK, Blocks.AMETHYST_BLOCK, Blocks.END_STONE_BRICKS, new BlockPos(-d + 2, y + 1, 0)),
-				new CardinalGate(BeginningTuning.SIFT_ID, Direction.SOUTH, new BlockPos(-2, y + 1, d + 1), Direction.Axis.X,
-						Direction.NORTH, Blocks.PRISMARINE_BRICKS, Blocks.BRAIN_CORAL_BLOCK, Blocks.DARK_PRISMARINE, new BlockPos(0, y + 1, d - 2))
+						Direction.EAST, Blocks.PURPUR_BLOCK, Blocks.AMETHYST_BLOCK, Blocks.END_STONE_BRICKS, new BlockPos(-d + 2, y + 1, 0))
 		);
 	}
 
@@ -186,24 +215,27 @@ public final class BeginningSanctuaryBuilder {
 		put(layout, new BlockPos(0, y, 2), Blocks.EMERALD_BLOCK.defaultBlockState());
 		put(layout, new BlockPos(0, y, -2), Blocks.EMERALD_BLOCK.defaultBlockState());
 
-		// 11 Outer Ring Plinths
+		// 12 Outer Ring Plinths; the Sifting statue stands on its own from the start
 		for (Plinth p : PLINTHS) {
 			put(layout, p.plinthPos().below(), p.accentBlock().defaultBlockState());
 			put(layout, p.plinthPos(), Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
 		}
+		put(layout, siftingPlinth().statuePos(), siftingStatue());
 
-		// Four narrow floating cardinal bridges (3 wide)
+		// Three narrow floating cardinal bridges (3 wide)
 		int bridgeStart = BeginningTuning.PLAZA_RADIUS;
 		int bridgeEnd = BeginningTuning.GATE_DISTANCE - BeginningTuning.PLATFORM_HALF;
 		for (int step = bridgeStart; step <= bridgeEnd; step++) {
-			boolean lamp = (step - bridgeStart) % 7 == 3;
+			boolean lamp = isLampStep(step);
 			buildBridgeSlice(layout, 0, y, -step, Direction.Axis.Z, lamp);
-			buildBridgeSlice(layout, 0, y, step, Direction.Axis.Z, lamp);
 			buildBridgeSlice(layout, step, y, 0, Direction.Axis.X, lamp);
 			buildBridgeSlice(layout, -step, y, 0, Direction.Axis.X, lamp);
 		}
 
-		// Four open-air square platforms + standing 5x5 Rune Gates
+		// South: the plaza's edge and a bridge stub crumble away into the void
+		buildDissolvingSouth(layout);
+
+		// Three open-air square platforms + standing 5x5 Rune Gates
 		for (CardinalGate gate : GATES) {
 			buildGatePlatform(layout, gate);
 		}
@@ -212,6 +244,133 @@ public final class BeginningSanctuaryBuilder {
 		buildClouds(layout);
 
 		return layout;
+	}
+
+	private static boolean isLampStep(int step) {
+		return (step - BeginningTuning.PLAZA_RADIUS) % 7 == 3;
+	}
+
+	/** A fixed 0..1 value per block (the same in every world), for the dissolving pattern. */
+	static double crumble(int x, int y, int z, int salt) {
+		long h = x * 73856093L ^ y * 19349663L ^ z * 83492791L ^ salt * 2654435761L;
+		h ^= h >>> 13;
+		h *= 0x5bd1e995L;
+		h ^= h >>> 15;
+		return ((h >>> 8) & 0xFFFF) / 65536.0;
+	}
+
+	/**
+	 * The south quadrant, where the Sift's gate will one day stand: the plaza's rim cracks, and the bridge stub
+	 * thins out, gaps widening and blocks breaking into slabs, with loose fragments drifting off, gone well before
+	 * the old platform.
+	 */
+	private static void buildDissolvingSouth(Map<BlockPos, BlockState> layout) {
+		int y = BeginningTuning.PLAZA_Y;
+		int r = BeginningTuning.PLAZA_RADIUS;
+		BlockState deepslate = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+		BlockState deepslateBottom = Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState();
+		BlockState deepslateTop = deepslateBottom.setValue(SlabBlock.TYPE, SlabType.TOP);
+		BlockState quartz = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+		BlockState quartzBottom = Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState();
+
+		// Plaza rim: the outer ring on the south side loses blocks and breaks into slabs
+		for (int dx = -7; dx <= 7; dx++) {
+			for (int dz = 6; dz <= r; dz++) {
+				BlockPos pos = new BlockPos(dx, y, dz);
+				double dist = Math.hypot(dx, dz);
+				if (Math.abs(dx) <= 1 || dist < r - 0.8 || dist > r + 0.35 || !layout.containsKey(pos)) {
+					continue;
+				}
+				double c = crumble(dx, y, dz, 1);
+				if (c < 0.28) {
+					layout.remove(pos);
+				} else if (c < 0.55) {
+					put(layout, pos, deepslateBottom);
+				}
+			}
+		}
+
+		// The stub: whole for three steps, then thinning out to nothing by STUB_END
+		for (int z = r; z <= BeginningTuning.SOUTH_STUB_END; z++) {
+			double t = Math.max(0, z - (r + 2)) / (double) (BeginningTuning.SOUTH_STUB_END - (r + 2));
+			for (int side = -1; side <= 1; side++) {
+				BlockPos pos = new BlockPos(side, y, z);
+				boolean centre = side == 0;
+				double keep = centre ? 1.0 - 0.85 * t : 1.0 - 1.35 * t;
+				double c = crumble(side, y, z, 2);
+				if (c >= keep) {
+					continue;
+				}
+				boolean slab = crumble(side, y, z, 3) < t * 0.9;
+				BlockState block = centre
+						? (isLampStep(z) && !slab ? Blocks.SEA_LANTERN.defaultBlockState() : (slab ? quartzBottom : quartz))
+						: (slab ? deepslateBottom : deepslate);
+				put(layout, pos, block);
+				if (centre && !slab && crumble(0, y - 1, z, 4) < 1.0 - t) {
+					put(layout, pos.below(), deepslateTop);
+				}
+			}
+		}
+
+		// Loose fragments drifting off past the stub's end, smaller and sparser the further out
+		int[][] fragments = {
+				{2, 1, 16}, {-2, -1, 18}, {1, -2, 20}, {-3, 1, 21}, {3, -1, 23},
+				{0, 2, 24}, {-1, -3, 25}, {2, 3, 27}, {-2, 1, 28}, {1, -2, 30}
+		};
+		for (int i = 0; i < fragments.length; i++) {
+			int[] f = fragments[i];
+			BlockState block = switch (i % 4) {
+				case 0 -> i < 5 ? deepslate : deepslateBottom;
+				case 1 -> quartzBottom;
+				case 2 -> i < 5 ? quartz : deepslateTop;
+				default -> Blocks.SMOOTH_QUARTZ_STAIRS.defaultBlockState()
+						.setValue(StairBlock.FACING, i % 8 == 3 ? Direction.EAST : Direction.WEST);
+			};
+			put(layout, new BlockPos(f[0], y + f[1], f[2]), block);
+		}
+	}
+
+	/**
+	 * Old worlds (layout before version 2): moves statues from the 11 old plinth spots to the 12 new plinths, clears
+	 * the old plinths and the old south bridge, platform and gate, and puts the whole current layout in place.
+	 */
+	public static void migrateLayout(ServerLevel level, BeginningState state) {
+		Map<BlockPos, BlockState> layout = sanctuaryLayout();
+		Map<TotemType, BlockState> statues = new java.util.EnumMap<>(TotemType.class);
+		for (Map.Entry<TotemType, BlockPos> e : OLD_STATUE_SPOTS.entrySet()) {
+			BlockState s = level.getBlockState(e.getValue());
+			if (s.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(s) == e.getKey()) {
+				statues.put(e.getKey(), s);
+			}
+			// Statue first, so it can't pop off as an item when its plinth goes
+			for (BlockPos p : List.of(e.getValue(), e.getValue().below())) {
+				if (!layout.containsKey(p)) {
+					level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+			}
+		}
+		// The old south bridge, platform, gate frame and portal
+		int y = BeginningTuning.PLAZA_Y;
+		int d = BeginningTuning.GATE_DISTANCE;
+		int half = BeginningTuning.PLATFORM_HALF;
+		for (int z = BeginningTuning.PLAZA_RADIUS - 2; z <= d + half; z++) {
+			for (int x = -half; x <= half; x++) {
+				for (int dy = -1; dy <= BeginningPatterns.HEIGHT + 1; dy++) {
+					BlockPos p = new BlockPos(x, y + dy, z);
+					if (!layout.containsKey(p) && !level.getBlockState(p).isAir()) {
+						level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+					}
+				}
+			}
+		}
+		apply(level, layout);
+		for (Plinth p : PLINTHS) {
+			BlockState s = statues.get(p.type());
+			if (s != null) {
+				level.setBlock(p.statuePos(), s, Block.UPDATE_ALL);
+			}
+			reapplyPlinthRune(level, p);
+		}
 	}
 
 	private static void buildBridgeSlice(Map<BlockPos, BlockState> layout,
@@ -285,10 +444,7 @@ public final class BeginningSanctuaryBuilder {
 		if (BeginningTuning.NETHER_ID.equals(dim)) {
 			return Blocks.POLISHED_BLACKSTONE_BRICKS;
 		}
-		if (BeginningTuning.END_ID.equals(dim)) {
-			return Blocks.END_STONE_BRICKS;
-		}
-		return Blocks.CUT_COPPER.waxed().oxidized();
+		return Blocks.END_STONE_BRICKS;
 	}
 
 	private static Block trimBlockFor(Identifier dim) {
@@ -298,10 +454,7 @@ public final class BeginningSanctuaryBuilder {
 		if (BeginningTuning.NETHER_ID.equals(dim)) {
 			return Blocks.POLISHED_BLACKSTONE;
 		}
-		if (BeginningTuning.END_ID.equals(dim)) {
-			return Blocks.PURPUR_BLOCK;
-		}
-		return Blocks.PRISMARINE_BRICKS;
+		return Blocks.PURPUR_BLOCK;
 	}
 
 	private static void buildClouds(Map<BlockPos, BlockState> layout) {
@@ -433,18 +586,6 @@ public final class BeginningSanctuaryBuilder {
 				syncGate(level, state, gate);
 				return;
 			}
-		}
-	}
-
-	/** Puts every gate frame back as the current layout has it and re-syncs its runes and portal (old-world migration). */
-	public static void rebuildGates(ServerLevel level, BeginningState state) {
-		Map<BlockPos, BlockState> frames = new LinkedHashMap<>();
-		for (CardinalGate gate : GATES) {
-			putGateFrame(frames, gate);
-		}
-		apply(level, frames);
-		for (CardinalGate gate : GATES) {
-			syncGate(level, state, gate);
 		}
 	}
 

@@ -34,8 +34,8 @@ public class BeginningState extends SavedData {
 		).apply(i, TempPortal::new));
 	}
 
-	/** Sanctuary layout version: 1 is the 5x5 gate frame (0, absent in old saves, is the 4x5 frame). */
-	public static final int LAYOUT_VERSION = 1;
+	/** Sanctuary layout version: 2 is 12 plinths and the dissolving south; 1 the 5x5 gate frame; 0 (absent) the 4x5 frame. */
+	public static final int LAYOUT_VERSION = 2;
 
 	public static final Codec<BeginningState> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("sanctuary_built", false).forGetter(s -> s.sanctuaryBuilt),

@@ -57,6 +57,24 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.takeScreenshot("beginning-plaza");
 
+			// Looking south past the altar: the Sifting statue and the quadrant dissolving into the void
+			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().connection.teleport(
+					0.5, BeginningTuning.PLAZA_Y + 3.0, 4.5, 0.0F, 14.0F));
+			context.waitTicks(15);
+			context.takeScreenshot("beginning-south");
+
+			// The Sifting statue close up, from the void side
+			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().connection.teleport(
+					-2.5, BeginningTuning.PLAZA_Y + 1.0, 10.4, 180.0F, 12.0F));
+			context.waitTicks(10);
+			context.takeScreenshot("beginning-sifting-statue");
+
+			// From above: the 12-plinth ring
+			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().connection.teleport(
+					0.5, BeginningTuning.PLAZA_Y + 26.0, 0.5, 180.0F, 90.0F));
+			context.waitTicks(15);
+			context.takeScreenshot("beginning-ring-top");
+
 			// Move in front of the lit Overworld 14-rune white gate
 			server.runOnServer(s -> {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();

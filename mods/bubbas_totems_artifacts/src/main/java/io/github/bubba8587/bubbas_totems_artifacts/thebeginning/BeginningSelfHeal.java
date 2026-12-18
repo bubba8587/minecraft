@@ -65,8 +65,9 @@ public final class BeginningSelfHeal {
 			return false;
 		}
 		BlockPos immutable = pos.immutable();
-		// Taking a Totem Statue off a plinth, Heart Altar, or Finality Island is always allowed.
-		if (oldState.is(ModBlocks.TOTEM_STATUE)) {
+		// Taking a Totem Statue off a plinth, Heart Altar, or Finality Island is allowed; the Sifting statue heals back.
+		if (oldState.is(ModBlocks.TOTEM_STATUE) && io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock.type(oldState)
+				!= io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType.SIFTING) {
 			return false;
 		}
 		// Breaking a temporary player-placed block before it auto-returns: cancel its timer and allow normal break,

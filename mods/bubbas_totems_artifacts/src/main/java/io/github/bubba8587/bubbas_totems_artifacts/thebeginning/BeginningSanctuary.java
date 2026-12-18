@@ -31,21 +31,21 @@ public final class BeginningSanctuary {
 		return server.getLevel(BeginningTuning.DIMENSION);
 	}
 
-	/** Ensures the sanctuary exists and all 4 cardinal gates match current progression. */
+	/** Ensures the sanctuary exists and all 3 cardinal gates match current progression. */
 	public static void ensureReady(ServerLevel beginning) {
 		BeginningState state = BeginningState.get(beginning.getServer());
 		if (!state.isSanctuaryBuilt()) {
 			BeginningSanctuaryBuilder.buildSanctuary(beginning);
 			state.markSanctuaryBuilt();
 		} else if (state.needsLayoutMigration()) {
-			// Old world: 4x5 gates become 5x5 (same origins); runes on the old frame column go with their blocks
-			BeginningSanctuaryBuilder.rebuildGates(beginning, state);
+			// Old world: 12 plinths, 5x5 gates, the south gate gone; statues move to their new plinths
+			BeginningSanctuaryBuilder.migrateLayout(beginning, state);
 			state.markLayoutCurrent();
 		}
 		syncAllGates(beginning, state);
 	}
 
-	/** Syncs all 4 standing cardinal gates' runes and white portals inside The Beginning. */
+	/** Syncs all 3 standing cardinal gates' runes and white portals inside The Beginning. */
 	public static void syncAllGates(ServerLevel beginning, BeginningState state) {
 		for (BeginningSanctuaryBuilder.CardinalGate gate : BeginningSanctuaryBuilder.GATES) {
 			BeginningSanctuaryBuilder.syncGate(beginning, state, gate);
@@ -112,7 +112,7 @@ public final class BeginningSanctuary {
 		if (!BeginningTuning.isBeginning(level)) {
 			return true;
 		}
-		// Heart Altar: Totem of the Beginning only, gated on all 11 outer plinths + all available dimensions linked
+		// Heart Altar: Totem of the Beginning only, gated on the 11 player-filled plinths + all available dimensions linked
 		if (pos.equals(BeginningSanctuaryBuilder.HEART_ALTAR_STATUE)) {
 			if (type != TotemType.BEGINNING) {
 				if (player != null) {
@@ -186,10 +186,13 @@ public final class BeginningSanctuary {
 		}
 	}
 
-	/** Counts how many of the 11 outer ring plinths do NOT currently hold their matching Totem Statue. */
+	/** Counts how many of the 11 player-filled plinths (all but Sifting's) do NOT hold their matching Totem Statue. */
 	public static int countMissingPlinths(ServerLevel level) {
 		int missing = 0;
 		for (BeginningSanctuaryBuilder.Plinth p : BeginningSanctuaryBuilder.PLINTHS) {
+			if (p.type() == TotemType.SIFTING) {
+				continue;
+			}
 			BlockState s = level.getBlockState(p.statuePos());
 			if (!s.is(ModBlocks.TOTEM_STATUE) || TotemStatueBlock.type(s) != p.type()) {
 				missing++;

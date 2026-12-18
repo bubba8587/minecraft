@@ -72,6 +72,10 @@ public final class ModItems {
 			io.github.bubba8587.bubbas_totems_artifacts.thebeginning.TotemOfUnendingItem::new,
 			new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
+	/** Totem of Sifting (statue/StatueTotemItem): decorative only, dormant until the Sift; creative and commands only. */
+	public static final Item TOTEM_OF_SIFTING = registerNew("totem_of_sifting", io.github.bubba8587.bubbas_totems_artifacts.statue.StatueTotemItem::new,
+			new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+
 	/** Chisel (chisel/ChiselItem): used on a block face, carves a rune there; again, the next rune. */
 	public static final Item CHISEL = registerNew("chisel", io.github.bubba8587.bubbas_totems_artifacts.chisel.ChiselItem::new,
 			new Item.Properties().stacksTo(1));

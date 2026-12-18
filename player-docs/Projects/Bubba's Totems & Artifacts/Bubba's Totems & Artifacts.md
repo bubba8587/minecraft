@@ -50,6 +50,7 @@ side: client and server
 - [[Totem of Clear Skies]]: ends a storm, but lightning strikes whoever used it, or its statue instead; in a beacon, keeps the weather off the area and can end storms by itself.
 - [[Totem of the North Wind]]: gives a gliding player a gust of wind, like a firework rocket; in a beacon, gliders in the area get a gust every 5 seconds.
 - [[Totem of Unending]]: earned through Finality in [[The Beginning]]; opens temporary Beginning Gates, rescues its carrier from fatal damage into The Beginning, and draws gem-armored Apparitions while carried.
+- [[Totem of Sifting]]: does nothing yet, waiting for the Sift; its statue already stands in [[The Beginning]].
 
 ## The Beginning
 
