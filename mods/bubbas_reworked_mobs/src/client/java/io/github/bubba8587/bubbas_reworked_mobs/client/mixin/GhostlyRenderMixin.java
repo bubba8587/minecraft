@@ -9,13 +9,13 @@ import io.github.bubba8587.bubbas_reworked_mobs.client.ghostly.GhostlyRendering;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Ghostly entities (api/Ghostly): lit from within, the body drawn see-through, whitened and emissive. */
+/** Ghostly entities (api/Ghostly): lit from within, the body drawn see-through, whitened and emissive; layers flagged for gear. */
 @Mixin(LivingEntityRenderer.class)
 abstract class GhostlyRenderMixin<T extends LivingEntity, S extends LivingEntityRenderState> {
 	@Shadow
@@ -57,13 +57,26 @@ abstract class GhostlyRenderMixin<T extends LivingEntity, S extends LivingEntity
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"))
 	private void brm$ghostlyBody(SubmitNodeCollector collector, @SuppressWarnings("rawtypes") Model model, Object state, PoseStack poseStack, RenderType type,
 			int light, int overlay, int tint, @Nullable UvMapping uv, int outline, Operation<Void> original) {
-		if (!(state instanceof LivingEntityRenderState living) || living.getData(GhostlyRendering.GHOSTLY) == null) {
+		if (!GhostlyRendering.isGhostly(state)) {
 			original.call(collector, model, state, poseStack, type, light, overlay, tint, uv, outline);
 			return;
 		}
-		// The see-through body, whitened through vanilla's white overlay (the creeper's flash) and drawn emissive
-		int overlayV = overlay >>> 16;
-		int whitened = OverlayTexture.pack(Math.max(overlay & 0xFFFF, GhostlyRendering.WHITE_U), overlayV);
-		original.call(collector, model, state, poseStack, type, light, whitened, ARGB.multiply(tint, GhostlyRendering.TINT), uv, outline);
+		original.call(collector, model, state, poseStack, type, light, GhostlyRendering.whiten(overlay), GhostlyRendering.tint(tint), uv, outline);
+	}
+
+	@WrapOperation(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/RenderLayer;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/EntityRenderState;FF)V"))
+	private void brm$ghostlyLayers(RenderLayer<?, ?> layer, PoseStack poseStack, SubmitNodeCollector collector, int light, EntityRenderState state, float yRot,
+			float xRot, Operation<Void> original) {
+		if (!GhostlyRendering.isGhostly(state)) {
+			original.call(layer, poseStack, collector, light, state, yRot, xRot);
+			return;
+		}
+		GhostlyRendering.setLayersGhostly(true);
+		try {
+			original.call(layer, poseStack, collector, light, state, yRot, xRot);
+		} finally {
+			GhostlyRendering.setLayersGhostly(false);
+		}
 	}
 }

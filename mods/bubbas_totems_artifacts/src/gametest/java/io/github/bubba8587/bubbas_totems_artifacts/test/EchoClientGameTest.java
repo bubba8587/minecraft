@@ -12,6 +12,7 @@ import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingCharge;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -20,6 +21,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.minecraft.world.item.equipment.trim.TrimMaterials;
+import net.minecraft.world.item.equipment.trim.TrimPatterns;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -27,8 +31,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Echoes by eye (client part {@code echo}): an armoured Echo and a bare one beside a ghostly vanilla husk (the shared
- * look) from the front (echo-front), the side (echo-side), behind (echo-back) and close (echo-close), at night
+ * Echoes by eye (client part {@code echo}): an armoured Echo (enchanted chestplate, gold-trimmed leggings) and a bare one beside a ghostly vanilla husk (the shared
+ * look) from the front (echo-front), the side (echo-side), behind (echo-back), close (echo-close) and the armoured Echo's gear up close (echo-gear), at night
  * (echo-night), and the Totem of Unending's charge bar and the Echo Sword in the hotbar (echo-hotbar); each at
  * 32x too (-32x). The Echoes have no AI here, so they stand still for the camera.
  */
@@ -64,7 +68,10 @@ public class EchoClientGameTest implements FabricClientGameTest {
 				chest.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 				p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
 				p.setItemSlot(EquipmentSlot.CHEST, chest);
-				p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+				ItemStack legs = new ItemStack(Items.IRON_LEGGINGS);
+				legs.set(DataComponents.TRIM, new ArmorTrim(level.registryAccess().lookupOrThrow(Registries.TRIM_MATERIAL).getOrThrow(TrimMaterials.GOLD),
+						level.registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).getOrThrow(TrimPatterns.COAST)));
+				p.setItemSlot(EquipmentSlot.LEGS, legs);
 				p.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
 				EchoEntity armoured = EchoSpawner.spawnAt(level, new BlockPos(x, y, z - 4), p);
 				for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
@@ -113,6 +120,8 @@ public class EchoClientGameTest implements FabricClientGameTest {
 		context.takeScreenshot("echo-back" + suffix);
 		tp(context, server, x + 0.5, y + 0.9, z - 2.2, 180, 12);
 		context.takeScreenshot("echo-close" + suffix);
+		tp(context, server, x + 0.5, y + 0.3, z - 1.6, 180, 0);
+		context.takeScreenshot("echo-gear" + suffix);
 		server.runCommand("time set midnight");
 		tp(context, server, x + 0.5, y + 0.6, z + 0.5, 180, 4);
 		context.waitTicks(10);

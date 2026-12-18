@@ -76,7 +76,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `.../spider/` | `../specs/spiders/` |
 | `.../slime/` | `../specs/slimes.md` |
 | `.../factory/` | `../specs/mob-factory/` |
-| `.../api/Ghostly`, `client/ghostly/`, `GhostlyRenderMixin` (the shared ghostly look) | `../specs/ghostly.md` |
+| `.../api/Ghostly`, `client/ghostly/`, `GhostlyRenderMixin`, `GhostlyArmorMixin`, `GhostlyItemMixin` (the shared ghostly look) | `../specs/ghostly.md` |
 | `.../soulfire/`, `.../captain/`, `.../bosspiglin/` | `../specs/soulfire.md`, `../specs/wither-captain.md`, `../specs/boss-piglin.md` |
 | `.../spawn/`, `.../world/`, `.../worldgen/` | `../specs/undead/` (natural spawning, worldgen), the structure's spec |
 | `mods/bubbas_totems_artifacts/` | `../specs/totems-artifacts/` (one file per totem); `thebeginning/Echo*`, `UnendingCharge`, `client/echo/`: `../specs/totems-artifacts/echoes.md` |

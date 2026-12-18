@@ -4,6 +4,8 @@ package io.github.bubba8587.bubbas_reworked_mobs.client.ghostly;
 import io.github.bubba8587.bubbas_reworked_mobs.api.Ghostly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
@@ -17,14 +19,39 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 public final class GhostlyRendering {
 	/** Set on a living entity's render state while it is ghostly (GhostlyRenderMixin). */
 	public static final RenderStateDataKey<Boolean> GHOSTLY = RenderStateDataKey.create(() -> "bubbas_reworked_mobs:ghostly");
-	/** The body's tint before whitening: pale blue-white, a little over half opaque. */
-	public static final int TINT = ARGB.color(165, 190, 215, 255);
-	/** The white overlay's column (vanilla's OverlayTexture: 0 = none, 15 = 75% white): how far the body is whitened. */
-	public static final int WHITE_U = 12;
+	/** The tint before whitening, body and gear alike: pale blue-white, under half opaque. */
+	public static final int TINT = ARGB.color(135, 190, 215, 255);
+	/** The white overlay's column (vanilla's OverlayTexture: 0 = none, 15 = 75% white): how far body and gear are whitened. */
+	public static final int WHITE_U = 10;
 	/** One mote every this many ticks on average, per ghostly entity. */
 	private static final int MOTE_EVERY = 3;
 
+	/** True while a ghostly entity's layers submit (GhostlyRenderMixin), so held items draw ghostly (GhostlyItemMixin). */
+	private static boolean layersGhostly;
+
 	private GhostlyRendering() {
+	}
+
+	public static boolean isGhostly(Object renderState) {
+		return renderState instanceof LivingEntityRenderState living && living.getData(GHOSTLY) != null;
+	}
+
+	/** The overlay with the ghostly whitening (keeps the hurt row and any stronger flash). */
+	public static int whiten(int overlay) {
+		return OverlayTexture.pack(Math.max(overlay & 0xFFFF, WHITE_U), overlay >>> 16);
+	}
+
+	/** A colour with the ghostly tint and alpha. */
+	public static int tint(int color) {
+		return ARGB.multiply(color, TINT);
+	}
+
+	public static boolean layersGhostly() {
+		return layersGhostly;
+	}
+
+	public static void setLayersGhostly(boolean ghostly) {
+		layersGhostly = ghostly;
 	}
 
 	public static void initialize() {
