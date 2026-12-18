@@ -13,14 +13,14 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Unending charge: a placed block is paid for with charge, not the block, while a charged totem is in the other hand. */
+/** Unending charge: a placed building block is paid for with charge, not the block, while a charged totem is in the other hand. */
 @Mixin(BlockItem.class)
 abstract class BlockItemUnendingMixin {
 	@WrapOperation(method = "place(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;consume(ILnet/minecraft/world/entity/LivingEntity;)V"))
 	private void bta$unendingCharge(ItemStack stack, int amount, LivingEntity owner, Operation<Void> original,
 			@Local(argsOnly = true) BlockPlaceContext context) {
-		if (owner instanceof Player player && UnendingCharge.spendInsteadOfBlock(player, context.getHand())) {
+		if (owner instanceof Player player && UnendingCharge.spendInsteadOfBlock(player, context.getHand(), stack)) {
 			return;
 		}
 		original.call(stack, amount, owner);

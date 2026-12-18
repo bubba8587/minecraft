@@ -130,6 +130,7 @@
   "death.attack.bubbas_totems_artifacts.echo_strike.item": "%1$s was struck down by the echo of %2$s's blow with %3$s",
   "tag.item.bubbas_totems_artifacts.echo_armor": "Echo Armor",
   "tag.item.bubbas_totems_artifacts.repairs_echo_armor": "Repairs Echo Armor",
+  "tag.item.bubbas_totems_artifacts.unending_building_blocks": "Unending Building Blocks",
   "advancements.bubbas_totems_artifacts.root.title": "Totems & Artifacts",
   "advancements.bubbas_totems_artifacts.root.description": "Find a totem or the Grave Talisman",
   "advancements.bubbas_totems_artifacts.grave_talisman.title": "Dead Reckoning",

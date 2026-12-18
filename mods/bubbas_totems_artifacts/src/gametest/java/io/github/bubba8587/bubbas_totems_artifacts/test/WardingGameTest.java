@@ -103,6 +103,7 @@ public class WardingGameTest {
 		piglin.setBaby(false);
 		piglin.setImmuneToZombification(true);
 		piglin.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.GOLDEN_SWORD));
+		piglin.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HUNTED_RECENTLY, true);
 		var hoglin = helper.spawn(EntityTypes.HOGLIN, new BlockPos(8, 1, 8));
 		hoglin.setBaby(false);
 		hoglin.setImmuneToZombification(true);

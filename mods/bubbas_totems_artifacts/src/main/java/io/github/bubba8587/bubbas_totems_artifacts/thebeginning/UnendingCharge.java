@@ -6,7 +6,12 @@ import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.EntityBlock;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -74,10 +79,19 @@ public final class UnendingCharge {
 		return stack.is(ModItems.TOTEM_OF_UNENDING) && get(stack) > 0 ? stack : null;
 	}
 
+	/** The blocks the charge pays for: plain building blocks, nothing with contents or worth more than its look. */
+	public static final TagKey<Item> PAYABLE = TagKey.create(Registries.ITEM,
+			io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts.id("unending_building_blocks"));
+
+	/** Whether placing {@code stack} may be paid with charge. */
+	public static boolean payable(ItemStack stack) {
+		return stack.is(PAYABLE) && stack.getItem() instanceof BlockItem block && !(block.getBlock() instanceof EntityBlock);
+	}
+
 	/** A block about to be used up by placing: spends one charge instead when a charged totem is in the other hand. */
-	public static boolean spendInsteadOfBlock(@Nullable Player player, InteractionHand placingHand) {
+	public static boolean spendInsteadOfBlock(@Nullable Player player, InteractionHand placingHand, ItemStack placed) {
 		// Creative needs none; in The Beginning placed blocks heal back to the placer, so they cost nothing there anyway
-		if (player == null || player.hasInfiniteMaterials() || BeginningTuning.isBeginning(player.level())) {
+		if (player == null || player.hasInfiniteMaterials() || BeginningTuning.isBeginning(player.level()) || !payable(placed)) {
 			return false;
 		}
 		ItemStack totem = chargedTotemBeside(player, placingHand);
