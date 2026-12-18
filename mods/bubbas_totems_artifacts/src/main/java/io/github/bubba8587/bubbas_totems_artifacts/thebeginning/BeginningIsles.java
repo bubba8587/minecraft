@@ -269,19 +269,41 @@ final class BeginningIsles {
 	 * {@code top}.
 	 */
 	private static void invertedCairn(Plan plan, int top) {
-		// Footing: end stone bricks (end stone at the corners) with a worn rim of slabs, under the soffit
-		for (int dx = -6; dx <= 6; dx++) {
-			for (int dz = -6; dz <= 6; dz++) {
-				BlockPos p = new BlockPos(dx, top, dz);
-				if (oct(dx, dz, 4)) {
-					plan.put(p, octRim(dx, dz, 4) && Math.abs(dx) == Math.abs(dz) ? Blocks.END_STONE : Blocks.END_STONE_BRICKS);
-				} else if (oct(dx, dz, 5)) {
-					Block slab = ((dx + dz) & 1) == 0 ? Blocks.END_STONE_BRICK_SLAB : Blocks.PURPUR_SLAB;
-					plan.put(p, slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+		// What the tree must keep off: everything already built here and the blocks touching it (local coordinates)
+		Set<BlockPos> blocked = new HashSet<>();
+		for (BlockPos p : plan.blocks.keySet()) {
+			if (p.getY() <= top + 1 && Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) <= 18) {
+				for (Direction d : Direction.values()) {
+					BlockPos n = p.relative(d);
+					blocked.add(new BlockPos(n.getX(), top - 1 - n.getY(), n.getZ()));
+				}
+				blocked.add(new BlockPos(p.getX(), top - 1 - p.getY(), p.getZ()));
+			}
+		}
+		// The footing: a shallow dome of end stone hanging from the soffit, a worn rim of slabs where it meets the quartz
+		int rimR = (int) Math.ceil(DOME_RADIUS + 1.2);
+		for (int dx = -rimR; dx <= rimR; dx++) {
+			for (int dz = -rimR; dz <= rimR; dz++) {
+				double dist = Math.hypot(dx, dz);
+				int depth = domeDepth(dx, dz);
+				if (depth == 0) {
+					if (dist <= DOME_RADIUS + 1.2) {
+						Block slab = ((dx + dz) & 1) == 0 ? Blocks.END_STONE_BRICK_SLAB : Blocks.PURPUR_SLAB;
+						plan.put(new BlockPos(dx, top, dz), slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+					}
+					continue;
+				}
+				for (int k = 0; k < depth; k++) {
+					BlockPos p = new BlockPos(dx, top - k, dz);
+					boolean surface = k == depth - 1 || domeDepth(dx + 1, dz) <= k || domeDepth(dx - 1, dz) <= k
+							|| domeDepth(dx, dz + 1) <= k || domeDepth(dx, dz - 1) <= k;
+					boolean worn = BeginningSanctuaryBuilder.crumble(dx, k, dz, 21) < 0.3;
+					plan.put(p, surface && !worn ? Blocks.END_STONE_BRICKS : Blocks.END_STONE);
+					blocked.add(new BlockPos(dx, top - 1 - p.getY(), dz));
 				}
 			}
 		}
-		CairnTree tree = new CairnTree(CAIRN_SEED);
+		CairnTree tree = new CairnTree(CAIRN_SEED, blocked);
 		tree.grow();
 		// Grown upward from y = 0, then turned over under the footing
 		tree.blocks.forEach((pos, state) -> {
@@ -300,6 +322,16 @@ final class BeginningIsles {
 		});
 	}
 
+	/** The end stone dome under the plaza: its radius and its depth at the middle. */
+	static final double DOME_RADIUS = 9.6;
+	static final int DOME_DEPTH = 5;
+
+	/** How many blocks the dome hangs at (dx, dz): a spherical cap, at least one block anywhere inside its radius. */
+	static int domeDepth(int dx, int dz) {
+		double f = Math.hypot(dx, dz) / DOME_RADIUS;
+		return f > 1 ? 0 : Math.max(1, (int) Math.round(DOME_DEPTH * Math.sqrt(1 - f * f)));
+	}
+
 	/** The seed the plaza's cairn grows from (fixed, so every world has the same cairn). */
 	static final long CAIRN_SEED = 0x5EED_CA1FL;
 
@@ -310,25 +342,28 @@ final class BeginningIsles {
 		private final net.minecraft.util.RandomSource random;
 		private boolean glassHung;
 
-		CairnTree(long seed) {
+		private final Set<BlockPos> blocked;
+
+		CairnTree(long seed, Set<BlockPos> blocked) {
 			random = net.minecraft.util.RandomSource.create(seed);
+			this.blocked = blocked;
 		}
 
 		void grow() {
 			// The main trunk in the middle; eight more round it in mirrored pairs, leaning outward as they descend.
-			// Every trunk starts one block up, in the footing's layer, so it meets the footing or the soffit face to face.
-			trunk(new BlockPos(0, -1, 0), 29, 3, null, 0, null);
+			// Every trunk starts right under the dome, face to face with its end stone.
+			trunk(new BlockPos(0, domeDepth(0, 0) - 1, 0), 29, 3, null, 0, null);
 			int[][] starts = {{7, 1}, {-7, -1}, {1, -7}, {-1, 7}, {6, -6}, {-6, 6}, {6, 6}, {-6, -6}};
 			int[] heights = {22, 22, 20, 20, 15, 15, 13, 13};
 			for (int i = 0; i < starts.length; i++) {
 				int x = starts[i][0], z = starts[i][1];
 				Direction lean = Math.abs(x) >= Math.abs(z) ? (x > 0 ? Direction.EAST : Direction.WEST) : (z > 0 ? Direction.SOUTH : Direction.NORTH);
-				trunk(new BlockPos(x, -1, z), heights[i], 8, null, 1, lean);
+				trunk(new BlockPos(x, domeDepth(x, z) - 1, z), heights[i], 8, null, 1, lean);
 			}
 		}
 
 		private boolean free(BlockPos p) {
-			return !blocks.containsKey(p) && Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) <= 16;
+			return !blocks.containsKey(p) && !blocked.contains(p) && Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) <= 16;
 		}
 
 		private boolean put(BlockPos p, BlockState s) {

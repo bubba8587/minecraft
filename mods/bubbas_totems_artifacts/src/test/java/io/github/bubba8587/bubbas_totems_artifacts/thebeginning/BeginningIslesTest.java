@@ -122,6 +122,7 @@ class BeginningIslesTest {
 		Set<Block> cairn = Set.of(Blocks.PURPUR_PILLAR, Blocks.PURPUR_BLOCK, Blocks.PURPUR_STAIRS, Blocks.END_ROD,
 				Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.PURPLE), Blocks.END_STONE_BRICKS, Blocks.END_STONE,
 				Blocks.END_STONE_BRICK_SLAB, Blocks.PURPUR_SLAB);
+		// The cairn's own parts sit within 16 of the middle and below the soffit (the End island is far away)
 		Set<BlockPos> parts = new java.util.HashSet<>();
 		layout().forEach((p, s) -> {
 			if (p.getY() <= y - 2 && Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) <= 16 && cairn.contains(s.getBlock())) {
@@ -149,6 +150,21 @@ class BeginningIslesTest {
 		}
 		for (BlockPos p : parts) {
 			assertTrue(reached.contains(p), "a cairn part hangs free at " + p + ": " + layout().get(p));
+		}
+		// Only the end stone dome meets the quartz core: no purpur, rod or glass of the tree touches quartz
+		Set<Block> tree = Set.of(Blocks.PURPUR_PILLAR, Blocks.PURPUR_BLOCK, Blocks.PURPUR_STAIRS, Blocks.END_ROD,
+				Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.PURPLE));
+		Set<Block> core = Set.of(Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_BRICKS, Blocks.QUARTZ_PILLAR, Blocks.CHISELED_QUARTZ_BLOCK,
+				Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, Blocks.SMOOTH_QUARTZ, Blocks.SEA_LANTERN,
+				Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE));
+		for (BlockPos p : parts) {
+			if (!tree.contains(layout().get(p).getBlock())) {
+				continue;
+			}
+			for (Direction d : Direction.values()) {
+				BlockState n = layout().get(p.relative(d));
+				assertTrue(n == null || !core.contains(n.getBlock()), "the cairn touches the quartz at " + p + " (" + n + ")");
+			}
 		}
 		int minX = parts.stream().mapToInt(BlockPos::getX).min().orElse(0), maxX = parts.stream().mapToInt(BlockPos::getX).max().orElse(0);
 		int minZ = parts.stream().mapToInt(BlockPos::getZ).min().orElse(0), maxZ = parts.stream().mapToInt(BlockPos::getZ).max().orElse(0);
