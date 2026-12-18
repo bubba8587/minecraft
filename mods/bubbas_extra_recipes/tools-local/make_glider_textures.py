@@ -227,18 +227,21 @@ def icon(src):
 				c = on_ramp(0.7 if s == 1 or y == top else 0.4, DIAMOND) if abs(u - 8) < 1 else on_ramp(0.55 if y == top else 0.3, BAMBOO)
 			elif v >= 11:
 				c = on_ramp(0.0 if (outside or inside or under) else (1.0 if (int(u * s) + (y // s)) % 2 else 0.7), FEATHER)
-			elif outside:
+			elif outside or (s > 1 and not op(x + 2 * step, y)):
+				# the spar: one pixel at 16x; at 32x two, a dark rind outside and a lit side in, rings across both
 				ring = [n for n in ICON_NODES if n <= v < n + 1.0 / s]
 				lit = [n for n in ICON_NODES if n + 1.0 / s <= v < n + 2.0 / s]
-				c = on_ramp(0.05 if ring else (0.95 if lit else (0.5 if s == 1 or not op(x + 2 * step, y) else 0.25)), BAMBOO)
+				body = 0.5 if s == 1 else (0.3 if outside else 0.72)
+				c = on_ramp(0.05 if ring else (0.95 if lit else body), BAMBOO)
 			elif inside or under:
 				c = on_ramp(0.0, MEMBRANE)
-			elif on_line(uo, v, *ICON_BATTEN, s):
-				c = on_ramp(0.82, BAMBOO)
+			elif on_line(uo, v, *ICON_BATTEN, 1):
+				# the batten: one pixel at 16x; at 32x two, lit above and shaded below
+				c = on_ramp(0.82 if s == 1 else (0.4 if on_line(uo, v - 1.0 / s, *ICON_BATTEN, 1) else 0.78), BAMBOO)
 			else:
 				shade = 0.35 + 0.55 * g(x, y)
-				if s > 1 and on_line(uo, v - 1.0 / s, *ICON_BATTEN, s):
-					shade -= 0.2  # the batten's shadow
+				if s > 1 and on_line(uo, v - 1.0 / s, *ICON_BATTEN, 1):
+					shade -= 0.18  # the batten's shadow
 				c = on_ramp(shade, MEMBRANE)
 			px[x, y] = tuple(c) + (255,)
 	return out
