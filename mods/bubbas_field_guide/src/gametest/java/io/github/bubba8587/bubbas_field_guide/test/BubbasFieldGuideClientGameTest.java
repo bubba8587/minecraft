@@ -70,11 +70,12 @@ public class BubbasFieldGuideClientGameTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.setScreen(() -> new FieldGuideScreen(new PauseScreen(true)));
 			context.waitTicks(2);
-			context.runOnClient(mc -> ((FieldGuideScreen) mc.gui.screen()).open(12));
+			context.runOnClient(mc -> ((FieldGuideScreen) mc.gui.screen()).open(FieldGuideScreen.index().number("graveyards", false)));
 			context.runOnClient(mc -> {
 				var done = ClientUnlocks.done(mc);
 				var pages = FieldGuideScreen.index().pages();
-				if (!pages.get(12).unlock().unlocked(done) || pages.get(13).unlock().unlocked(done)) {
+				int yard = FieldGuideScreen.index().number("graveyards", false);
+				if (!pages.get(yard).unlock().unlocked(done) || pages.get(yard + 1).unlock().unlocked(done)) {
 					throw new AssertionError("after the crypt yard, p.12 should be open on the client and p.13 still locked");
 				}
 			});
@@ -92,8 +93,9 @@ public class BubbasFieldGuideClientGameTest implements FabricClientGameTest {
 			context.waitForScreen(FieldGuideScreen.class);
 			context.runOnClient(mc -> {
 				int left = ((FieldGuideScreen) mc.gui.screen()).left();
-				if (left != 12) {
-					throw new AssertionError("the key opened the book on p." + left + ", not the spread last read (p.12)");
+				int yard = FieldGuideScreen.index().number("graveyards", false);
+				if (left != yard) {
+					throw new AssertionError("the key opened the book on p." + left + ", not the spread last read (p." + yard + ")");
 				}
 			});
 			context.waitTicks(5);

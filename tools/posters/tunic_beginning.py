@@ -19,7 +19,7 @@ BeginningSky, BeginningGlimmers, ApparitionSpawner:
   right (unlocks at Finality): the ring filled (twelve and the Keeper of Layers on the Heart Altar), the stub fading out;
              behind the north gate, broken steps climbing into a night sky that was white before (the fifth bridge, faint;
              the sky the real galaxy texture's north face, unexplained); the Totem of Unending whole; its two uses as
-             pictures (a pocket gate for 30 s; a killing blow leaves 2 hearts, then 5 minutes of cooldown); its price drawn
+             pictures (a pocket gate for 30 s; a killing blow leaves 1 heart and wipes every effect, then 5 minutes of cooldown); its price drawn
              plainly: gem-armoured Apparitions, 2 at most within 32 blocks, dropping nothing.
 Never spelled out in plain English: the double-back, the fifth bridge, the sky's change, Unending's price.
 Halves of links (LINKS), small tabs only: each plinth to the page of its totem (Totems; Undying on Soulfire), Overworld to
@@ -274,7 +274,7 @@ def right_page() -> str:
         <div class="abs" style="left:156px; top:30px; display:flex; flex-direction:column; gap:8px;">{gk.mouse(T)}<span style="white-space:nowrap;">{sweep("30 s", 0.6)}</span></div>
       </div>
       <div class="abs" style="left:506px; top:62px; display:flex; flex-direction:column; gap:12px;">
-        <div style="display:flex; align-items:center; gap:10px;">{gk.heart_row(0, T.ink)}{gk.arrow(T.head2, 40)}{gk.heart_row(2, T.ink)}</div>
+        <div style="display:flex; align-items:center; gap:10px;">{gk.heart_row(0, T.ink)}{gk.arrow(T.head2, 40)}{gk.heart_row(1, T.ink)}</div>
         <div style="display:flex; align-items:center; gap:10px;">{sprite(ta("totem_of_unending"), 34)}{sweep("5 min", 0.15)}</div>
       </div>
       <div class="abs" style="left:18px; top:226px; right:18px; bottom:16px; background:#232C30; border:3px solid #7A5A9A; border-radius:8px;">

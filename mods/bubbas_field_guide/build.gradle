@@ -5,6 +5,7 @@ apply from: rootProject.file('gradle/fabric-mod.gradle')
 
 dependencies {
 	// Extra mod dependencies go here; see docs/knowledge/libraries/README.md.
-	// Game tests fire Reworked Mobs' own events, as its hooks do in play.
+	// Game tests fire Reworked Mobs' and World Tweaks' own events, as their hooks do in play.
 	gametestCompileOnly project(':bubbas_reworked_mobs')
+	gametestCompileOnly project(':bubbas_world_tweaks')
 }

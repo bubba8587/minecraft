@@ -208,153 +208,181 @@
     {
       "page": 30,
       "texture": "bubbas_field_guide:field_guide/pages/p30.png",
+      "subject": "glimmer",
+      "what": "The Glimmer",
+      "unlock": "first Glimmer made"
+    },
+    {
+      "page": 31,
+      "texture": "bubbas_field_guide:field_guide/pages/p31.png",
+      "subject": "glimmer",
+      "what": "The Glimmer: its light",
+      "unlock": "first light it sets"
+    },
+    {
+      "page": 32,
+      "texture": "bubbas_field_guide:field_guide/pages/p32.png",
       "subject": "boss_piglin",
       "what": "Boss Piglin",
       "unlock": "first Nether outpost"
     },
     {
-      "page": 31,
-      "texture": "bubbas_field_guide:field_guide/pages/p31.png",
+      "page": 33,
+      "texture": "bubbas_field_guide:field_guide/pages/p33.png",
       "subject": "boss_piglin",
       "what": "Boss Piglin",
       "unlock": "the Boss Piglin flees"
     },
     {
-      "page": 32,
-      "texture": "bubbas_field_guide:field_guide/pages/p32.png",
+      "page": 34,
+      "texture": "bubbas_field_guide:field_guide/pages/p34.png",
       "subject": "wither_captain",
       "what": "Wither Captain",
       "unlock": "first Wither Captain seen"
     },
     {
-      "page": 33,
-      "texture": "bubbas_field_guide:field_guide/pages/p33.png",
+      "page": 35,
+      "texture": "bubbas_field_guide:field_guide/pages/p35.png",
       "subject": "wither_captain",
       "what": "Wither Captain",
       "unlock": "first Wither Captain killed"
     },
     {
-      "page": 34,
-      "texture": "bubbas_field_guide:field_guide/pages/p34.png",
+      "page": 36,
+      "texture": "bubbas_field_guide:field_guide/pages/p36.png",
       "subject": "soulfire",
       "what": "Soulfire",
       "unlock": "first soul burning"
     },
     {
-      "page": 35,
-      "texture": "bubbas_field_guide:field_guide/pages/p35.png",
+      "page": 37,
+      "texture": "bubbas_field_guide:field_guide/pages/p37.png",
       "subject": "soulfire",
       "what": "Soulfire",
       "unlock": "first Eye of the Soul or Soulguard"
     },
     {
-      "page": 36,
-      "texture": "bubbas_field_guide:field_guide/pages/p36.png",
+      "page": 38,
+      "texture": "bubbas_field_guide:field_guide/pages/p38.png",
       "subject": "lava_fishing",
       "what": "Lava fishing",
       "unlock": "first lava catch"
     },
     {
-      "page": 37,
-      "texture": "bubbas_field_guide:field_guide/pages/p37.png",
+      "page": 39,
+      "texture": "bubbas_field_guide:field_guide/pages/p39.png",
       "subject": "lava_fishing",
       "what": "Soulfire Lava",
       "unlock": "first Soulfire Lava catch"
     },
     {
-      "page": 38,
-      "texture": "bubbas_field_guide:field_guide/pages/p38.png",
+      "page": 40,
+      "texture": "bubbas_field_guide:field_guide/pages/p40.png",
+      "subject": "fortresses_glider",
+      "what": "Two fortresses; stone from lava",
+      "unlock": "first Deep-Sea Fortress or generator stone"
+    },
+    {
+      "page": 41,
+      "texture": "bubbas_field_guide:field_guide/pages/p41.png",
+      "subject": "fortresses_glider",
+      "what": "The Glider",
+      "unlock": "first Glider flight"
+    },
+    {
+      "page": 42,
+      "texture": "bubbas_field_guide:field_guide/pages/p42.png",
       "subject": "totems",
       "what": "Totems & Artifacts",
       "unlock": "first totem or artifact"
     },
     {
-      "page": 39,
-      "texture": "bubbas_field_guide:field_guide/pages/p39.png",
+      "page": 43,
+      "texture": "bubbas_field_guide:field_guide/pages/p43.png",
       "subject": "totems",
       "what": "Totems & Artifacts",
       "unlock": "first statue set down"
     },
     {
-      "page": 40,
-      "texture": "bubbas_field_guide:field_guide/pages/p40.png",
+      "page": 44,
+      "texture": "bubbas_field_guide:field_guide/pages/p44.png",
       "subject": "gems",
       "what": "Infused Gems",
       "unlock": "first gem"
     },
     {
-      "page": 41,
-      "texture": "bubbas_field_guide:field_guide/pages/p41.png",
+      "page": 45,
+      "texture": "bubbas_field_guide:field_guide/pages/p45.png",
       "subject": "gems",
       "what": "Infused Gems",
       "unlock": "first gem set in gear"
     },
     {
-      "page": 42,
-      "texture": "bubbas_field_guide:field_guide/pages/p42.png",
+      "page": 46,
+      "texture": "bubbas_field_guide:field_guide/pages/p46.png",
       "subject": "beacons_mining",
       "what": "Beacons",
       "unlock": "first beacon payload"
     },
     {
-      "page": 43,
-      "texture": "bubbas_field_guide:field_guide/pages/p43.png",
+      "page": 47,
+      "texture": "bubbas_field_guide:field_guide/pages/p47.png",
       "subject": "beacons_mining",
       "what": "Mining",
       "unlock": "first rare find in stone"
     },
     {
-      "page": 44,
-      "texture": "bubbas_field_guide:field_guide/pages/p44.png",
+      "page": 48,
+      "texture": "bubbas_field_guide:field_guide/pages/p48.png",
       "subject": "beginning",
       "what": "The Beginning",
       "unlock": "first Beginning Gate entered"
     },
     {
-      "page": 45,
-      "texture": "bubbas_field_guide:field_guide/pages/p45.png",
+      "page": 49,
+      "texture": "bubbas_field_guide:field_guide/pages/p49.png",
       "subject": "beginning",
       "what": "Finality & Unending",
       "unlock": "Finality unlocked"
     },
     {
-      "page": 46,
-      "texture": "bubbas_field_guide:field_guide/pages/p46.png",
+      "page": 50,
+      "texture": "bubbas_field_guide:field_guide/pages/p50.png",
       "subject": "secrets",
       "what": "Hidden Secrets",
       "unlock": "a secret found"
     },
     {
-      "page": 47,
-      "texture": "bubbas_field_guide:field_guide/pages/p47.png",
+      "page": 51,
+      "texture": "bubbas_field_guide:field_guide/pages/p51.png",
       "subject": "secrets",
       "what": "Hidden Secrets",
       "unlock": "five secrets found"
     },
     {
-      "page": 48,
-      "texture": "bubbas_field_guide:field_guide/pages/p48.png",
+      "page": 52,
+      "texture": "bubbas_field_guide:field_guide/pages/p52.png",
       "subject": "checklists",
       "what": "Seen It All",
       "unlock": "first Wander site"
     },
     {
-      "page": 49,
-      "texture": "bubbas_field_guide:field_guide/pages/p49.png",
+      "page": 53,
+      "texture": "bubbas_field_guide:field_guide/pages/p53.png",
       "subject": "checklists",
       "what": "The 64 relic names",
       "unlock": "first relic name"
     },
     {
-      "page": 50,
-      "texture": "bubbas_field_guide:field_guide/pages/p50.png",
+      "page": 54,
+      "texture": "bubbas_field_guide:field_guide/pages/p54.png",
       "subject": "memo",
       "what": "Memo",
       "unlock": "always"
     },
     {
-      "page": 51,
-      "texture": "bubbas_field_guide:field_guide/pages/p51.png",
+      "page": 55,
+      "texture": "bubbas_field_guide:field_guide/pages/p55.png",
       "subject": "memo",
       "what": "Memo",
       "unlock": ""

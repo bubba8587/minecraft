@@ -31,34 +31,51 @@ class PageIndexTest {
 	@Test
 	void everyUnlockNamesABuiltPage() {
 		var unlocks = JsonParser.parseString(read(PageIndex.UNLOCKS)).getAsJsonObject().getAsJsonObject("pages");
-		for (String page : unlocks.keySet()) {
-			assertTrue(BOOK.pages().containsKey(Integer.parseInt(page)), "unlocks.json names page " + page + ", which isn't in the book");
+		for (String subject : unlocks.keySet()) {
+			for (String side : unlocks.getAsJsonObject(subject).keySet()) {
+				assertTrue(side.equals("left") || side.equals("right"), subject + ": a side is left or right, not " + side);
+				assertNotNull(BOOK.number(subject, side.equals("right")), "unlocks.json names " + subject + " " + side + ", which isn't in the book");
+			}
 		}
 	}
 
 	@Test
 	void frontPagesAndMemoAreAlwaysOpen() {
-		assertEquals(List.of(2, 3, 50, 51), BOOK.unlocked(NOTHING));
+		assertEquals(List.of(BOOK.number("front", false), BOOK.number("front", true), BOOK.number("memo", false), BOOK.number("memo", true)),
+				BOOK.unlocked(NOTHING));
 	}
 
 	@Test
 	void theBeginningOpensOnlyThroughItsOwnGateAndFinality() {
-		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:enter_the_beginning")), BOOK.pages().get(44).unlock().any());
-		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:the_beginning_finality")), BOOK.pages().get(45).unlock().any());
+		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:enter_the_beginning")), BOOK.pages().get(BOOK.number("beginning", false)).unlock().any());
+		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:the_beginning_finality")), BOOK.pages().get(BOOK.number("beginning", true)).unlock().any());
 	}
 
 	@Test
 	void oneAdvancementOpensItsPage() {
 		Identifier cryptYard = Identifier.parse("bubbas_reworked_mobs:dead/crypt_yard");
 		List<Integer> open = BOOK.unlocked(cryptYard::equals);
-		assertTrue(open.contains(12), "crypt yard should open p.12: " + open);
-		assertFalse(open.contains(13), "crypt yard shouldn't open p.13: " + open);
+		assertTrue(open.contains(BOOK.number("graveyards", false)), "crypt yard should open the crypt yard page: " + open);
+		assertFalse(open.contains(BOOK.number("graveyards", true)), "crypt yard shouldn't open the crypts page: " + open);
+	}
+
+	@Test
+	void unlocksFollowTheirSubjectWhereverItsPagesAre() {
+		var pages = JsonParser.parseString(read(PageIndex.PAGES)).getAsJsonObject();
+		var unlocks = JsonParser.parseString(read(PageIndex.UNLOCKS)).getAsJsonObject();
+		PageIndex book = PageIndex.parse(pages, unlocks);
+		for (var e : pages.getAsJsonArray("pages")) {
+			e.getAsJsonObject().addProperty("page", e.getAsJsonObject().get("page").getAsInt() + 2);
+		}
+		PageIndex moved = PageIndex.parse(pages, unlocks);
+		assertEquals(book.number("glimmer", true) + 2, moved.number("glimmer", true));
+		assertEquals(book.pages().get(book.number("glimmer", true)).unlock(), moved.pages().get(moved.number("glimmer", true)).unlock());
 	}
 
 	@Test
 	void fiveSecretsOpenTheSecondSecretsPage() {
-		Unlock first = BOOK.pages().get(46).unlock();
-		Unlock five = BOOK.pages().get(47).unlock();
+		Unlock first = BOOK.pages().get(BOOK.number("secrets", false)).unlock();
+		Unlock five = BOOK.pages().get(BOOK.number("secrets", true)).unlock();
 		assertEquals(first.any(), five.any());
 		assertEquals(5, five.count());
 		Set<Identifier> four = Set.copyOf(five.any().subList(0, 4));

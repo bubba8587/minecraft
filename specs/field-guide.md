@@ -53,35 +53,39 @@ Each page of the in-game book and what opens it (any one listed, unless a count 
 | 27 | Scuttler Golem | first barrel carried | "Roll Out the Barrel" |
 | 28 | Tether Golem | first Tether Golem | "Lifeline" |
 | 29 | Tether Golem | first trip home on its line | "Cable Car" |
-| 30 | Boss Piglin | first Nether outpost | `bubbas_field_guide:page/nether_outpost` |
-| 31 | Boss Piglin | the Boss Piglin flees | `bubbas_field_guide:page/boss_piglin_fled`, "Hogwash" |
-| 32 | Wither Captain | first Wither Captain seen | `bubbas_field_guide:page/wither_captain_seen` |
-| 33 | Wither Captain | first Wither Captain killed | "Chain of Command" |
-| 34 | Soulfire | first soul burning | `bubbas_field_guide:page/soul_burned` |
-| 35 | Soulfire | first Eye of the Soul or Soulguard | `bubbas_field_guide:page/eye_of_the_soul`, "Blue Flame" |
-| 36 | Lava fishing | first lava catch | "Hot Catch" |
-| 37 | Soulfire Lava | first Soulfire Lava catch | "Bad to the Bone", "Soul Searching" |
-| 38 | Totems & Artifacts | first totem or artifact | "Totems & Artifacts" |
-| 39 | Totems & Artifacts | first statue set down | "Strike a Pose", "Idol Hands" |
-| 40 | Infused Gems | first gem | "Infused Gems" |
-| 41 | Infused Gems | first gem set in gear | "Set in Stone" |
-| 42 | Beacons | first beacon payload | "Slot Machine" |
-| 43 | Mining | first rare find in stone | "Lucky Strike" |
-| 44 | The Beginning | first Beginning Gate entered | "The Space Before" |
-| 45 | Finality & Unending | Finality unlocked | "And So It Begins" |
-| 46 | Hidden Secrets | a secret found | "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
-| 47 | Hidden Secrets | five secrets found | 5 of: "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
-| 48 | Seen It All | first Wander site | "Off the Beaten Path" |
-| 49 | The 64 relic names | first relic name | "Scrap Paper" |
-| 50 | Memo | always | always |
-| 51 | Memo |  | always |
+| 30 | The Glimmer | first Glimmer made | "Glow Up" |
+| 31 | The Glimmer: its light | first light it sets | "Leave a Light On" |
+| 32 | Boss Piglin | first Nether outpost | `bubbas_field_guide:page/nether_outpost` |
+| 33 | Boss Piglin | the Boss Piglin flees | `bubbas_field_guide:page/boss_piglin_fled`, "Hogwash" |
+| 34 | Wither Captain | first Wither Captain seen | `bubbas_field_guide:page/wither_captain_seen` |
+| 35 | Wither Captain | first Wither Captain killed | "Chain of Command" |
+| 36 | Soulfire | first soul burning | `bubbas_field_guide:page/soul_burned` |
+| 37 | Soulfire | first Eye of the Soul or Soulguard | `bubbas_field_guide:page/eye_of_the_soul`, "Blue Flame" |
+| 38 | Lava fishing | first lava catch | "Hot Catch" |
+| 39 | Soulfire Lava | first Soulfire Lava catch | "Bad to the Bone", "Soul Searching" |
+| 40 | Two fortresses; stone from lava | first Deep-Sea Fortress or generator stone | "Sunken Stronghold", "Floor Plan" |
+| 41 | The Glider | first Glider flight | "Don't Look Down" |
+| 42 | Totems & Artifacts | first totem or artifact | "Totems & Artifacts" |
+| 43 | Totems & Artifacts | first statue set down | "Strike a Pose", "Idol Hands" |
+| 44 | Infused Gems | first gem | "Infused Gems" |
+| 45 | Infused Gems | first gem set in gear | "Set in Stone" |
+| 46 | Beacons | first beacon payload | "Slot Machine" |
+| 47 | Mining | first rare find in stone | "Lucky Strike" |
+| 48 | The Beginning | first Beginning Gate entered | "The Space Before" |
+| 49 | Finality & Unending | Finality unlocked | "And So It Begins" |
+| 50 | Hidden Secrets | a secret found | "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
+| 51 | Hidden Secrets | five secrets found | 5 of: "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
+| 52 | Seen It All | first Wander site | "Off the Beaten Path" |
+| 53 | The 64 relic names | first relic name | "Scrap Paper" |
+| 54 | Memo | always | always |
+| 55 | Memo |  | always |
 <!-- /report:bubbas_field_guide-pages -->
 
 ## Running order
 
-The order is data in `tools/posters/book.py` (`python3 tools/posters/book.py` prints it): chapter, page numbers, what each page holds, how it opens, what unlocks each page, and whether it is built. Page numbers come only from there.
+The order is data in `tools/posters/book.py` (`python3 tools/posters/book.py` prints it): chapter, page numbers (counted from the order, so a spread put in renumbers everything after it: tabs, the contents and notes read their numbers from `book.py`, and the in-game unlocks are keyed by subject and side, so nothing else needs editing), what each page holds, how it opens, what unlocks each page, and whether it is built. Page numbers come only from there.
 
-- **Chapters:** Front (contents, an old-book page on the Beginning and the End); I. The Wide World (Wander, monster camps and trader posts, creepers and drowned); II. Beneath (the Sleeping Dead, graveyards and crypts, relic vaults, spiders and slime geodes, endermen and cairns); III. The Deep Dark (Ancient Fabricators); IV. Helpers (the four golems); V. The Nether (Boss Piglin, Wither Captain, Soulfire, lava fishing); VI. Treasures & Tools (totems, gems, beacons and mining); VII. The Beginning. The contents (p.2) lists only some of these, as TUNIC's does: a board of things, a "MAPS" board of places, Hidden Secrets and Memo loose below; a few lines print only in cipher, the Beginning among them with "??" for its page; Back (Hidden Secrets, the checklists, memo pages).
+- **Chapters:** Front (contents, an old-book page on the Beginning and the End); I. The Wide World (Wander, monster camps and trader posts, creepers and drowned); II. Beneath (the Sleeping Dead, graveyards and crypts, relic vaults, spiders and slime geodes, endermen and cairns); III. The Deep Dark (Ancient Fabricators); IV. Helpers (the four golems, the Glimmer); V. The Nether (Boss Piglin, Wither Captain, Soulfire, lava fishing, then a spread that sets a Deep-Sea Fortress beside a Nether fortress with the stone generators under it, facing the Glider, which carries a "?" hint of Parasitic); VI. Treasures & Tools (totems, gems, beacons and mining); VII. The Beginning. The contents (p.2) lists only some of these, as TUNIC's does: a board of things, a "MAPS" board of places, Hidden Secrets and Memo loose below; a few lines print only in cipher, the Beginning among them with "??" for its page; Back (Hidden Secrets, the checklists, memo pages).
 - **A chapter is not a spread:** a subject may start on a right page or share a spread (Creepers | Drowned), as TUNIC's Swamp | Cathedral does.
 - **Refitting a built spread** keeps its drawings and cards; only its opening, page numbers, link halves and anything the plan moves change (Wander's checklist went to the back pages).
 
@@ -138,9 +142,9 @@ The new Beginning content (white void → galaxy, Echoes, echoing camps, the Une
 - **"After" spread** (VII, after Finality & Unending; corner title in pale ink on a galaxy strip, no name: the sky itself is the title).
   - **Left: the world afterwards** (unlocks: the galaxy first seen, or the first echoing camp met). A white camp banner (circle plus cross) beside a sketched Beginning plan at the same scale and angle (matching half: ring and four spokes, one spoke with no gate). An echoing camp mob card with "???" hearts and a crossed-out campfire. Cipher: the banners must come down again.
   - **Right: your Echo** (unlocks: your first Echo beaten). A bestiary card with no name, a pencil figure that is the reader's own silhouette (the player model, untextured), a quartz sword drawn whole. A three-panel strip: looked at → gone → behind you. The charge bar is drawn as an item bar on the Totem of Unending, with a placed block beside it whose stack count stays the same. At most one note: "it wore my armour...?".
-  - **The first Echo** is never shown. A single pencil figure stands at the far end of Finality's bridge on p.45, which is already built; draw it faintly when that page is next refit.
+  - **The first Echo** is never shown. A single pencil figure stands at the far end of Finality's bridge on p.49, which is already built; draw it faintly when that page is next refit.
 - **Weathered gates half-page** (I. The Wide World, beside Wander; scroll label). The ruin on its dais with its runes glowing (from the client renders), a map of the spawn area with four faint slots on a ring and one eye of ender's dotted line passing through a slot ("stop halfway"). Three ruins drawn with different stretches of runes standing, all as blank rune shapes, never a real pattern (patterns are per world). The back face is drawn plain. Unlocks: the first weathered gate's runes glow.
-- **The plaza's underside** (refit of p.44 or p.45): the cairn hanging upside down under the plaza, drawn at the same scale as the upright cairn on Endermen's page (matching half `cairn_inverted`). It is the hint the old Open question asked for: where the Heart Altar's key comes from.
+- **The plaza's underside** (refit of p.48 or p.49): the cairn hanging upside down under the plaza, drawn at the same scale as the upright cairn on Endermen's page (matching half `cairn_inverted`). It is the hint the old Open question asked for: where the Heart Altar's key comes from.
 
 **Links to register in `tools/posters/links.py`** when the pages are built, each with its spec line:
 - `echo_banner`: camps ↔ beginning. The white banner's circle and cross is the sanctuary's ring and four spokes.
@@ -150,7 +154,7 @@ The new Beginning content (white void → galaxy, Echoes, echoing camps, the Une
 - `sift_spoke`: the banner's fourth spoke ↔ the Sifting statue's "who put this one here?". The south has no gate, only "SIFT".
 - Rename `apparition_gems` to `echo_gems` if Echoes still copy socketed gems (they copy your armour); otherwise retire it and redraw that fragment as your own silhouette in shadow.
 
-**Hidden Secrets (pp.46-47), real mechanics only:**
+**Hidden Secrets (pp.50-51), real mechanics only:**
 - stop halfway along an eye of ender (the gates);
 - the fourth spoke has a name (SIFT at the stub);
 - don't look at it (Echoes vanish when stared at);

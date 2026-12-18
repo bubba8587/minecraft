@@ -36,34 +36,43 @@ class Entry:
     unlock: tuple[str, str] = ("", "")
 
 
-# Running order
-RUNNING: list[Entry] = [
-    Entry((2, 3), "Front", "front", "Contents", "Old book: the sanctuary from above", "banner; old book", "built", "tunic_front", out='front', unlock=('opening the book', 'finding the Beginning or the End')),
-    Entry((4, 5), "I. The Wide World", "wander", "Wander: sites", "Wander: visitors, Wanderite", "corner title", "built", "tunic_wander", out='wander_puzzles', unlock=('first Wander site solved', 'meeting a Wandering Visitor')),
-    Entry((6, 7), "I. The Wide World", "camps", "Monster camps", "Trader posts", "warning plaque", "built", "tunic_camps", out='monster_camps', unlock=('first monster camp seen', 'a trader post with a visitor')),
-    Entry((8, 9), "I. The Wide World", "creepers_drowned", "Creepers", "Drowned", "bestiary cards", "built", "tunic_creepers_drowned", out='creepers_drowned', unlock=('first watcher creeper', 'first drowned grab')),
-    Entry((10, 11), "II. Beneath", "undead", "The Sleeping Dead", "The Sleeping Dead", "splash + scroll label", "built", "tunic_undead", out='sleeping_undead', unlock=('first sleeper heard stirring', 'first sleeper woken')),
-    Entry((12, 13), "II. Beneath", "graveyards", "Graveyards: crypt yards", "Crypts, the crypt vault in fog", "corner title, map", "built", "tunic_graveyards", out='graveyards', unlock=('first crypt yard', 'first noble crypt')),
-    Entry((14, 15), "II. Beneath", "relic_vaults", "Relic Vaults: maps", "Relic Vaults: the room", "title across the gutter", "built", "tunic_relic_vaults", out='relic_vaults', unlock=('first relic map shred', 'first relic vault opened')),
-    Entry((16, 17), "II. Beneath", "spiders_slimes", "Spiders", "Slime geodes", "bestiary cards", "built", "tunic_spiders_slimes", out='spiders_slimes', unlock=('first spider nest', 'first slime geode')),
-    Entry((18, 19), "II. Beneath", "endermen", "Endermen and cairns", "Endermen and cairns", "corner title", "built", "tunic_endermen", out='endermen', unlock=('first cairn', 'first cairn trade')),
-    Entry((20, 21), "III. The Deep Dark", "fabricators", "Ancient Fabricators", "Ancient Fabricators", "splash", "built", "tunic_fabricators", out='fabricators', unlock=('first Fabricator seen', 'its secrets found')),
-    Entry((22, 23), "IV. Helpers", "amethyst", "Amethyst Golem", "Amethyst Golem", "banner (chapter)", "built", "tunic_amethyst", out='amethyst_golem', unlock=('first Amethyst Golem', 'first song sung back')),
-    Entry((24, 25), "IV. Helpers", "stoker", "Stoker Golem", "Stoker Golem", "none: name card", "built", "tunic_stoker", out='stoker_golem', unlock=('first Stoker Golem', 'first furnace it works')),
-    Entry((26, 27), "IV. Helpers", "scuttler", "Scuttler Golem", "Scuttler Golem", "scroll label on a scene", "built", "tunic_scuttler", out='scuttler_golem', unlock=('first Scuttler Golem', 'first barrel carried')),
-    Entry((28, 29), "IV. Helpers", "tether", "Tether Golem", "Tether Golem", "corner title", "built", "tunic_tether", out='tether_golem', unlock=('first Tether Golem', 'first trip home on its line')),
-    Entry((30, 31), "V. The Nether", "boss_piglin", "Boss Piglin", "Boss Piglin", "warning plaque", "built", "tunic_boss_piglin", out='boss_piglin', unlock=('first Nether outpost', 'the Boss Piglin flees')),
-    Entry((32, 33), "V. The Nether", "wither_captain", "Wither Captain", "Wither Captain", "red title on a dark splash", "built", "tunic_wither_captain", out='wither_captain', unlock=('first Wither Captain seen', 'first Wither Captain killed')),
-    Entry((34, 35), "V. The Nether", "soulfire", "Soulfire", "Soulfire", "title across the gutter", "built", "tunic_soulfire", out='soulfire', unlock=('first soul burning', 'first Eye of the Soul or Soulguard')),
-    Entry((36, 37), "V. The Nether", "lava_fishing", "Lava fishing", "Soulfire Lava", "corner title", "built", "tunic_lava_fishing", out='lava_fishing', unlock=('first lava catch', 'first Soulfire Lava catch')),
-    Entry((38, 39), "VI. Treasures & Tools", "totems", "Totems & Artifacts", "Totems & Artifacts", "banner (chapter)", "built", "tunic_totems", out='totems_artifacts', unlock=('first totem or artifact', 'first statue set down')),
-    Entry((40, 41), "VI. Treasures & Tools", "gems", "Infused Gems", "Infused Gems", "icon banner", "built", "tunic_gems", out='infused_gems', unlock=('first gem', 'first gem set in gear')),
-    Entry((42, 43), "VI. Treasures & Tools", "beacons_mining", "Beacons", "Mining", "item cards", "built", "tunic_beacons_mining", out='beacons_mining', unlock=('first beacon payload', 'first rare find in stone')),
-    Entry((44, 45), "VII. The Beginning", "beginning", "The Beginning", "Finality & Unending", "corner title", "built", "tunic_beginning", out='the_beginning', unlock=('first Beginning Gate entered', 'Finality unlocked')),
-    Entry((46, 47), "Back", "secrets", "Hidden Secrets", "Hidden Secrets", "banner (chapter)", "built", "tunic_secrets", out='hidden_secrets', unlock=('a secret found', 'five secrets found')),
-    Entry((48, 49), "Back", "checklists", "Seen It All", "The 64 relic names", "none", "built", "tunic_checklists", out='checklists', unlock=('first Wander site', 'first relic name')),
-    Entry((50, 51), "Back", "memo", "Memo", "Memo", "none", "built", "tunic_memo", out='memo', unlock=('always', '')),
+def _E(chapter: str, subject: str, left: str, right: str, opens: str, status: str, module: str = "", out: str = "",
+       unlock: tuple[str, str] = ("", "")) -> dict:
+    return dict(chapter=chapter, subject=subject, left=left, right=right, opens=opens, status=status, module=module, out=out,
+                unlock=unlock)
+
+
+# Running order: page numbers are counted from here (the contents on p.2), so a spread put in renumbers everything after it
+_ORDER: list[dict] = [
+    _E("Front", "front", "Contents", "Old book: the sanctuary from above", "banner; old book", "built", "tunic_front", out='front', unlock=('opening the book', 'finding the Beginning or the End')),
+    _E("I. The Wide World", "wander", "Wander: sites", "Wander: visitors, Wanderite", "corner title", "built", "tunic_wander", out='wander_puzzles', unlock=('first Wander site solved', 'meeting a Wandering Visitor')),
+    _E("I. The Wide World", "camps", "Monster camps", "Trader posts", "warning plaque", "built", "tunic_camps", out='monster_camps', unlock=('first monster camp seen', 'a trader post with a visitor')),
+    _E("I. The Wide World", "creepers_drowned", "Creepers", "Drowned", "bestiary cards", "built", "tunic_creepers_drowned", out='creepers_drowned', unlock=('first watcher creeper', 'first drowned grab')),
+    _E("II. Beneath", "undead", "The Sleeping Dead", "The Sleeping Dead", "splash + scroll label", "built", "tunic_undead", out='sleeping_undead', unlock=('first sleeper heard stirring', 'first sleeper woken')),
+    _E("II. Beneath", "graveyards", "Graveyards: crypt yards", "Crypts, the crypt vault in fog", "corner title, map", "built", "tunic_graveyards", out='graveyards', unlock=('first crypt yard', 'first noble crypt')),
+    _E("II. Beneath", "relic_vaults", "Relic Vaults: maps", "Relic Vaults: the room", "title across the gutter", "built", "tunic_relic_vaults", out='relic_vaults', unlock=('first relic map shred', 'first relic vault opened')),
+    _E("II. Beneath", "spiders_slimes", "Spiders", "Slime geodes", "bestiary cards", "built", "tunic_spiders_slimes", out='spiders_slimes', unlock=('first spider nest', 'first slime geode')),
+    _E("II. Beneath", "endermen", "Endermen and cairns", "Endermen and cairns", "corner title", "built", "tunic_endermen", out='endermen', unlock=('first cairn', 'first cairn trade')),
+    _E("III. The Deep Dark", "fabricators", "Ancient Fabricators", "Ancient Fabricators", "splash", "built", "tunic_fabricators", out='fabricators', unlock=('first Fabricator seen', 'its secrets found')),
+    _E("IV. Helpers", "amethyst", "Amethyst Golem", "Amethyst Golem", "banner (chapter)", "built", "tunic_amethyst", out='amethyst_golem', unlock=('first Amethyst Golem', 'first song sung back')),
+    _E("IV. Helpers", "stoker", "Stoker Golem", "Stoker Golem", "none: name card", "built", "tunic_stoker", out='stoker_golem', unlock=('first Stoker Golem', 'first furnace it works')),
+    _E("IV. Helpers", "scuttler", "Scuttler Golem", "Scuttler Golem", "scroll label on a scene", "built", "tunic_scuttler", out='scuttler_golem', unlock=('first Scuttler Golem', 'first barrel carried')),
+    _E("IV. Helpers", "tether", "Tether Golem", "Tether Golem", "corner title", "built", "tunic_tether", out='tether_golem', unlock=('first Tether Golem', 'first trip home on its line')),
+    _E("IV. Helpers", "glimmer", "The Glimmer", "The Glimmer: its light", "splash", "built", "tunic_glimmer", out='glimmer', unlock=('first Glimmer made', 'first light it sets')),
+    _E("V. The Nether", "boss_piglin", "Boss Piglin", "Boss Piglin", "warning plaque", "built", "tunic_boss_piglin", out='boss_piglin', unlock=('first Nether outpost', 'the Boss Piglin flees')),
+    _E("V. The Nether", "wither_captain", "Wither Captain", "Wither Captain", "red title on a dark splash", "built", "tunic_wither_captain", out='wither_captain', unlock=('first Wither Captain seen', 'first Wither Captain killed')),
+    _E("V. The Nether", "soulfire", "Soulfire", "Soulfire", "title across the gutter", "built", "tunic_soulfire", out='soulfire', unlock=('first soul burning', 'first Eye of the Soul or Soulguard')),
+    _E("V. The Nether", "lava_fishing", "Lava fishing", "Soulfire Lava", "corner title", "built", "tunic_lava_fishing", out='lava_fishing', unlock=('first lava catch', 'first Soulfire Lava catch')),
+    _E("V. The Nether", "fortresses_glider", "Two fortresses; stone from lava", "The Glider", "scroll label; icon banner", "built", "tunic_fortresses_glider", out='fortresses_glider', unlock=('first Deep-Sea Fortress or generator stone', 'first Glider flight')),
+    _E("VI. Treasures & Tools", "totems", "Totems & Artifacts", "Totems & Artifacts", "banner (chapter)", "built", "tunic_totems", out='totems_artifacts', unlock=('first totem or artifact', 'first statue set down')),
+    _E("VI. Treasures & Tools", "gems", "Infused Gems", "Infused Gems", "icon banner", "built", "tunic_gems", out='infused_gems', unlock=('first gem', 'first gem set in gear')),
+    _E("VI. Treasures & Tools", "beacons_mining", "Beacons", "Mining", "item cards", "built", "tunic_beacons_mining", out='beacons_mining', unlock=('first beacon payload', 'first rare find in stone')),
+    _E("VII. The Beginning", "beginning", "The Beginning", "Finality & Unending", "corner title", "built", "tunic_beginning", out='the_beginning', unlock=('first Beginning Gate entered', 'Finality unlocked')),
+    _E("Back", "secrets", "Hidden Secrets", "Hidden Secrets", "banner (chapter)", "built", "tunic_secrets", out='hidden_secrets', unlock=('a secret found', 'five secrets found')),
+    _E("Back", "checklists", "Seen It All", "The 64 relic names", "none", "built", "tunic_checklists", out='checklists', unlock=('first Wander site', 'first relic name')),
+    _E("Back", "memo", "Memo", "Memo", "none", "built", "tunic_memo", out='memo', unlock=('always', '')),
 ]
+RUNNING: list[Entry] = [Entry((2 + 2 * i, 3 + 2 * i), **e) for i, e in enumerate(_ORDER)]
 
 BY_SUBJECT = {e.subject: e for e in RUNNING}
 

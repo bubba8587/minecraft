@@ -20,7 +20,8 @@ import net.minecraft.resources.Identifier;
 
 /**
  * The book's pages: art and running order from {@code field_guide/pages.json} (written by tools/posters/book.py
- * export-mod), unlocks from {@code field_guide/unlocks.json} (specs/field-guide-mod.md).
+ * export-mod), unlocks from {@code field_guide/unlocks.json}, keyed by subject and side so a renumbered book keeps
+ * them (specs/field-guide-mod.md).
  */
 public record PageIndex(int pageWidth, int pageHeight, int lockedPaper, int lockedInk, Map<Integer, Page> pages) {
 	public static final String PAGES = "/assets/bubbas_field_guide/field_guide/pages.json";
@@ -36,16 +37,18 @@ public record PageIndex(int pageWidth, int pageHeight, int lockedPaper, int lock
 	}
 
 	public static PageIndex parse(JsonObject pages, JsonObject unlocks) {
-		JsonObject byPage = unlocks.getAsJsonObject("pages");
+		JsonObject bySubject = unlocks.getAsJsonObject("pages");
 		Map<Integer, Page> out = new LinkedHashMap<>();
 		for (JsonElement e : pages.getAsJsonArray("pages")) {
 			JsonObject p = e.getAsJsonObject();
 			int number = p.get("page").getAsInt();
-			JsonElement unlock = byPage.get(Integer.toString(number));
+			String subject = p.get("subject").getAsString();
+			JsonObject sides = bySubject.has(subject) ? bySubject.getAsJsonObject(subject) : null;
+			JsonElement unlock = sides == null ? null : sides.get(side(number));
 			if (unlock == null) {
-				throw new IllegalStateException("page " + number + " has no unlock in unlocks.json");
+				throw new IllegalStateException("page " + number + " (" + subject + ", " + side(number) + ") has no unlock in unlocks.json");
 			}
-			out.put(number, new Page(number, Identifier.parse(p.get("texture").getAsString()), p.get("subject").getAsString(),
+			out.put(number, new Page(number, Identifier.parse(p.get("texture").getAsString()), subject,
 					p.get("what").getAsString(), p.get("unlock").getAsString(), Unlock.parse(unlock)));
 		}
 		JsonObject locked = pages.getAsJsonObject("locked");
@@ -61,6 +64,18 @@ public record PageIndex(int pageWidth, int pageHeight, int lockedPaper, int lock
 			lefts.add(n - Math.floorMod(n, 2));
 		}
 		return new ArrayList<>(lefts);
+	}
+
+	/** A spread's side as unlocks.json names it: even pages are left, odd pages right. */
+	public static String side(int number) {
+		return Math.floorMod(number, 2) == 0 ? "left" : "right";
+	}
+
+	/** The number of a subject's left or right page, wherever the running order puts it. */
+	public int number(String subject, boolean right) {
+		return this.pages.values().stream().filter(p -> p.subject().equals(subject) && side(p.number()).equals(right ? "right" : "left"))
+				.mapToInt(Page::number).findFirst()
+				.orElseThrow(() -> new IllegalArgumentException("no " + (right ? "right" : "left") + " page for " + subject));
 	}
 
 	/** Pages this player has, by the advancements they've done. */
