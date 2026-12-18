@@ -145,29 +145,40 @@ final class BeginningIsles {
 				Math.abs(dz) >= Math.abs(dx) ? Direction.Axis.X : Direction.Axis.Z);
 	}
 
+	/** Whether (dx, dz) lies in the core's octagon of half-width r (corners cut at 45°). */
+	static boolean oct(int dx, int dz, int r) {
+		return r >= 0 && Math.max(Math.abs(dx), Math.abs(dz)) <= r && Math.abs(dx) + Math.abs(dz) <= Math.round(r * 1.414);
+	}
+
+	/** Whether (dx, dz) is on the outer ring of the octagon of half-width r. */
+	static boolean octRim(int dx, int dz, int r) {
+		return oct(dx, dz, r) && !oct(dx, dz, r - 1);
+	}
+
 	/** Whether a plaza floor cell is glass over a sea lantern (the four rays out from the altar). */
 	static boolean plazaGlass(int dx, int dz) {
 		int along = Math.abs(dx + dz);
-		return (dx == 0 || dz == 0) && along >= 4 && Math.hypot(dx, dz) < BeginningTuning.PLAZA_RADIUS - 0.8;
+		return (dx == 0 || dz == 0) && along >= 4 && oct(dx, dz, BeginningTuning.PLAZA_RADIUS - 1);
 	}
 
 	private static boolean besideDisc(Plan plan, BlockPos p, int cx, int cz, int r) {
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			BlockPos n = p.relative(d);
-			if (Math.hypot(n.getX() - cx, n.getZ() - cz) <= r + 0.35 && plan.has(n)) {
+			if (oct(n.getX() - cx, n.getZ() - cz, r) && plan.has(n)) {
 				return true;
 			}
 		}
 		return false;
 	}
 
-	/** A half-block quartz lip round a disc of radius r, the crisp edge of a core island. */
+	/** A half-block quartz lip round a core octagon, its crisp edge. */
 	private static void lip(Plan plan, int cx, int y, int cz, int r, boolean dissolvingSouth) {
 		for (int dx = -r - 2; dx <= r + 2; dx++) {
 			for (int dz = -r - 2; dz <= r + 2; dz++) {
-				double dist = Math.hypot(dx, dz);
 				BlockPos p = new BlockPos(cx + dx, y, cz + dz);
-				if (dist <= r + 0.35 || dist > r + 1.3 || plan.has(p) || !besideDisc(plan, p, cx, cz, r)
+				// Only along the four straight sides: the 45° sides stay clean steps
+				boolean straight = Math.max(Math.abs(dx), Math.abs(dz)) == r + 1;
+				if (!straight || !octRim(dx, dz, r + 1) || plan.has(p) || !besideDisc(plan, p, cx, cz, r)
 						|| (dissolvingSouth && dz >= 6 && Math.abs(dx) > 1)) {
 					continue;
 				}
@@ -181,12 +192,11 @@ final class BeginningIsles {
 		int r = BeginningTuning.PLAZA_RADIUS;
 		for (int dx = -r; dx <= r; dx++) {
 			for (int dz = -r; dz <= r; dz++) {
-				double dist = Math.hypot(dx, dz);
-				if (dist > r + 0.35) {
+				if (!oct(dx, dz, r)) {
 					continue;
 				}
 				BlockPos p = new BlockPos(dx, y, dz);
-				if (dist >= r - 0.65) {
+				if (octRim(dx, dz, r)) {
 					plan.put(p, rimPillar(dx, dz));
 				} else {
 					plan.put(p, plazaGlass(dx, dz) ? GLOW_GLASS : FIELD);
@@ -220,8 +230,8 @@ final class BeginningIsles {
 	private static void plazaUnderside(Plan plan) {
 		int y = BeginningTuning.PLAZA_Y;
 		int r = BeginningTuning.PLAZA_RADIUS;
-		coreTiers(plan, 0, y, 0, new Drum[] {new Drum(r + 0.35, 2, Drum.PILLARS), new Drum(8.35, 2, Drum.GLASS),
-				new Drum(5.35, 2, Drum.PILLARS), new Drum(2.5, 2, Drum.QUARTZ)}, 6, 4);
+		coreTiers(plan, 0, y, 0, new Drum[] {new Drum(r, 2, Drum.PILLARS), new Drum(8, 2, Drum.GLASS),
+				new Drum(5, 2, Drum.PILLARS), new Drum(2, 2, Drum.QUARTZ)}, 6, 4);
 		for (int dx = -r; dx <= r; dx++) {
 			for (int dz = -r; dz <= r; dz++) {
 				if (plazaGlass(dx, dz) && plan.has(new BlockPos(dx, y, dz))) {
@@ -232,7 +242,7 @@ final class BeginningIsles {
 	}
 
 	/** One drum of a core underside: a vertical wall of this radius and height, of pillars, glass over light, or quartz. */
-	private record Drum(double radius, int height, int kind) {
+	private record Drum(int radius, int height, int kind) {
 		static final int PILLARS = 0, GLASS = 1, QUARTZ = 2;
 	}
 
@@ -241,16 +251,15 @@ final class BeginningIsles {
 		int k = 0;
 		for (int t = 0; t < drums.length; t++) {
 			Drum drum = drums[t];
-			double inner = t + 1 < drums.length ? drums[t + 1].radius() : -1;
-			int span = (int) Math.ceil(drum.radius());
+			int inner = t + 1 < drums.length ? drums[t + 1].radius() : -1;
+			int span = drum.radius();
 			for (int h = 1; h <= drum.height(); h++) {
 				int layer = k + h;
 				boolean soffit = h == drum.height();
 				for (int dx = -span; dx <= span; dx++) {
 					for (int dz = -span; dz <= span; dz++) {
-						double dist = Math.hypot(dx, dz);
-						boolean wall = dist <= drum.radius() && dist > drum.radius() - 1;
-						if (dist > drum.radius() || (!wall && !(soffit && dist > inner))) {
+						boolean wall = octRim(dx, dz, drum.radius());
+						if (!oct(dx, dz, drum.radius()) || (!wall && !(soffit && !oct(dx, dz, inner)))) {
 							continue;
 						}
 						// Under a rim block the dissolving south broke away, the top drum's wall goes too
@@ -260,13 +269,9 @@ final class BeginningIsles {
 						BlockState state = !wall || drum.kind() == Drum.QUARTZ ? BODY.defaultBlockState()
 								: drum.kind() == Drum.GLASS ? GLOW_GLASS.defaultBlockState() : Blocks.QUARTZ_PILLAR.defaultBlockState();
 						plan.put(new BlockPos(cx + dx, topY - layer, cz + dz), state);
-						if (wall && drum.kind() == Drum.GLASS && dist > 1) {
+						if (drum.kind() == Drum.GLASS && octRim(dx, dz, drum.radius() - 1)) {
 							// The light just inside the glass band
-							double f = (dist - 1) / dist;
-							int lx = (int) Math.round(dx * f), lz = (int) Math.round(dz * f);
-							if (Math.hypot(lx, lz) <= drum.radius() - 1) {
-								plan.put(new BlockPos(cx + lx, topY - layer, cz + lz), Blocks.SEA_LANTERN);
-							}
+							plan.put(new BlockPos(cx + dx, topY - layer, cz + dz), Blocks.SEA_LANTERN);
 						}
 					}
 				}
@@ -356,8 +361,7 @@ final class BeginningIsles {
 		for (int dx = -7; dx <= 7; dx++) {
 			for (int dz = 6; dz <= r; dz++) {
 				BlockPos pos = new BlockPos(dx, y, dz);
-				double dist = Math.hypot(dx, dz);
-				if (Math.abs(dx) <= 1 || dist < r - 0.8 || dist > r + 0.35 || !plan.has(pos)) {
+				if (Math.abs(dx) <= 1 || !octRim(dx, dz, r) || !plan.has(pos)) {
 					continue;
 				}
 				// Teeth: every other rim block gone, the ones between worn to slabs
@@ -670,18 +674,18 @@ final class BeginningIsles {
 		// Elevated Finality Island (circular platform at z = -74, y = 74): quartz bricks, a pillar rim, glass rays, gold at their ends
 		for (int dx = -islandR; dx <= islandR; dx++) {
 			for (int dz = -islandR; dz <= islandR; dz++) {
-				double dist = Math.hypot(dx, dz);
-				if (dist > islandR + 0.35) {
+				if (!oct(dx, dz, islandR)) {
 					continue;
 				}
 				boolean path = dx == 0 || dz == 0;
 				int along = Math.abs(dx + dz);
+				boolean rim = octRim(dx, dz, islandR);
 				BlockPos p = new BlockPos(dx, targetY, islandZ + dz);
-				if (path && dist >= islandR - 0.8 && dz != islandR) {
+				if (path && rim && dz != islandR) {
 					plan.put(p, Blocks.GOLD_BLOCK);
-				} else if (dist >= islandR - 0.65) {
+				} else if (rim) {
 					plan.put(p, rimPillar(dx, dz));
-				} else if (path && along >= 2 && dist < islandR - 0.8) {
+				} else if (path && along >= 2) {
 					plan.put(p, GLOW_GLASS);
 				} else {
 					plan.put(p, FIELD);
@@ -689,8 +693,8 @@ final class BeginningIsles {
 			}
 		}
 		lip(plan, 0, targetY, islandZ, islandR, false);
-		coreTiers(plan, 0, targetY, islandZ, new Drum[] {new Drum(islandR + 0.35, 2, Drum.PILLARS), new Drum(4.35, 2, Drum.GLASS),
-				new Drum(2.0, 2, Drum.QUARTZ)}, 4, 3);
+		coreTiers(plan, 0, targetY, islandZ, new Drum[] {new Drum(islandR, 2, Drum.PILLARS), new Drum(4, 2, Drum.GLASS),
+				new Drum(2, 2, Drum.QUARTZ)}, 4, 3);
 		for (int dx = -islandR; dx <= islandR; dx++) {
 			for (int dz = -islandR; dz <= islandR; dz++) {
 				BlockState top = plan.blocks.get(new BlockPos(dx, targetY, islandZ + dz));

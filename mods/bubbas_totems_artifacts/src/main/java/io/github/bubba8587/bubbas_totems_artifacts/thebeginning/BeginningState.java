@@ -35,7 +35,7 @@ public class BeginningState extends SavedData {
 	}
 
 	/** Sanctuary layout version; old worlds below it migrate on load. */
-	public static final int LAYOUT_VERSION = 9;
+	public static final int LAYOUT_VERSION = 10;
 
 	public static final Codec<BeginningState> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("sanctuary_built", false).forGetter(s -> s.sanctuaryBuilt),

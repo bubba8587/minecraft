@@ -91,6 +91,10 @@ public class BeginningSkyClientGameTest implements FabricClientGameTest {
 		shot(context, server, -26.5, BeginningTuning.PLAZA_Y + 9.0, 30.5, 220.0F, 14.0F, "beginningsky-" + sky + "-isles");
 		// Towards the north-east, the way the galaxy's core stands
 		shot(context, server, -6.5, BeginningTuning.PLAZA_Y + 3.0, 8.5, 225.0F, -25.0F, "beginningsky-" + sky + "-northeast");
+		// The core's silhouette: the plaza island from the side, from the End island, and its south edge
+		shot(context, server, 19.5, BeginningTuning.PLAZA_Y - 8.0, 16.5, 130.0F, -10.0F, "beginningsky-" + sky + "-side");
+		shot(context, server, -33.5, BeginningTuning.PLAZA_Y + 3.0, 0.5, 270.0F, 6.0F, "beginningsky-" + sky + "-from-end");
+		shot(context, server, 14.5, BeginningTuning.PLAZA_Y + 2.0, 22.5, 150.0F, 12.0F, "beginningsky-" + sky + "-south-edge");
 	}
 
 	private static void setPack(ClientGameTestContext context, boolean on) {
