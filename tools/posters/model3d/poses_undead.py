@@ -208,7 +208,8 @@ class Scene:
     def _held(self, part: str, item: str, left_hand: bool) -> None:
         """An item in hand: ItemInHandLayer's turn and offset, then the item model's thirdperson transform, as the
         generated item model's pixel cubes."""
-        im = vanilla_jar.open_image(f"textures/item/{item}.png").convert("RGBA").crop((0, 0, 16, 16))
+        src = Path(item) if item.endswith(".png") else None   # a mod's own item texture, by path
+        im = (Image.open(src) if src else vanilla_jar.open_image(f"textures/item/{item}.png")).convert("RGBA").crop((0, 0, 16, 16))
         ox, oy = self._atlas(im)
         rot, tr, sc = BOW if item.startswith("bow") else HANDHELD
         rx, ry, rz = (math.radians(a) for a in rot)

@@ -12,8 +12,9 @@ It teaches and hints only by showing; every line is true to specs/wanderings/ (R
              (structures.md), drawn dark with a "?" and a tab to the Sleeping Dead;
   down deep  a cave rune pattern: runes repeat along the stone, one face blank, carved with the Chisel (sites.md), with
              a tab to the Relic Vaults' rune panel;
-  far off    a weathered gate in fog behind the summit: a crumbled 5-wide frame, a few rune stones standing, a "?" in
-             its empty opening and an arrow box to the Beginning (WeatheredGatePiece; poses_fragments);
+  far off    a weathered gate in fog behind the summit: a half-crumbled 5-wide frame on its stepped dais and paved
+             apron, its runes on the front face only (too far to read), a "?" in its opening and an arrow box to the
+             Beginning (WeatheredGatePiece; poses_fragments);
   visitors   the Wandering Trader, Explorer, Apothecary and Drover each show 3 Wanderite trades per visit; the Explorer's
              and two of the Apothecary's rows and prices then "...?" (visitors.md "Wanderite trades"), the other two "???"; the
              Apothecary's gems 3 and 4, with a tab to Infused Gems.
@@ -244,14 +245,14 @@ def rune_wall() -> str:
 def weathered_gate() -> str:
     """A Weathered Ruined Gate far off in fog: the render faded, a "?" in its opening, an arrow box to the Beginning."""
     uri, (w, h) = gk.render("fr_weathered_gate")
-    gw = 112
+    gw = 124
     gh = round(gw * h / w)
     card = "252,250,245"
     return (f'<div class="abs" style="left:0; top:0; width:160px; height:{gh + 60}px;">'
             f'<img src="{uri}" style="position:absolute; left:18px; top:44px; width:{gw}px; opacity:.72; filter:grayscale(.25);" />'
             f'<div style="position:absolute; left:-6px; top:30px; width:{gw + 48}px; height:{gh + 30}px;'
             f' background:radial-gradient(ellipse 60% 60% at 50% 50%, rgba({card},0) 40%, rgba({card},.6) 72%, rgba({card},1) 100%);"></div>'
-            f'<div style="position:absolute; left:{18 + gw * 0.47:.0f}px; top:{44 + gh * 0.12:.0f}px; font:400 30px/1 Oranienbaum, serif; color:{T.ink}; opacity:.7;">?</div>'
+            f'<div style="position:absolute; left:{18 + gw * 0.5:.0f}px; top:{44 + gh * 0.14:.0f}px; font:400 30px/1 Oranienbaum, serif; color:{T.ink}; opacity:.7;">?</div>'
             f'<div style="position:absolute; left:0; top:0; transform:scale(.72); transform-origin:0 0;">{arrow_box(book.page("beginning"), "FAR")}</div>'
             '</div>')
 

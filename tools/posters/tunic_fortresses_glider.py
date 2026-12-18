@@ -167,14 +167,15 @@ def right_page(R: dict, B: dict, I: dict) -> str:
                     for line in grid for k in line)
     bar = lambda frac, color: (f'<div style="width:150px; height:12px; background:#2A2A2A; border:2px solid {T.ink};">'  # noqa: E731
                                f'<div style="width:{frac * 100:.0f}%; height:100%; background:{color};"></div></div>')
-    gw, (rw, rh) = 660, R["fg_glide"][1]
+    rw, rh = R["fg_glide"][1]
+    gw = min(700, 350 * rw / rh)   # fitted inside the sky panel
     gh = gw * rh / rw
     book_row = lambda word, extra="": row(px(I["enchanted_book"], 28), kw(word), extra, gap=6)  # noqa: E731
     return f"""
     {icon_banner(I["glider"], "THE GLIDER")}
     <div class="abs" style="left:40px; top:140px; width:838px; height:400px; z-index:1; border-radius:6px;
       background:radial-gradient(ellipse 80% 70% at 50% 45%, rgba(255,255,255,.85), rgba(200,228,246,.55) 60%, transparent 100%);"></div>
-    {gk.img(R["fg_glide"][0], 459 - gw / 2, 150 + (330 - gh) / 2, gw, z=4)}
+    {gk.img(R["fg_glide"][0], 459 - gw / 2, 146 + (340 - gh) / 2, gw, z=4)}
     <div class="abs" style="left:60px; top:486px; z-index:6;">{c(["AN [ELYTRA] YOU CAN MAKE"])}</div>
 
     {gk.card(40, 560, 250, 262, "MAKE", body=f'''

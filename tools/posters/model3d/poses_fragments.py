@@ -3,9 +3,13 @@
 """Renders for the Beginning's fragments on earlier field-guide pages (specs/field-guide.md "The Beginning"): small,
 secretive halves drawn where the reader meets them first.
 
-  fr_weathered_gate   a Weathered Ruined Gate as WeatheredGatePiece builds it: a 5-wide frame with 6 of its 14 rune
-                      stones standing (a band of 4 up the left side plus 2 scattered; mossy, cracked or plain stone bricks), their
-                      Overworld runes carved on both faces, one keystone standing and one fallen, on its mossy pad
+  fr_weathered_gate   a Weathered Ruined Gate as WeatheredGatePiece builds it: a 5-wide frame keeping 9 of its 14 rune
+                      stones (its half up the left side and along the bottom, plus a lintel stone and a lone stone on the
+                      right on worn cobblestone; mossy, cracked or plain stone bricks), their Overworld runes carved on
+                      the front face only, the bottom keystone standing and the top one fallen, on its stepped dais and
+                      paved apron with two broken wall posts before the front
+  fr_echo             an Echo: the player model in a copy of its carrier's armour, the quartz sword in hand (drawn
+                      on the Gems page only as a shadow with a gem glint)
   fr_dark_gate_nether a dark uncarved 5-wide frame of polished blackstone bricks (a pure hint, nothing said)
   fr_dark_gate_end    the same of end stone bricks
 
@@ -22,38 +26,94 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "tools"))
 
+import poses_creepers_drowned  # noqa: E402,F401  (registers the "steve" kind)
 import poses_graveyards as pg  # noqa: E402
-from poses_beginning import KEYSTONES, PATTERN, RUNE_SLOTS, Y, BScene  # noqa: E402
+from poses_beginning import KEYSTONES, PATTERN, RUNE_SLOTS, Y, BScene, LScene  # noqa: E402
 from render_golems import render_golem_batch  # noqa: E402
 
 for b in ("end_stone", "blackstone", "polished_blackstone_bricks", "end_stone_bricks"):
     pg.FULL.add(b)
 
-# WeatheredGatePiece with one fixed roll: kept rune slots (band 11..0 plus 2 and 3), stone per slot, keystones
-WEATHERED_KEEP = {11: "mossy_stone_bricks", 12: "cracked_stone_bricks", 13: "stone_bricks", 0: "mossy_stone_bricks",
-                  2: "stone_bricks", 3: "cracked_stone_bricks"}
-WEATHERED_KEYSTONES = {(2, 0): True, (2, 4): False}   # bottom standing, top fallen
+# WeatheredGatePiece with one fixed roll, facing south: its half (7 slots up the left side and along the bottom) plus 2
+# strays (the lintel stone beside the corner, a lone stone on the right), a stone per kept slot; the bottom keystone
+# standing, the top one fallen
+WEATHERED_KEEP = {10: "mossy_stone_bricks", 11: "cracked_stone_bricks", 12: "stone_bricks", 13: "mossy_stone_bricks",
+                  0: "stone_bricks", 1: "cracked_stone_bricks", 2: "mossy_stone_bricks", 9: "stone_bricks",
+                  5: "cracked_stone_bricks"}
+WEATHERED_WORN = {3: "mossy_cobblestone", 4: "cobblestone"}   # WeatheredGateShares.standing: the column under slot 5
+WEATHERED_KEYSTONES = {(2, 0): True, (2, 4): False}
+APRON_U, APRON_S, DAIS_U, DAIS_S = 4, 5, 1, 2   # WeatheredGatePiece
 
 
-def weathered_gate() -> BScene:
-    s = BScene("fr_weathered_gate")
-    rng = random.Random(7)
-    for u in range(-1, 6):
-        for z in (-1, 0, 1):
-            s.put((u, Y - 1, z), "grass_block")
-    for u in range(-1, 6):
-        for z in (-1, 0, 1):
-            if z == 0 and 0 <= u < 5:
-                s.put((u, Y, z), "mossy_stone_bricks" if rng.random() < 0.5 else "stone_bricks")
-            elif rng.random() < 0.45:
-                s.put((u, Y, z), ("mossy_cobblestone", "cracked_stone_bricks", "mossy_stone_bricks")[rng.randrange(3)])
+def _stairs(block: str, facing: str) -> tuple:
+    return (block, {"facing": facing, "half": "bottom", "shape": "straight", "waterlogged": "false"})
+
+
+def weathered_gate() -> LScene:
+    """WeatheredGatePiece.base, then the frame: the paved apron set into the grass, the stepped dais, two broken wall
+    posts before the front, fallen stones; runes on the front (south) face only, the rune zone clear."""
+    rng = random.Random(11)
+    cells: dict = {}
+    paving = ("stone_bricks",) * 3 + ("cracked_stone_bricks",) * 2 + ("mossy_stone_bricks",) * 2 + (
+        "cobblestone", "mossy_cobblestone", "gravel")
+    rubble = ("mossy_cobblestone", "cracked_stone_bricks", "cobblestone", "mossy_stone_bricks")
+    stairs = ("mossy_stone_brick_stairs", "mossy_cobblestone_stairs", "stone_brick_stairs", "stone_brick_stairs")
+    for u in range(-APRON_U, 5 + APRON_U):
+        for z in range(-APRON_S, APRON_S + 1):
+            du = max(0, -DAIS_U - u, u - (4 + DAIS_U))
+            ds = max(0, abs(z) - DAIS_S)
+            reach = max(du, ds)
+            chance = 0.2 if du > 1 and ds > 1 else 0.92 if reach == 1 else 0.7 if reach == 2 else 0.38
+            if ((u - 2) / 6.6) ** 2 + (z / 5.6) ** 2 > 1.0:   # the ground drawn round, a clod lifted from the world
+                continue
+            cells[(u, Y - 2, z)] = ("dirt", {})
+            cells[(u, Y - 1, z)] = (rng.choice(paving), {}) if reach and rng.random() < chance else ("grass_block", {"snowy": "false"})
+    for u in range(-DAIS_U, 5 + DAIS_U):
+        for z in range(-DAIS_S, DAIS_S + 1):
+            end_u, edge_s = u < 0 or u >= 5, abs(z) == DAIS_S
+            if end_u and edge_s:
+                c = None if rng.random() < 0.35 else (rng.choice(rubble), {})
+            elif edge_s:
+                c = _stairs(rng.choice(stairs), "north" if z > 0 else "south")
+            elif end_u:
+                c = _stairs(rng.choice(stairs), "east" if u < 0 else "west")
+            elif z == 0:
+                c = (rng.choice(("mossy_stone_bricks", "cracked_stone_bricks", "stone_bricks")), {})
+            else:
+                c = (rng.choice(("stone_brick_slab", "mossy_stone_brick_slab")), {"type": "bottom", "waterlogged": "false"})
+            if c:
+                cells[(u, Y, z)] = c
+                cells[(u, Y - 1, z)] = (rng.choice(("mossy_stone_bricks", "cracked_stone_bricks", "stone_bricks")), {})
+    wall = {"north": "none", "south": "none", "east": "none", "west": "none", "up": "true", "waterlogged": "false"}
+    for u, height, block in ((-DAIS_U - 1, 2, "mossy_stone_brick_wall"), (5 + DAIS_U, 1, "stone_brick_wall")):
+        for y in range(height):
+            cells[(u, Y + y, DAIS_S + 1)] = (block, wall)
+    for u, z, block in ((-3, 4, "mossy_cobblestone"), (7, -3, "cracked_stone_bricks"), (1, -4, "cobblestone"),
+                        (6, 4, "mossy_stone_bricks"), (3, 4, "chiseled_stone_bricks")):   # the last: the fallen keystone
+        cells[(u, Y, z)] = (block, {})
+    for i, block in WEATHERED_WORN.items():
+        u, v = RUNE_SLOTS[i]
+        cells[(u, Y + 1 + v, 0)] = (block, {})
+    for (u, v), standing in WEATHERED_KEYSTONES.items():
+        if standing:
+            cells[(u, Y + 1 + v, 0)] = ("chiseled_stone_bricks", {})
+    s = LScene("fr_weathered_gate", cells)
     pattern = PATTERN["north"]
     for i, (u, v) in enumerate(RUNE_SLOTS):
         if i in WEATHERED_KEEP:
-            s.rune_block((u, Y + 1 + v, 0), WEATHERED_KEEP[i], {f: (pattern[i], "carved") for f in ("north", "south")})
-    for (u, v), standing in WEATHERED_KEYSTONES.items():
-        if standing:
-            s.put((u, Y + 1 + v, 0), "chiseled_stone_bricks")
+            s.rune_block((u, Y + 1 + v, 0), WEATHERED_KEEP[i], {"south": (pattern[i], "carved")})
+    return s
+
+
+QUARTZ_SWORD = REPO / "mods/bubbas_reworked_mining/src/main/resources/assets/bubbas_reworked_mining/textures/item/quartz_sword.png"
+
+
+def echo() -> BScene:
+    """An Echo as EchoRenderer draws it: the player model in a copy of its carrier's armour (iron here), holding Reworked
+    Mining's quartz sword; the Gems page shows it only as a shadow."""
+    s = BScene("fr_echo")
+    s.mob("steve", "standing", (0, 0, 0), yaw=0.35, right=str(QUARTZ_SWORD))
+    s.armour("iron", "hclf")
     return s
 
 
@@ -71,7 +131,8 @@ def dark_gate(name: str, frame: str, floor: str) -> BScene:
 def scenes():
     g = dict(yawDeg=200, pitchDeg=12, distance=150, target=[-40, 48, 0], ortho=True, orthoScale=62)
     return [
-        (weathered_gate(), dict(yawDeg=208, pitchDeg=14, distance=150, target=[-40, 40, 0], ortho=True, orthoScale=74), 1.0, 700),
+        (weathered_gate(), dict(yawDeg=206, pitchDeg=18, distance=160, target=[-32, 30, 0], ortho=True, orthoScale=150), 1.0, 800),
+        (echo(), dict(yawDeg=-25, pitchDeg=8, distance=120, target=[0, 16, 0], fovDeg=24), 1.0, 900),
         (dark_gate("fr_dark_gate_nether", "polished_blackstone_bricks", "blackstone"), g, 1.0, 500),
         (dark_gate("fr_dark_gate_end", "end_stone_bricks", "end_stone"), g, 1.0, 500),
     ]

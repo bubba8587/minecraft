@@ -9,9 +9,11 @@
                      waterlogged prismarine walls, a prismarine brick parapet with a sea lantern where (x + z) % 12 == 3,
                      a prismarine brick band at the top of each pillar fill, sand piled round the pillars' feet;
   fg_glide           a player gliding level on the Glider: HumanoidModel's flight pose (head -pi/4, limbs still), the
-                     body tipped -90 - pitch as AvatarRenderer turns it, vanilla's ElytraModel wings spread as
-                     ElytraAnimationState holds them in level flight (x pi/9, z -pi/2) under the Glider's own wings; seen
-                     from behind and a little above, as the third-person camera shows flight.
+                     body tipped -90 - pitch and rolled by flyingYRot in a gentle turn as AvatarRenderer turns it,
+                     vanilla's ElytraModel wings (box UV at 22,0, wind deformation 1, the right one mirrored) spread as
+                     ElytraAnimationState holds them in level flight (x pi/9, z -pi/2) in the Glider's own wing texture;
+                     seen from behind, a little to one side and above, as the third-person camera trails flight; lit
+                     from above (camNormals).
 
   python3 tools/posters/model3d/poses_fortresses_glider.py [name ...]   # -> build/posters/renders_tunic/fg_*.png
 """
@@ -149,10 +151,17 @@ def box_quads(uv, origin, size, uv_size, mirror: bool = False) -> dict:
     return {"quads": quads}
 
 
+BANK = -0.2   # AvatarRenderer's flyingYRot: the roll in a gentle turn, the angle between look and travel (radians)
+
+
 def glide() -> pf.FScene:
     s = pf.FScene("fg_glide", {})
     s.mob("steve", "glide", (0, 0, 0))
     k = f"m{s.n}"
+    # setupRotations: X tip, then the Y roll about the body's own long axis
+    s._part(f"{k}_roll", f"{k}_pose", [0.0, 0.0, 0.0], [0.0, BANK, 0.0], [])
+    for part in ("head", "body", "right_arm", "left_arm", "right_leg", "left_leg"):
+        s.parts[f"{k}_{part}"]["parent"] = f"{k}_roll"
     ox, oy = s._atlas(Image.open(GLIDER_WINGS).convert("RGBA"))
     rot_x, rot_z = math.pi / 9, -math.pi / 2   # ElytraAnimationState, level flight (ratio 1)
     g = 1.0                                     # ElytraModel's wind deformation
@@ -162,12 +171,12 @@ def glide() -> pf.FScene:
         size = [10 + 2 * g, 20 + 2 * g, 2 + 2 * g]
         return box_quads([22 + ox, 0 + oy], o, size, [10.0, 20.0, 2.0], mirror)
     # WingsLayer: 2 px behind the body
-    s._part(f"{k}_lwing", f"{k}_pose", [5.0, 0.0, 2.0], [rot_x, 0.0, rot_z], [wing([-10.0, 0.0, 0.0], False)])
-    s._part(f"{k}_rwing", f"{k}_pose", [-5.0, 0.0, 2.0], [rot_x, 0.0, -rot_z], [wing([0.0, 0.0, 0.0], True)])
+    s._part(f"{k}_lwing", f"{k}_roll", [5.0, 0.0, 2.0], [rot_x, 0.0, rot_z], [wing([-10.0, 0.0, 0.0], False)])
+    s._part(f"{k}_rwing", f"{k}_roll", [-5.0, 0.0, 2.0], [rot_x, 0.0, -rot_z], [wing([0.0, 0.0, 0.0], True)])
     return s
 
 
-GLIDE_VIEW = (172, 28)   # camera: behind and a little above
+GLIDE_VIEW = (215, 34)   # camera: behind, to one side and above, as the third-person camera trails a turn
 
 CAMERAS = {
     "fg_nether_bridge": dict(eye=(-9.5, 7.5, 21.0), target=(2.0, 0.6, 9.0), ortho=11.5, size=(1300, 1000), scale=0.25),
@@ -209,7 +218,7 @@ def render(only: set[str] | None = None) -> dict:
         apply_tunic_filter(raw, out_tunic / f"{name}.png", outline_size=3, halftone_spacing=5, bloom=False)
         done[name] = out_tunic / f"{name}.png"
     if not only or "fg_glide" in only:
-        job = {"name": "fg_glide", "modelSpec": glide().spec(), "pose": {}, "glow": 1.0, "yawDeg": GLIDE_VIEW[0], "pitchDeg": GLIDE_VIEW[1],
+        job = {"name": "fg_glide", "modelSpec": glide().spec(), "pose": {}, "glow": 0.0, "camNormals": True, "yawDeg": GLIDE_VIEW[0], "pitchDeg": GLIDE_VIEW[1],
                "distance": 160, "target": [0, 22, -4], "fovDeg": 22}
         done |= render_golem_batch([job], out_raw, out_tunic, size=1000)
         im = Image.open(done["fg_glide"])

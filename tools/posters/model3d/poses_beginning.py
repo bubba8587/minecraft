@@ -6,7 +6,7 @@ by running the mod's own classes, so the pictures follow the layout and can't dr
 and its drums, the 12 plinths and their runes, the Sifting statue, the bridges broken by barrier gaps (barriers draw as
 nothing, as in game), the natural gate islands, the dissolving south. Rune Gates 5 wide (14 rune slots, two plain
 keystones, a 3x3 opening) with the Chisel's real rune faces lit as the Beginning lights them, the portal pane's own
-texture, statues from their block models, an Apparition on the vanilla skeleton mesh in armour.
+texture, statues from their block models. (The Echo that is Unending's price: poses_fragments fr_echo.)
 
   python3 tools/posters/model3d/poses_beginning.py [name ...]   # -> build/posters/renders_tunic/bg_*.png
 """
@@ -427,14 +427,6 @@ def lone_gate(name: str, card: str, state: str, frame: str | None = None, key: s
     return s
 
 
-def apparition() -> BScene:
-    """An Apparition: a skeleton in diamond armour (ApparitionSpawner.equipGemArmor tier 1) with a diamond sword."""
-    s = BScene("bg_apparition")
-    s.mob("skeleton", "standing", (0, 0, 0), yaw=0.35, right="diamond_sword")
-    s.armour("diamond", "hclf")
-    return s
-
-
 def pocket() -> BScene:
     """The Totem of Unending's pocket gate: a 3x3 pane in open air on the ground, no frame."""
     s = BScene("bg_pocket")
@@ -492,7 +484,6 @@ def scenes():
         (lone_gate("bg_gate_west_lit", "west", "lit"), g, 1.0, 900),
         (lone_gate("bg_gate_copy", "west", "open", frame="end_stone_bricks", key="end_stone_bricks", keystone="end_stone_bricks",
                    floor="end_stone"), g, 1.0, 900),
-        (apparition(), dict(yawDeg=-25, pitchDeg=8, distance=120, target=[0, 16, 0], fovDeg=24), 1.0, 900),
         (statue("bg_statue_unending", "unending"), dict(yawDeg=-22, pitchDeg=22, distance=108, target=[0, 6.5, 0], fovDeg=16), 1.0, 900),
         (glimmer(), dict(yawDeg=-30, pitchDeg=10, distance=120, target=[0, 6, 0], fovDeg=9), 1.0, 600),
         (pocket(), dict(yawDeg=200, pitchDeg=12, distance=150, target=[-8, 40, 0], ortho=True, orthoScale=56), 1.0, 900),

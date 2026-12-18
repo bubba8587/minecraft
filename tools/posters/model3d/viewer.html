@@ -161,9 +161,9 @@ function buildModelGeometry(modelSpec, pose = {}) {
   let vtx = 0;
 
   function pushQuad(mWorld, p0, p1, p2, p3, nMC, u0, v0, u1, v1) {
-    // Tiny inward epsilon on UVs to avoid bleeding across adjacent texels
-    const epsU = 0.0005;
-    const epsV = 0.0005;
+    // UV inset: a fraction of one texel
+    const epsU = 0.03 / texW;
+    const epsV = 0.03 / texH;
     const ua = u0 / texW + epsU, ub = u1 / texW - epsU;
     const va = v0 / texH + epsV, vb = v1 / texH - epsV;
 
@@ -284,6 +284,7 @@ uniform sampler2D uBaseTex;
 uniform sampler2D uGlowTex;
 uniform float uGlowStrength;
 uniform vec3 uCamPos;
+uniform float uCamNormals;
 out vec4 outColor;
 
 void main() {
@@ -291,7 +292,9 @@ void main() {
   if (base.a < 0.5) discard;
 
   vec3 N = normalize(vNorm);
-  if (!gl_FrontFacing) N = -N;
+  // camNormals: normal turned toward the camera; default: flipped by winding
+  if (uCamNormals > 0.5) { if (dot(N, uCamPos - vWorldPos) < 0.0) N = -N; }
+  else if (!gl_FrontFacing) N = -N;
 
   // Crisp studio 3-point lighting tailored for dark polished blackstone + gold accents
   vec3 keyDir = normalize(vec3(0.55, 0.80, 0.65));
@@ -368,6 +371,7 @@ window.renderEntityModel = async function(config) {
     width = 1024,
     height = 1024,
     shadowAlpha = 0.24,
+    camNormals = false,
   } = config;
 
   const canvas = document.getElementById('glcanvas');
@@ -462,6 +466,7 @@ window.renderEntityModel = async function(config) {
   gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uView'), false, view);
   gl.uniform1f(gl.getUniformLocation(prog, 'uGlowStrength'), glow);
   gl.uniform3fv(gl.getUniformLocation(prog, 'uCamPos'), eye);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uCamNormals'), camNormals ? 1.0 : 0.0);
 
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, baseTex);

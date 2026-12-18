@@ -169,8 +169,10 @@ LINKS: list[Link] = [
          "the sanctuary the old-book page shows from above is the plan on the Beginning's own page",
          'specs/field-guide.md "The Beginning" (seen first, understood last); BeginningSanctuaryBuilder'),
     Link('weathered_gates', 'wander', 'beginning',
-         "weathered gates crumble on the Overworld's surface, 5-7 of their 14 Overworld runes still carved; a handful spell the pattern",
-         'specs/totems-artifacts/the-beginning.md "Weathered Ruined Gates" (WeatheredGatePiece, WEATHERED_GATE_MIN_RUNES / MAX_RUNES)'),
+         "rare weathered gates crumble on the Overworld's dry land, on a stone dais, 8-10 of their 14 Overworld runes carved on the "
+         "front face; two neighbouring gates show the whole pattern between them",
+         'specs/totems-artifacts/the-beginning.md "Weathered Ruined Gates" (WeatheredGateShares.kept: WEATHERED_GATE_HALF 7 plus '
+         'MIN_EXTRA / MAX_EXTRA 1-3; half() a checkerboard on placement regions; WeatheredGatePiece.base)'),
     Link('ring_plinths', 'totems', 'beginning',
          "each totem's statue has its own plinth on the sanctuary's ring round the Heart Altar",
          'specs/totems-artifacts/the-beginning.md "outer ring plinths" (BeginningSanctuaryBuilder.PLINTHS)'),
@@ -186,9 +188,10 @@ LINKS: list[Link] = [
     Link('heart_offering', 'endermen', 'beginning',
          "the Totem of the Beginning a cairn offers is the Heart Altar's key",
          'specs/endermen/ripple-and-pulse.md "Cairn offerings"; specs/totems-artifacts/the-beginning.md "Gated Heart Altar"'),
-    Link('apparition_gems', 'gems', 'beginning',
-         "the Echoes that hunt a Totem of Unending's carrier wear a copy of their gem-socketed armour, and drop nothing",
-         'specs/totems-artifacts/echoes.md "What an Echo is" (EchoEntity.mirror copies the armour, sockets included)'),
+    Link('echo_gems', 'gems', 'beginning',
+         "the Echoes that hunt a Totem of Unending's carrier wear a copy of their gem-socketed armour, never dropped",
+         'specs/totems-artifacts/echoes.md "What an Echo is" (EchoEntity.mirror: ItemStack.copy of each armour slot, '
+         'Infused Gems sockets included; every equipment drop chance 0)'),
     Link('cairn_shreds', 'endermen', 'relic_vaults',
          'a cairn trade sometimes brings back a relic map shred beside its answer (10 %)',
          'specs/totems-artifacts/relics.md shred table; specs/endermen/trading.md'),

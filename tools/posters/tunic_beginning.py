@@ -6,7 +6,7 @@ pages from book.pages("beginning"), a corner title on the left page only, the ri
 Seen first on the front old-book page (p.3), understood here. Not lore: it ties the dimensions together and is the
 reason to gather every totem. The sanctuary is drawn from the mod's own layout (poses_beginning.layout), so it is the
 one the game builds. True to BeginningIsles, BeginningSanctuaryBuilder, BeginningPatterns, BeginningTuning,
-BeginningSky, BeginningGlimmers, ApparitionSpawner:
+BeginningSky, BeginningGlimmers, EchoSpawner, TotemOfUnendingItem:
   left (unlocks on the first Beginning Gate entered): the plan from above on the white of the void (the octagonal quartz
              core, the 12 dark plinths three to a quadrant, the Heart Altar, the four lit rays, the bridges in floating
              pieces with the barrier gaps between them traced as a dashed deck you can't see, the south dissolving with no
@@ -19,12 +19,13 @@ BeginningSky, BeginningGlimmers, ApparitionSpawner:
   right (unlocks at Finality): the ring filled (twelve and the Keeper of Layers on the Heart Altar), the stub fading out;
              behind the north gate, broken steps climbing into a night sky that was white before (the fifth bridge, faint;
              the sky the real galaxy texture's north face, unexplained); the Totem of Unending whole; its two uses as
-             pictures (a pocket gate for 30 s; a killing blow leaves 1 heart and wipes every effect, then 5 minutes of cooldown); its price drawn
-             plainly: gem-armoured Apparitions, 2 at most within 32 blocks, dropping nothing.
+             pictures (a pocket gate for 30 s; from a hand or the hotbar, a killing blow leaves 1 heart, then 5 minutes
+             of cooldown); its price drawn plainly: Echoes, your own shape in a copy of your gem-socketed armour, pale as
+             ghosts, 2 at most within 32 blocks, dropping nothing.
 Never spelled out in plain English: the double-back, the fifth bridge, the sky's change, Unending's price.
 Halves of links (LINKS), small tabs only: each plinth to the page of its totem (Totems; Undying on Soulfire), Overworld to
 Wander (weathered gates), the altar's key row to the cairn's offering (Endermen) and the grand vault pedestal (Relic
-Vaults), the Chisel's ×14 to the rune panel (Relic Vaults), the Apparitions' gems to Infused Gems.
+Vaults), the Chisel's ×14 to the rune panel (Relic Vaults), the Echoes' gems to Infused Gems.
 """
 from __future__ import annotations
 
@@ -50,9 +51,11 @@ from tunic_gems import _tint_gem_uri  # noqa: E402
 
 PAGES = book.pages("beginning")
 LINKS = {"sanctuary_seen_first": "front", "ring_plinths": "totems", "undying_plinth": "soulfire",
-         "gate_runes": "relic_vaults", "apparition_gems": "gems", "weathered_gates": "wander",
+         "gate_runes": "relic_vaults", "echo_gems": "gems", "weathered_gates": "wander",
          "heart_offering": "endermen", "grand_pedestal_plinth": "relic_vaults"}
 PROPOSED_LINKS: dict = {}
+# Reworked Mobs' shared ghostly look on an Echo (specs/ghostly.md): pale blue-white, see-through, lit from within
+GHOSTLY = "filter:grayscale(1) brightness(1.7) sepia(.2) hue-rotate(170deg) drop-shadow(0 0 6px #EAF4FF); opacity:.78;"
 NOTES = [
     Note("who put this one here?", 150, 668,
          'specs/totems-artifacts/the-beginning.md "Sanctuary layout": the Sifting statue stands from the start',
@@ -251,7 +254,7 @@ def right_page() -> str:
     ring.putalpha(alpha)   # the dissolving south stub fades out at the crop
     rw = 720
     rh = round(ring.height * rw / ring.width)
-    appar = gk.render("bg_apparition")
+    echo = gk.render("fr_echo")
     statue = gk.render("bg_statue_unending")
     pocket = gk.render("bg_pocket")
     gems = "".join(sprite(_tint_gem_uri("infused_gem", c), 30) for c in ((124, 175, 198), (147, 36, 35), (31, 31, 161)))
@@ -278,8 +281,8 @@ def right_page() -> str:
         <div style="display:flex; align-items:center; gap:10px;">{sprite(ta("totem_of_unending"), 34)}{sweep("5 min", 0.15)}</div>
       </div>
       <div class="abs" style="left:18px; top:226px; right:18px; bottom:16px; background:#232C30; border:3px solid #7A5A9A; border-radius:8px;">
-        {gk.img(appar[0], 26, 10, 92)}
-        {gk.img(appar[0], 620, 10, 92)}
+        <img class="abs" src="{echo[0]}" style="left:34px; top:7px; width:70px; z-index:4; {GHOSTLY}" />
+        <img class="abs" src="{echo[0]}" style="left:628px; top:7px; width:70px; z-index:4; {GHOSTLY}" />
         <svg class="abs" style="left:150px; top:16px;" width="440" height="{1110 - (170 + rh + 20) - 280}" viewBox="0 0 440 200">
           <ellipse cx="220" cy="100" rx="200" ry="86" fill="none" stroke="#C9B6E4" stroke-width="2.4" stroke-dasharray="8 6"/></svg>
         <div class="abs" style="left:338px; top:60px;">{sprite(ta("totem_of_unending"), 56)}</div>
