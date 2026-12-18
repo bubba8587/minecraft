@@ -11,7 +11,7 @@
 > | **Obtained** | Finality Island in [[The Beginning]] |
 > | **Pocket gate cooldown** | 30 seconds |
 > | **Death-blink cooldown** | 5 minutes |
-> | **Charge** | up to 576 blocks |
+> | **Charge** | up to 576 (1 per building block) |
 
 The **Totem of Unending** is an endgame artifact earned by completing Finality in [[The Beginning]].
 
@@ -58,7 +58,15 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 ### The Unending charge
 
 - Every Echo its own player slays adds **16** to a pale cyan bar on the totem (like a durability bar). Every ghostly mob of a haunted camp a player slays adds **4**. A full bar is **576**, nine stacks.
-- With the totem in one hand and a building block in the other, each block placed uses 1 charge instead of the block. Building blocks are the everyday ones: planks, logs, stone, bricks, stairs, slabs, walls, fences, glass, wool, terracotta, concrete, dirt, sand, quartz and the like. Anything that holds items or is worth more than its looks (chests, shulker boxes, beacons, ores, blocks of iron, diamond or netherite) is used up as normal. When the bar is empty, every block is used up as normal.
+- With the totem in one hand and a block in the other, placing the block spends charge instead of the block. What it costs depends on the block:
+  - everyday building blocks (planks, stone, bricks, glass, wool, concrete and the like): 1
+  - any other block (chests, furnaces, redstone): 4
+  - ores, blocks of iron, gold, copper, lapis, redstone or coal, shulker boxes: 32
+  - diamond and emerald ore and blocks, ancient debris, conduits, Wanderite: 144
+  - blocks of netherite, beacons, spawners, wither skeleton skulls: 288 (half a full bar)
+  - the dragon egg, dragon heads and heavy cores: a full bar
+- If the bar can't cover the whole cost, nothing is spent and the block is used up as normal.
+- Only the block is copied, never what's inside it: placing a full shulker box leaves an empty one in your hand.
 - The charge stays on the totem, wherever it goes. It isn't spent in creative mode or in [[The Beginning]] (blocks placed there come back to you anyway).
 
 ## See also

@@ -89,13 +89,26 @@ public final class EchoTuning {
 	/** What an Echo takes of an echo strike. */
 	public static final float STRIKE_DAMAGE_TAKEN = 3.0F;
 
-	// --- the Unending charge (one placed block each) ---
+	// --- the Unending charge ---
 	/** A full bar: nine stacks, a hotbar's worth. */
 	public static final int CHARGE_CAPACITY = 576;
 	/** One of your Echoes slain: a quarter stack. */
 	public static final int CHARGE_PER_ECHO = 16;
 	/** One ghostly haunted-camp mob slain (Reworked Mobs calls UnendingCharge.add with this): four blocks. */
 	public static final int CHARGE_PER_CAMP_MOB = 4;
+	// --- what a placed block costs (the highest of its tags and its rarity; more than the bar holds: no charge spent) ---
+	/** Plain building blocks (#unending_building_blocks): one charge, one block. */
+	public static final int COST_BUILDING = 1;
+	/** Any other block (crafted blocks, containers, redstone): a camp mob's worth. */
+	public static final int COST_DEFAULT = 4;
+	/** Ores, metal and lapis/redstone/coal blocks, shulker boxes (#unending_cost_valuable), uncommon rarity: two Echoes. */
+	public static final int COST_VALUABLE = 32;
+	/** Diamond and emerald (ore and block), ancient debris, conduit, Wanderite (#unending_cost_precious): a quarter bar, nine Echoes. */
+	public static final int COST_PRECIOUS = 144;
+	/** Netherite block, beacon, spawner, wither skeleton skull (#unending_cost_priceless), rare rarity: half the bar. */
+	public static final int COST_PRICELESS = 288;
+	/** Dragon egg, dragon head, heavy core (#unending_cost_unique), epic rarity: the whole bar, 36 Echoes. */
+	public static final int COST_UNIQUE = CHARGE_CAPACITY;
 	/** The bar's colour: pale ghostly cyan. */
 	public static final int CHARGE_BAR_COLOR = 0xA8ECFF;
 
