@@ -132,6 +132,7 @@ MATERIALS = {
 	"diamond":   (0.93, "durability x33, chest 8, toughness 2"),
 	"netherite": (1.00, "durability x37, chest 8, toughness 3, knockback resistance 0.1"),
 	"quartz":    (0.87, "Reworked Mining's quartz set: durability x13, chest 6, enchantability 9, an iron-tier set, so iron's factor"),
+	"echo":      (0.93, "Totems & Artifacts' Echo Armor: diamond's defense and toughness, so diamond's factor (netherite alone reaches the cap)"),
 }
 MAIN_LADDER = ["leather", "copper", "chainmail", "iron", "diamond", "netherite"]
 # The turtle helmet takes no gems for now (owner, question 3): the mod's not_socketable tag refuses it.
@@ -150,9 +151,10 @@ WEAPON_MATERIALS = {
 	"diamond":   (0.93, "durability 1561, enchantability 10"),
 	"netherite": (1.00, "durability 2031, enchantability 15"),
 	"quartz":    (0.87, "Reworked Mining's quartz tools: durability 220, enchantability 14, iron tier, so iron's factor"),
+	"echo":      (0.93, "Totems & Artifacts' Echo Sword: diamond's tool material, so diamond's factor"),
 }
 # Materials from our other mods (B22 oneModSet): not in vanilla's source, read from the mod's code by check_mod_gear
-MODDED_MATERIALS = {"quartz"}
+MODDED_MATERIALS = {"quartz", "echo"}
 # Socketable gear from our mods that matches no material on purpose: it counts as a lone iron piece
 UNMATCHED_GEAR = {}
 # Gear from our mods whose name carries no material, given the material whose numbers it copies: (item id, material, why).
@@ -2182,7 +2184,11 @@ def check_mod_gear(errors, notes):
 	seen = 0
 	for f in sorted((ROOT / "mods").glob("bubbas_*/src/main/java/**/*.java")):
 		text = f.read_text(encoding="utf-8")
-		for name, kind in re.findall(r'register\(\s*"(\w+)"[^;]*?\.(humanoidArmor|sword|axe|spear)\(', text, re.S):
+		found = re.findall(r'register\w*\(\s*"(\w+)"[^;]*?\.(humanoidArmor|sword|axe|spear)\(', text, re.S)
+		# gear built through a helper method of the same file (echoArmor(type) wrapping humanoidArmor)
+		for helper, kind in re.findall(r'static [\w.<>]+ (\w+)\([^)]*\)\s*\{[^}]*?\.(humanoidArmor|sword|axe|spear)\(', text, re.S):
+			found += [(name, kind) for name in re.findall(r'register\w*\(\s*"(\w+)"[^;]*?\b' + helper + r'\(', text, re.S)]
+		for name, kind in found:
 			seen += 1
 			known = armor if kind == "humanoidArmor" else weapon
 			if name in GEAR_MATERIAL:
