@@ -99,7 +99,7 @@ From fabric-docs `versions/26.1.2/develop/porting/fabric-api.md`; spot-checked a
 
 | Old | New |
 |---|---|
-| `KeyBindingHelper.registerKeyBinding` | `KeyMappingHelper.registerKeyMapping` [src] |
+| `KeyBindingHelper.registerKeyBinding` | `KeyMappingHelper.registerKeyMapping` [src]. Default keys: 26.4 key codes are USB HID style (A=4 ... Z=29, L=15, `Options.java`), not GLFW's, so always name them with `InputConstants.KEY_*` |
 | `BlockRenderLayerMap.putBlock(...)` | `ChunkSectionLayerMap`. Usually unnecessary: since 26.1 the layer is **computed from sprite transparency** [blog 26.1] |
 | `ColorProviderRegistry.BLOCK.register(...)` | `BlockColorRegistry.register(List<BlockTintSource>, Block...)` or `register(BlockTintsFactory, Block...)` [src] |
 | `HudRenderCallback` | **removed** in 26.1. Use `HudElementRegistry` [blog] |
