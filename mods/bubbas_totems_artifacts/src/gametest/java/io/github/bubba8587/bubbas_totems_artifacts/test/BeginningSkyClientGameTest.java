@@ -14,7 +14,6 @@ import net.minecraft.client.CloudStatus;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -26,7 +25,6 @@ import net.minecraft.world.phys.Vec3;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class BeginningSkyClientGameTest implements FabricClientGameTest {
-	private static final String PACK_32X = "bubbas_totems_artifacts:bubbas_totems_artifacts_32x";
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -75,10 +73,10 @@ public class BeginningSkyClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("beginningsky-fade");
 			context.waitTicks(BeginningTuning.SKY_FADE_TICKS + 60);
 			shots(context, server, "galaxy");
-			setPack(context, true);
+			ClientTests.setPack32x(context, true);
 			shot(context, server, 0.5, BeginningTuning.PLAZA_Y + 3.0, 14.5, 180.0F, 4.0F, "beginningsky-galaxy-horizon-32x");
 			shot(context, server, -6.5, BeginningTuning.PLAZA_Y + 3.0, 8.5, 225.0F, -25.0F, "beginningsky-galaxy-northeast-32x");
-			setPack(context, false);
+			ClientTests.setPack32x(context, false);
 		}
 	}
 
@@ -97,26 +95,6 @@ public class BeginningSkyClientGameTest implements FabricClientGameTest {
 		shot(context, server, 14.5, BeginningTuning.PLAZA_Y + 2.0, 22.5, 150.0F, 12.0F, "beginningsky-" + sky + "-south-edge");
 	}
 
-	private static void setPack(ClientGameTestContext context, boolean on) {
-		boolean changed = context.computeOnClient(mc -> {
-			PackRepository repo = mc.getResourcePackRepository();
-			if (repo.getSelectedIds().contains(PACK_32X) == on) {
-				return false;
-			}
-			if (on) {
-				repo.addPack(PACK_32X);
-			} else {
-				repo.removePack(PACK_32X);
-			}
-			mc.options.updateResourcePacks(repo);
-			return true;
-		});
-		if (changed) {
-			context.waitTicks(2);
-			context.waitFor(mc -> mc.gui.overlay() == null, 1200);
-			context.waitTicks(5);
-		}
-	}
 
 	private static void shot(ClientGameTestContext context, TestServerContext server, double x, double y, double z, float yaw, float pitch,
 			String name) {

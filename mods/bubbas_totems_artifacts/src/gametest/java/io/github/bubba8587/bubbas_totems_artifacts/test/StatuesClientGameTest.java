@@ -6,7 +6,6 @@ import java.util.Locale;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.packs.repository.PackRepository;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -21,7 +20,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  */
 @SuppressWarnings("UnstableApiUsage")
 public class StatuesClientGameTest implements FabricClientGameTest {
-	private static final String PACK_32X = "bubbas_totems_artifacts:bubbas_totems_artifacts_32x";
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -51,9 +49,9 @@ public class StatuesClientGameTest implements FabricClientGameTest {
 			}
 			context.waitTicks(10);
 			shots(context, server, x, y, z, "");
-			setPack(context, true);
+			ClientTests.setPack32x(context, true);
 			shots(context, server, x, y, z, "-32x");
-			setPack(context, false);
+			ClientTests.setPack32x(context, false);
 		}
 	}
 
@@ -89,24 +87,4 @@ public class StatuesClientGameTest implements FabricClientGameTest {
 		context.waitTicks(15);
 	}
 
-	private static void setPack(ClientGameTestContext context, boolean on) {
-		boolean changed = context.computeOnClient(mc -> {
-			PackRepository repo = mc.getResourcePackRepository();
-			if (repo.getSelectedIds().contains(PACK_32X) == on) {
-				return false;
-			}
-			if (on) {
-				repo.addPack(PACK_32X);
-			} else {
-				repo.removePack(PACK_32X);
-			}
-			mc.options.updateResourcePacks(repo);
-			return true;
-		});
-		if (changed) {
-			context.waitTicks(2);
-			context.waitFor(mc -> mc.gui.overlay() == null, 1200);
-			context.waitTicks(5);
-		}
-	}
 }

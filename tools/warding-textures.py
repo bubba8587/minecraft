@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pixelart import check, render, render32  # noqa: E402
+from pixelart import check, render  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "mods" / "bubbas_totems_artifacts" / "src" / "main" / "resources"

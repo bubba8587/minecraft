@@ -17,7 +17,6 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -34,7 +33,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  */
 @SuppressWarnings("UnstableApiUsage")
 public class RelicsClientGameTest implements FabricClientGameTest {
-	private static final String PACK_32X = "bubbas_totems_artifacts:bubbas_totems_artifacts_32x";
 	private static final int Y = 120;
 
 	@Override
@@ -54,9 +52,9 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
 			tooltip(context, sp, "relics-tooltip");
-			setPack(context, true);
+			ClientTests.setPack32x(context, true);
 			tooltip(context, sp, "relics-tooltip-32x");
-			setPack(context, false);
+			ClientTests.setPack32x(context, false);
 			map(context, sp);
 			BlockPos base = context.computeOnClient(mc -> mc.player.blockPosition());
 			server.runCommand("gamemode spectator @p");
@@ -258,26 +256,6 @@ public class RelicsClientGameTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void setPack(ClientGameTestContext context, boolean on) {
-		boolean changed = context.computeOnClient(mc -> {
-			PackRepository repo = mc.getResourcePackRepository();
-			if (repo.getSelectedIds().contains(PACK_32X) == on) {
-				return false;
-			}
-			if (on) {
-				repo.addPack(PACK_32X);
-			} else {
-				repo.removePack(PACK_32X);
-			}
-			mc.options.updateResourcePacks(repo);
-			return true;
-		});
-		if (changed) {
-			context.waitTicks(2);
-			context.waitFor(mc -> mc.gui.overlay() == null, 1200);
-			context.waitTicks(5);
-		}
-	}
 
 	/** Reworked Mobs' side; only loaded with that mod. */
 	private static final class Mobs {

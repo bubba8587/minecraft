@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:B16,C6
-"""The Relic Map Shred's item textures, 16x and Classic Faithful 32x Jappa twins (agent-made, docs/art-todo.md).
+"""The Relic Map Shred's item textures, 16x and 32x, each drawn by hand at its own size (agent-made, docs/art-todo.md).
 
   python3 mods/bubbas_totems_artifacts/tools-local/make_relic_textures.py
 """
@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent.parent / "tools"))
-from pixelart import check, render, render32, rgba  # noqa: E402
+from pixelart import check, render  # noqa: E402
 
 RES = HERE.parent / "src/main/resources"
 MOD = "bubbas_totems_artifacts"
@@ -28,7 +28,9 @@ PAPER = {
 	"s": (146, 118, 78),
 }
 OLD = {**PAPER, "1": (140, 108, 62), "2": (190, 158, 98), "3": (222, 198, 142)}
-MATERIAL = {**{k: "paper" for k in "123s"}, "b": "water", "B": "water", "g": "land", "i": "ink", "r": "mark", "R": "mark"}
+# 32x only: c paper fleck and fold, w deep water, G land shadow, h land highlight.
+EXTRA_32 = {"c": (216, 198, 154), "w": (60, 96, 136), "G": (80, 108, 52), "h": (138, 168, 96)}
+OLD_EXTRA_32 = {**EXTRA_32, "c": (206, 180, 122)}
 
 SHRED_4 = check([
 	"................",
@@ -88,22 +90,110 @@ WHOLE = check([
 ])
 
 
-def draw_crisp_x32(img, cx, cy, pal):
-	"""Draws a crisp 6x6 red X at 32x centered at (cx, cy) over the rough scaled mark."""
-	px = img.load()
-	# Clear the blocky 6x6 area back to parchment first, then paint crisp diagonal strokes.
-	bg = rgba(pal["3"])
-	red = rgba(pal["r"])
-	dark = rgba(pal["R"])
-	for y in range(cy - 3, cy + 4):
-		for x in range(cx - 3, cx + 4):
-			if 0 <= x < img.width and 0 <= y < img.height and px[x, y] in (red, dark):
-				px[x, y] = bg
-	for d in range(-2, 3):
-		for ox, oy in ((d, d), (d, -d)):
-			px[cx + ox, cy + oy] = dark if (ox == 0 and oy == 0) else red
-			if cx + ox + 1 < cx + 3 and oy != -ox:
-				px[cx + ox + 1, cy + oy] = red
+SHRED_4_32 = check([
+	"................................",
+	"................................",
+	"...ooooooooooooooooooooo........",
+	"..o333333333333c33333322o.......",
+	"..o333bbbbbb333ii333c333coo.....",
+	"..o33bBBBbbbb333ii333c3333co....",
+	"..o33bBbbbBBb3333ii333c33322oo..",
+	"..o33bbbbbbbb3333333333333333co.",
+	"..o33bbBBbbhg333333ii33333332o..",
+	"..o33bbbbbhhgg333333ii3333332co.",
+	"..o33wwwwhhggggg33333ii333333co.",
+	"..o3333hhgggggGG3333333333332o..",
+	"..o33333hgggggGG333333ii33c22o..",
+	"..o333333gggggGG3333333ii332o...",
+	"..o3333333ggggGG33c3333ii332o...",
+	"..o33333333ggGGG3333333333322o..",
+	"..o333333333gGG33333333ii3333co.",
+	"..o33333333333333333333ii33332o.",
+	"..o3c3ii33333333333333ii33332co.",
+	"..o3333ii333c3333333333333332o..",
+	"..o33333333333333333ii333c332o..",
+	"..o3333333iii3333iii33333322o...",
+	"..o333333333iii333333333332o....",
+	"..o33333333333333c33333332o.....",
+	"..o333333c33333333322222oo......",
+	"..o2233333333333333222oo........",
+	"..o2222222oo222333322o..........",
+	"..o1222222..o2223322o...........",
+	"..o121112o..o12222oo............",
+	"..o11o1oo...o1122o..............",
+	"...oo.oo.....o11o...............",
+	"..............oo................",
+], 32)
+
+SHRED_9_32 = check([
+	"................................",
+	"................................",
+	"................................",
+	"................................",
+	"........ooo.........ooo.........",
+	".......o232o......oo232oo.......",
+	"......o23332oo...o2333332o......",
+	".....o233c3332oco2333c3332o.....",
+	".....o2333c3332o23333333332o....",
+	"....o23333ii3333333333hg322o....",
+	"....o23333ii33333333hhgg332o....",
+	"...o2333333ii333333hhggG322o....",
+	"..o233333333333333hggggGc32o....",
+	"..o2333c333ii33333hgggGG3322o...",
+	"...o23333333ii3333ggggG33332o...",
+	"....o2333333iic3333gggG333322o..",
+	"....o233333333333333gGG333332o..",
+	"....o23333333ii33333GG3333322o..",
+	".....o233c3333ii333333333c332o..",
+	".....o23333333ii3333333333322o..",
+	"....o23333333333c333rR333Rr32o..",
+	"....o233c333333ii3333rR3Rr322o..",
+	"...o233333333333ii3333rRr3332o..",
+	"..o223323323323323323rR3Rr322o..",
+	"..o2312332332332332crR332Rr2o...",
+	"...o221122222222222222222222o...",
+	"....oo221112222222222222oooo....",
+	"......oo2211222222222ooo........",
+	"........ooo122222oooo...........",
+	"...........o1122o...............",
+	"............oooo................",
+	"................................",
+], 32)
+
+WHOLE_32 = check([
+	"................................",
+	"................................",
+	"...oooooooooooooooooooooooooo...",
+	"..o333333333333333sc333333332o..",
+	"..o33bbbbbb3333333sc3ii3c3332o..",
+	"..o3bBBBbbbb333333sc33ii33322o..",
+	"..o3bBbbbBBb3c3333sc333ii3332o..",
+	"..o3bbBBbbhg333333sc333333332o..",
+	"..o3bbbbbhhgg33333sc3333ii332o..",
+	"..o3wwwwhhggggG333sc33333ii22o..",
+	"..o333hgggggGG3333sc333333ii2o..",
+	"..o33333gggGGG3333sc333333332o..",
+	"..osssssssssssssss1sssssssssso..",
+	"..occcccccccccccccscccccccc22o..",
+	"..o333333333333333sc333hhg332o..",
+	"..o3ii333333333333sc33hhgggg2o..",
+	"..o33ii33333333333sc3hgggggGgo..",
+	"..o333ii3333333c33sc33gggGGG2o..",
+	"..o333333333333333sc33ggGGG32o..",
+	"..o3333ii333333333sc333GGG332o..",
+	"..o33333ii33333333scrR333Rr32o..",
+	"..o3c3333ii3333333sc3rR3Rr322o..",
+	"..o333333333iii333sc33rRr3332o..",
+	"..o33333333iii33iiic3rR3Rr332o..",
+	"..o333333333333ii3scrR333Rr32o..",
+	"..o333333333333333sc333333322o..",
+	"..o23323323323c233sc323323322o..",
+	"..o122222222222222s2222222222o..",
+	"..o111222212222122s2122221222o..",
+	"...oooooooooooooooooooooooooo...",
+	"................................",
+	"................................",
+], 32)
 
 
 def main():
@@ -111,16 +201,13 @@ def main():
 	out32 = RES / f"resourcepacks/{MOD}_32x/assets/{MOD}/textures/item"
 	out16.mkdir(parents=True, exist_ok=True)
 	out32.mkdir(parents=True, exist_ok=True)
-	for name, grid, pal, x_at in (
-		("relic_map_shred_4", SHRED_4, PAPER, None),
-		("relic_map_shred_9", SHRED_9, OLD, (23, 23)),
-		("relic_map_shred_whole", WHOLE, PAPER, (23, 23)),
+	for name, grid, grid32, pal, extra in (
+		("relic_map_shred_4", SHRED_4, SHRED_4_32, PAPER, EXTRA_32),
+		("relic_map_shred_9", SHRED_9, SHRED_9_32, OLD, OLD_EXTRA_32),
+		("relic_map_shred_whole", WHOLE, WHOLE_32, PAPER, EXTRA_32),
 	):
 		render(grid, pal).save(out16 / f"{name}.png")
-		im32 = render32(grid, pal, material=MATERIAL, outline="o", inner={"o": "1"}, bevel=1, grain=("paper",), cf=True, grain_p=0.07)
-		if x_at:
-			draw_crisp_x32(im32, x_at[0], x_at[1], pal)
-		im32.save(out32 / f"{name}.png")
+		render(grid32, {**pal, **extra}).save(out32 / f"{name}.png")
 	print("wrote relic map shred textures")
 
 

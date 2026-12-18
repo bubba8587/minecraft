@@ -21,7 +21,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  * The Grave Talisman at night, held in the main hand and in the hotbar (client test part {@code talisman}): off far
  * from undead, faint with a husk 30 blocks off, bright with a skeleton 18 blocks off, brightest with a zombie 2 blocks
  * off (vanilla undead, so it runs without Reworked Mobs; its sleepers are covered by the server test). Checks the
- * client's glow level at each step and takes a screenshot (build/run/clientGameTest/screenshots/).
+ * client's glow level at each step and takes a screenshot (build/run/clientGameTest/screenshots/); off and brightest
+ * again with the 32x pack (-32x).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class GraveTalismanClientGameTest implements FabricClientGameTest {
@@ -57,6 +58,9 @@ public class GraveTalismanClientGameTest implements FabricClientGameTest {
 
 			expect(context, GraveTalisman.OFF);
 			context.takeScreenshot("talisman-off");
+			ClientTests.setPack32x(context, true);
+			context.takeScreenshot("talisman-off-32x");
+			ClientTests.setPack32x(context, false);
 
 			summon(server, context, EntityTypes.HUSK, "husk", base.offset(30, 0, 0));
 			expect(context, GraveTalisman.FAINT);
@@ -74,6 +78,13 @@ public class GraveTalismanClientGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			context.takeScreenshot("talisman-brightest-third-person");
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+			ClientTests.setPack32x(context, true);
+			context.takeScreenshot("talisman-brightest-32x");
+			context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(5);
+			context.takeScreenshot("talisman-brightest-third-person-32x");
+			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+			ClientTests.setPack32x(context, false);
 
 			// The same, in the off hand.
 			server.runCommand("item replace entity @p weapon.offhand with " + ID + ":grave_talisman");

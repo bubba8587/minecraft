@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dte:B16,C6
-"""The Grave Talisman's item textures, 16x and their Classic Faithful 32x Jappa-style 32x twins (pixelart.py cf mode) (agent-made, listed in docs/art-todo.md
+"""The Grave Talisman's item textures, 16x and 32x, each drawn by hand at its own size (agent-made, listed in docs/art-todo.md
 for the owner to redo or tweak; never AI-generated). Needs Pillow.
 
   python mods/bubbas_totems_artifacts/tools-local/make_talisman_textures.py
@@ -8,15 +8,16 @@ for the owner to redo or tweak; never AI-generated). Needs Pillow.
 A little gravestone on a leather cord: an arched slab of weathered stone with a touch of moss at its foot, a gem set in
 its face. grave_talisman.png is the item with the gem unlit. grave_talisman_glow_<1..3>.png are the same picture with
 the gem lit brighter at each level; the glow models (models/item/grave_talisman_glow_*.json) show only the gem and its
-setting (pixels 5..10, rows 8..13, the same place at 32x) on a small cuboid that gives off light, so the gem must stay
-in that square. The 16x grid is hand-placed; the 32x twins come from tools/pixelart.py.
+setting (pixels 5..10, rows 8..13; pixels 10..21, rows 16..27 at 32x) on a small cuboid that gives off light, so the gem
+must stay in that square. TALISMAN and TALISMAN_32 are hand-placed grids; r, the setting's inner rim
+at 32x, is mixed from each level's setting and gem.
 """
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent.parent / "tools"))
-from pixelart import check, render, render32  # noqa: E402
+from pixelart import check, mix, render  # noqa: E402
 
 RES = HERE.parent / "src/main/resources"
 MOD = "bubbas_totems_artifacts"
@@ -55,6 +56,41 @@ TALISMAN = check([
 	"....oooooMmo....",
 ])
 
+TALISMAN_32 = check([
+	"............kKLLLLKk............",
+	"...........kLKkkkkKKk...........",
+	"..........kLKk....kKKk..........",
+	"..........kLk......kKk..........",
+	"..........kKk......kLk..........",
+	"..........kLk......kKk..........",
+	"...........kKk....kKk...........",
+	"............kKk..kKk............",
+	".............kKLLKk.............",
+	"............oKLLKKko............",
+	"...........oooooooooo...........",
+	".........oo5545555443oo.........",
+	"........o55555445441333o........",
+	".......o5545444444432332o.......",
+	".......o5544444344432322o.......",
+	".......o5444444343333122o.......",
+	".......o54RRRRRRRRRRRR21o.......",
+	".......o44RrrrrrrrrrrR21o.......",
+	".......o45RrGhwwhGGgrR21o.......",
+	".......o44RrhwwhGGGgrR21o.......",
+	".......o43RrwwhGGGggrR21o.......",
+	".......o44RrwhGGGgggrR12o.......",
+	".......o43RrhGGGgggxrR11o.......",
+	".......o33RrGGGgggxxrR11o.......",
+	".......o34RrGGggxxxxrR11o.......",
+	".......o33RrgggxxxxxrR11o.......",
+	".......o33RrrrrrrrrrrR11o.......",
+	".......o32RRRRRRRRRRRR11o.......",
+	".......o3323222121111m21m.......",
+	".......o322111111111Mm1mo.......",
+	".......o22111111111mMmmMo.......",
+	"........oooooooooooMMmmo........",
+], 32)
+
 
 def main():
 	out16 = RES / f"assets/{MOD}/textures/item"
@@ -65,7 +101,7 @@ def main():
 		name = "grave_talisman" if level == 0 else f"grave_talisman_glow_{level}"
 		pal = {**BASE, **gem}
 		render(TALISMAN, pal).save(out16 / f"{name}.png")
-		render32(TALISMAN, pal, MATERIAL, inner={"o": "1"}, bevel=1, grain=("stone",), seed=11, cf=True, grain_p=0.1).save(out32 / f"{name}.png")
+		render(TALISMAN_32, {**pal, "r": mix(gem["R"], gem["G"], 0.45)}).save(out32 / f"{name}.png")
 		print(name)
 
 

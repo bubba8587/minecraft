@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import faithful32  # noqa: E402
-from pixelart import check, render, render32, rgba  # noqa: E402
+from pixelart import check, render, rgba  # noqa: E402
 
 RES = HERE.parent / "src/main/resources"
 MOD = "bubbas_totems_artifacts"
@@ -50,7 +50,6 @@ WT = _load_tool("warding_textures", ROOT / "tools" / "warding-textures.py")
 # Polished deepslate baseplate ramp (vanilla block/polished_deepslate.png).
 DEEP = {"0": (36, 36, 36), "1": (45, 45, 45), "2": (56, 55, 55), "3": (65, 65, 65), "4": (75, 76, 79),
 	"5": (88, 88, 88), "6": (110, 110, 110)}
-DEEP_MAT = {k: "deep" for k in DEEP}
 
 PLINTH = check([
 	"6655555554" + "455554",
@@ -70,6 +69,42 @@ PLINTH = check([
 	"5455454545455455",
 	"4545545454545545",
 ])
+# 32x plinth, drawn at 32x: rows 0..1 upper tier side, 4..5 lower tier side, 8..23 x 0..19 the two tier tops
+# (lower tier rim, upper tier with its carved recess), the rest polished deepslate filler.
+PLINTH_32 = check([
+	"56666665666666666654333333333334",
+	"45554555545555455543333444333334",
+	"44224400442244004422644555444336",
+	"21111111111111111100445555554434",
+	"55565555555565555554634555534444",
+	"44434443444344434443433444555555",
+	"21111111111111111110433334455555",
+	"11111111111111111111544334445555",
+	"66666666666666666644534433344555",
+	"56666666666666666653555433334555",
+	"56655555655555555433554433345555",
+	"56552222222222244323536333343355",
+	"56552333333333344323333333455555",
+	"56552344444444344323433333455553",
+	"56542346555544344323333333455553",
+	"56552345655544344323333333435555",
+	"56552345555444344323333333455555",
+	"56552345544444344323363333444444",
+	"56552344444444343323443333333333",
+	"56552333333333333323444433444444",
+	"56554444444444444323444444464555",
+	"55422222222222222213344434445555",
+	"54222222222222222113434444444555",
+	"42222222222222222221333454334465",
+	"55555555555434555433333454333454",
+	"55555555555445555544434433333355",
+	"44355544445555553555544433333455",
+	"33455444445535555555553333333556",
+	"36455554434555555555654444334555",
+	"44445535434455545535555555545355",
+	"65445555433444444444435555555446",
+	"55535555434454434444444455555444",
+], 32)
 
 
 def face(uv, tex, **extra):
@@ -1548,7 +1583,7 @@ def main():
 	for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")) if args.textures and not args.only else ():
 		out = base / "textures/block"
 		out.mkdir(parents=True, exist_ok=True)
-		img = render(PLINTH, DEEP) if s == 1 else render32(PLINTH, DEEP, DEEP_MAT, smooth=False, bevel=1, grain=("deep",), seed=3, cf=True, grain_p=0.05)
+		img = render(PLINTH if s == 1 else PLINTH_32, DEEP)
 		img.save(out / "totem_statue_plinth.png")
 	print("wrote plinth (16x & 32x)")
 

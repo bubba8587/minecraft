@@ -12,7 +12,6 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +31,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 @SuppressWarnings("UnstableApiUsage")
 public class TotemsClientGameTest implements FabricClientGameTest {
 	private static final String ID = BubbasTotemsArtifacts.MOD_ID;
-	private static final String PACK_32X = ID + ":" + ID + "_32x";
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -77,7 +75,7 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(8));
 			context.waitTicks(10);
 			context.takeScreenshot("totems-held-end");
-			setPack(context, true);
+			ClientTests.setPack32x(context, true);
 			context.takeScreenshot("totems-held-end-32x");
 			context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(7));
 			context.waitTicks(10);
@@ -95,7 +93,7 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 			});
 			context.waitTicks(10);
 			context.takeScreenshot("totems-hotbar2-32x");
-			setPack(context, false);
+			ClientTests.setPack32x(context, false);
 			context.takeScreenshot("totems-hotbar2");
 			server.runOnServer(s -> {
 				ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
@@ -283,37 +281,13 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %d %.2f %.1f 40", base.getX() + 0.5, base.getY(), base.getZ() + 0.5, yaw + 90.0F));
 			context.waitTicks(40);
 			context.takeScreenshot("totems-seeking-turned-right");
-			setPack(context, true);
+			ClientTests.setPack32x(context, true);
 			context.waitTicks(20);
 			context.takeScreenshot("totems-seeking-turned-right-32x");
-			setPack(context, false);
+			ClientTests.setPack32x(context, false);
 		}
 	}
 
-	/** Turns the built-in 32x pack on or off and waits for the reload. */
-	private static void setPack(ClientGameTestContext context, boolean on) {
-		boolean changed = context.computeOnClient(mc -> {
-			PackRepository repo = mc.getResourcePackRepository();
-			if (!repo.getAvailableIds().contains(PACK_32X)) {
-				throw new AssertionError("no resource pack " + PACK_32X + "; available: " + repo.getAvailableIds());
-			}
-			if (repo.getSelectedIds().contains(PACK_32X) == on) {
-				return false;
-			}
-			if (on) {
-				repo.addPack(PACK_32X);
-			} else {
-				repo.removePack(PACK_32X);
-			}
-			mc.options.updateResourcePacks(repo);
-			return true;
-		});
-		if (changed) {
-			context.waitTicks(2);
-			context.waitFor(mc -> mc.gui.overlay() == null, 1200);
-			context.waitTicks(5);
-		}
-	}
 
 	/** Dropped items within 12 blocks of the player, by entity id. */
 	private static java.util.Map<Integer, net.minecraft.world.phys.Vec3> positions(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
