@@ -116,7 +116,12 @@ public final class BeginningSelfHeal {
 		PendingPlaced placed = PENDING_PLACED.get(immutable);
 		BlockState canonical = canonical(level, immutable);
 		if (placed != null && canonical == null) {
-			return false;
+			PENDING_PLACED.remove(immutable);
+			level.setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			if (placed.giveBack()) {
+				returnItem(level, immutable, placed.playerId(), placed.returnStack().copy());
+			}
+			return true;
 		}
 		if (canonical == null) {
 			level.setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
@@ -243,8 +248,8 @@ public final class BeginningSelfHeal {
 	/** Takes a placed block back (to the sanctuary's block, or air) and gives its item back. */
 	private static void returnPlaced(ServerLevel level, PendingPlaced entry) {
 		BlockState current = level.getBlockState(entry.pos());
-		// Only a block still standing comes back: a golem or Wither built from it, or a block that broke, took it
-		if (current.is(ModBlocks.TOTEM_STATUE) || current.getBlock().asItem() != entry.returnStack().getItem()) {
+		// A statue set on its plinth stays; anything else placed comes back, whatever became of the block
+		if (current.is(ModBlocks.TOTEM_STATUE)) {
 			return;
 		}
 		BlockState canonical = canonical(level, entry.pos());

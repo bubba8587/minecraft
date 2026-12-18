@@ -43,8 +43,8 @@
 
 ## Self-healing sanctuary
 
-- Any block placed in The Beginning (other than valid Totem Statues on their plinths) breaks after 3 seconds and returns to the player's inventory (or drops nearby if full). Only a block still standing comes back: one that something else took or broke in the meantime is gone.
-- Any sanctuary block destroyed, by a player, an explosion, a Wither or anything else, drops nothing and ripples back into place after 3 seconds.
+- Any block placed in The Beginning (other than valid Totem Statues on their plinths) breaks after 3 seconds and returns to the player's inventory (or drops nearby if full). It always comes back, even if something broke it in the meantime.
+- Any sanctuary block destroyed, by a player, an explosion or anything else, drops nothing and ripples back into place after 3 seconds.
 - A loose block that isn't part of the sanctuary and isn't on its way back to someone breaks without dropping anything, and stays gone.
 - Buckets, fire, boats, minecarts, armor stands, end crystals, item frames, paintings and spawn eggs do nothing in The Beginning, and neither do wither skeleton skulls, carved pumpkins and jack o'lanterns (no Withers or golems), pistons, dispensers, droppers, TNT, blocks that fall (sand, gravel, concrete powder, anvils, the dragon egg) or bone meal.
 - The [[Chisel]] can't carve the sanctuary's own blocks: its gate and plinth runes stay as they are.

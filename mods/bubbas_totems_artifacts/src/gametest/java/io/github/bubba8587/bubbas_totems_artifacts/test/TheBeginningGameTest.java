@@ -670,9 +670,9 @@ public class TheBeginningGameTest {
 		return level.getEntitiesOfClass(ItemEntity.class, box);
 	}
 
-	/** Bugs: a golem or Wither built in The Beginning gave all its blocks back; items that summon, push, drop or fall are refused. */
+	/** Bug: a golem or Wither could be built in The Beginning; items that summon, push, drop or fall are refused, and placed blocks always come back once. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = BeginningTuning.SELF_HEAL_TICKS + 60)
-	public void takenPlacedBlocksDoNotComeBack(GameTestHelper helper) {
+	public void summonsAreRefusedAndPlacedBlocksAlwaysComeBack(GameTestHelper helper) {
 		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
 		helper.assertTrue(beginning != null, MISSING);
 		BeginningSanctuary.ensureReady(beginning);
@@ -682,7 +682,7 @@ public class TheBeginningGameTest {
 		}
 		helper.assertFalse(TheBeginning.refusedInBeginning(beginning, new ItemStack(Items.IRON_BLOCK)), "iron blocks are refused");
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		// An iron block a golem took, and a wall torch still standing (its item is the torch)
+		// An iron block that vanished (burned, say) and a wall torch still standing (its item is the torch) both come back, once
 		BlockPos taken = new BlockPos(-5, BeginningTuning.PLAZA_Y + 3, 5);
 		BlockPos torch = new BlockPos(-5, BeginningTuning.PLAZA_Y + 3, 7);
 		beginning.setBlock(taken, Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
@@ -691,7 +691,8 @@ public class TheBeginningGameTest {
 		beginning.setBlock(torch, Blocks.WALL_TORCH.defaultBlockState(), Block.UPDATE_CLIENTS);
 		BeginningSelfHeal.onPlayerPlaced(beginning, torch, player, new ItemStack(Items.TORCH));
 		helper.runAfterDelay(BeginningTuning.SELF_HEAL_TICKS + 5, () -> {
-			helper.assertTrue(player.getInventory().countItem(Items.IRON_BLOCK) == 0, "the golem's iron block came back");
+			helper.assertTrue(player.getInventory().countItem(Items.IRON_BLOCK) == 1, "the vanished iron block should come back once: "
+					+ player.getInventory().countItem(Items.IRON_BLOCK));
 			helper.assertTrue(player.getInventory().countItem(Items.TORCH) == 1, "the wall torch didn't come back");
 			helper.assertTrue(beginning.getBlockState(torch).isAir(), "the wall torch is still there");
 			helper.succeed();
