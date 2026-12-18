@@ -9,6 +9,7 @@
 		"EntityBelowWorldUnendingMixin",
 		"GatherMotionTickMixin",
 		"ItemEntityAccessor",
+		"ItemEntityUnendingHomeMixin",
 		"ItemStackBeginningUntouchableMixin",
 		"KeepingDeathSourceMixin",
 		"LevelChunkRunesMixin",

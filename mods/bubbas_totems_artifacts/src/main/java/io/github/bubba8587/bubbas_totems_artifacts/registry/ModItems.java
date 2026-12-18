@@ -67,15 +67,10 @@ public final class ModItems {
 	/** Totem of the North Wind (northwind/NorthWind): used while gliding, a rocket boost; in a beacon or as a statue, gliders get it. */
 	public static final Item TOTEM_OF_NORTH_WIND = registerNew("totem_of_north_wind", io.github.bubba8587.bubbas_totems_artifacts.northwind.TotemOfNorthWindItem::new, totem());
 
-	/** Damage a dropped Totem of Unending shrugs off: fire and lava, explosions, cactus, lightning (data tag). */
-	public static final net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> UNENDING_RESISTS = net.minecraft.tags.TagKey.create(
-			Registries.DAMAGE_TYPE, BubbasTotemsArtifacts.id("totem_of_unending_resists"));
-
 	/** Totem of Unending (thebeginning/TotemOfUnendingItem): capstone reward on Finality Island. */
 	public static final Item TOTEM_OF_UNENDING = registerNew("totem_of_unending",
 			io.github.bubba8587.bubbas_totems_artifacts.thebeginning.TotemOfUnendingItem::new,
-			new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).delayedComponent(net.minecraft.core.component.DataComponents.DAMAGE_RESISTANT,
-					context -> new net.minecraft.world.item.component.DamageResistant(context.getOrThrow(UNENDING_RESISTS))));
+			new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
 	/** Totem of Sifting (statue/StatueTotemItem): decorative only, dormant until the Sift; creative and commands only. */
 	public static final Item TOTEM_OF_SIFTING = registerNew("totem_of_sifting", io.github.bubba8587.bubbas_totems_artifacts.statue.StatueTotemItem::new,

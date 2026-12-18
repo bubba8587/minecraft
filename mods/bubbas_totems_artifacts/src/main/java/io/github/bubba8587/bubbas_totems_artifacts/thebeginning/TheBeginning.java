@@ -95,8 +95,6 @@ public final class TheBeginning {
 			BeginningSanctuary.awardFinalityIfReached(handler.player);
 		});
 
-		// The one Totem of Unending is never lost: a dropped one never despawns (fire, lava, cactus and explosions: its damage_resistant)
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> TotemOfUnendingItem.keepDropped(entity));
 
 		// Right-clicking a plinth in The Beginning without sneaking tells the player which totem belongs there
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {

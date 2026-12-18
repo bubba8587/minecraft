@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class EntityBelowWorldUnendingMixin {
 	@Inject(method = "onBelowWorld", at = @At("HEAD"), cancellable = true)
 	private void bta$unendingReturns(CallbackInfo ci) {
-		if (TotemOfUnendingItem.returnFromVoid((Entity) (Object) this)) {
+		if (TotemOfUnendingItem.returnHome((Entity) (Object) this)) {
 			ci.cancel();
 		}
 	}

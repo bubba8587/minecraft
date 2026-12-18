@@ -197,18 +197,14 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		return true;
 	}
 
-	/** A dropped Totem of Unending never despawns. */
-	public static void keepDropped(net.minecraft.world.entity.Entity entity) {
-		if (entity instanceof ItemEntity item && item.getItem().is(ModItems.TOTEM_OF_UNENDING)) {
-			item.setUnlimitedLifetime();
-		}
-	}
+	/** Ticks a dropped item lives in vanilla (ItemEntity's despawn age): a dropped totem goes home at this age. */
+	public static final int DROPPED_LIFETIME = 6000;
 
 	/**
-	 * A dropped Totem of Unending fallen out of the world stands again on Finality's pedestal, keeping its charge; if
-	 * the pedestal is taken, it lies on the plaza. Returns true when it was caught.
+	 * A dropped Totem of Unending fallen out of the world, about to be destroyed (lava, fire, cactus, an explosion) or about to despawn stands again on Finality's
+	 * pedestal, keeping its charge; if the pedestal is taken, it lies on the plaza. Returns true when it was caught.
 	 */
-	public static boolean returnFromVoid(net.minecraft.world.entity.Entity entity) {
+	public static boolean returnHome(net.minecraft.world.entity.Entity entity) {
 		if (!(entity instanceof ItemEntity item) || !item.getItem().is(ModItems.TOTEM_OF_UNENDING)
 				|| !(item.level() instanceof ServerLevel from)) {
 			return false;
@@ -230,7 +226,6 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		}
 		BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
 		ItemEntity returned = new ItemEntity(beginning, spawn.getX() + 0.5, spawn.getY() + 0.5, spawn.getZ() + 0.5, stack, 0.0, 0.0, 0.0);
-		returned.setUnlimitedLifetime();
 		beginning.addFreshEntity(returned);
 		return true;
 	}

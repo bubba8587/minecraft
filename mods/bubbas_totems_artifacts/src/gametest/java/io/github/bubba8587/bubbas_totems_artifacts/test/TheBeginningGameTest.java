@@ -676,13 +676,6 @@ public class TheBeginningGameTest {
 				+ io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingCharge.get(back));
 		helper.assertTrue("Keepsake".equals(back.getHoverName().getString()), "name after the statue: " + back.getHoverName().getString());
 		helper.assertTrue(StatueStacks.take(level, spot) == null, "the kept totem outlived its statue");
-		// Never lost: no despawning, and it shrugs off fire, lava, cactus and explosions
-		helper.assertTrue(drop.getAge() == -32768, "a dropped Totem of Unending will despawn (age " + drop.getAge() + ")");
-		var damage = level.damageSources();
-		for (var source : List.of(damage.lava(), damage.inFire(), damage.cactus(), damage.explosion(null, null))) {
-			helper.assertFalse(back.canBeHurtBy(source), "a dropped Totem of Unending is hurt by " + source.getMsgId());
-		}
-		helper.assertTrue(drop.fireImmune(), "a dropped Totem of Unending burns");
 		drop.discard();
 		helper.succeed();
 	}
@@ -722,11 +715,27 @@ public class TheBeginningGameTest {
 		BlockPos at = helper.absolutePos(new BlockPos(5, 2, 5));
 		ItemEntity falling = new ItemEntity(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, charged);
 		level.addFreshEntity(falling);
-		helper.assertTrue(TotemOfUnendingItem.returnFromVoid(falling) && falling.isRemoved(), "the falling totem wasn't caught");
+		helper.assertTrue(TotemOfUnendingItem.returnHome(falling) && falling.isRemoved(), "the falling totem wasn't caught");
 		BlockState onPedestal = beginning.getBlockState(pedestal);
 		helper.assertTrue(onPedestal.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(onPedestal) == TotemType.UNENDING, "not back on its pedestal: " + onPedestal);
 		ItemStack kept = StatueStacks.take(beginning, pedestal);
 		helper.assertTrue(kept != null && io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingCharge.get(kept) == 4, "its charge wasn't kept: " + kept);
+		// Burned by lava, pricked by a cactus or about to despawn: home again each time
+		for (String how : java.util.List.of("lava", "cactus", "despawn")) {
+			beginning.setBlock(pedestal, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			ItemEntity dropped = new ItemEntity(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+			level.addFreshEntity(dropped);
+			switch (how) {
+				case "lava" -> dropped.hurtServer(level, level.damageSources().lava(), 4.0F);
+				case "cactus" -> dropped.hurtServer(level, level.damageSources().cactus(), 1.0F);
+				default -> {
+					((io.github.bubba8587.bubbas_totems_artifacts.mixin.ItemEntityAccessor) dropped).bta$setAge(TotemOfUnendingItem.DROPPED_LIFETIME - 1);
+					dropped.tick();
+				}
+			}
+			helper.assertTrue(dropped.isRemoved() && beginning.getBlockState(pedestal).is(ModBlocks.TOTEM_STATUE), "the totem didn't go home after " + how);
+			StatueStacks.take(beginning, pedestal);
+		}
 		beginning.setBlock(pedestal, wasOnPedestal, Block.UPDATE_ALL);
 		helper.succeed();
 	}
