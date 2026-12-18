@@ -206,7 +206,7 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		this.getNavigation().stop();
 		if (this.level() instanceof ServerLevel level) {
 			level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 16, 0.3, 0.6, 0.3, 0.02);
-			level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.0, this.getZ(), 10, 0.3, 0.6, 0.3, 0.03);
+			level.sendParticles(UnendingParticles.GLINT, this.getX(), this.getY() + 1.0, this.getZ(), 10, 0.3, 0.6, 0.3, 0.03);
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.HOSTILE, 1.0F, 1.2F);
 		}
 		setHidden(true);
@@ -257,7 +257,7 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		this.setYBodyRot(yaw);
 		this.getNavigation().stop();
 		setHidden(false);
-		level.sendParticles(ParticleTypes.END_ROD, x, spot.getY() + 1.0, z, 14, 0.3, 0.7, 0.3, 0.02);
+		level.sendParticles(UnendingParticles.GLINT, x, spot.getY() + 1.0, z, 14, 0.3, 0.7, 0.3, 0.02);
 		level.sendParticles(ParticleTypes.WHITE_ASH, x, spot.getY() + 1.0, z, 30, 0.4, 0.8, 0.4, 0.02);
 		level.playSound(null, x, spot.getY(), z, SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 1.2F, 0.7F);
 		return true;
@@ -295,7 +295,7 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 			return;
 		}
 		if (this.level() instanceof ServerLevel level) {
-			level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.0, this.getZ(), 12, 0.3, 0.7, 0.3, 0.02);
+			level.sendParticles(UnendingParticles.GLINT, this.getX(), this.getY() + 1.0, this.getZ(), 12, 0.3, 0.7, 0.3, 0.02);
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 0.8F, 1.4F);
 		}
 	}

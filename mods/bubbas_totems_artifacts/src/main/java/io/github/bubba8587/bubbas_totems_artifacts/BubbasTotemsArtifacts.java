@@ -39,6 +39,7 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 		ModComponents.initialize();
 		ModBlocks.initialize();
 		ModItems.initialize();
+		io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingParticles.initialize();
 		ModCreativeTabs.initialize();
 		Wards.initialize();
 		io.github.bubba8587.bubbas_totems_artifacts.warding.WardLinks.initialize();

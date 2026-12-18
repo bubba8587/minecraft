@@ -299,8 +299,7 @@ public class EchoSwordGameTest {
 		ServerLevel overworld = server.overworld();
 		ServerLevel beginning = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.level(server);
 		if (beginning == null) {
-			helper.succeed();
-			return;
+			throw helper.assertionException("The Beginning isn't loaded");
 		}
 		var state = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningState.get(server);
 		var metKey = io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.FINALITY_ECHO_MET;

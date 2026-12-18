@@ -91,6 +91,9 @@ public final class EchoTuning {
 	public static final float STRIKE_DAMAGE_FRACTION = 1.0F / 3.0F;
 	/** The echo's pull toward the attacker: vanilla's own melee knockback strength, reversed. */
 	public static final double STRIKE_PULL = 0.4;
+	/** The echo strike's Warden sonic boom: quiet (the Warden's is 3.0) and high, a small echo of it. */
+	public static final float BOOM_VOLUME = 0.45F;
+	public static final float BOOM_PITCH = 1.7F;
 	/** What an Echo takes of normal physical damage (melee, projectiles, explosions, falling blocks), after its copied armor. */
 	public static final float PHYSICAL_DAMAGE_TAKEN = 2.0F / 3.0F;
 	/** What an Echo takes of an echo strike. */
@@ -116,6 +119,9 @@ public final class EchoTuning {
 	public static final int COST_PRICELESS = 288;
 	/** Dragon egg, dragon head, heavy core (#unending_cost_unique), epic rarity: the whole bar, 36 Echoes. */
 	public static final int COST_UNIQUE = CHARGE_CAPACITY;
+	/** Glints over a block placed with charge, plus this many per doubling of its cost (1: 5, 32: 25, 576: 42). */
+	public static final int GLINTS_PER_PLACE = 5;
+	public static final double GLINTS_PER_COST_DOUBLING = 4.0;
 	/** The bar's colour: pale ghostly cyan. */
 	public static final int CHARGE_BAR_COLOR = 0xA8ECFF;
 

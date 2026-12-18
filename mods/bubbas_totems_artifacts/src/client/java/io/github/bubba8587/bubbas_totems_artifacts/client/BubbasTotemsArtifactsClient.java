@@ -17,6 +17,10 @@ public class BubbasTotemsArtifactsClient implements ClientModInitializer {
 				io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSpawner.ECHO,
 				io.github.bubba8587.bubbas_totems_artifacts.client.echo.EchoRenderer::new);
 
+		// Totem of Unending: its glint.
+		net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+				io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingParticles.GLINT, UnendingParticle.Provider::new);
+
 		// Totem of Keeping: the totem animation on respawn after a kept death.
 		KeepingEffect.initialize();
 

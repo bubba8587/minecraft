@@ -65,6 +65,7 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
   - diamond and emerald ore and blocks, ancient debris, conduits, Wanderite: 144
   - blocks of netherite, beacons, spawners, wither skeleton skulls: 288 (half a full bar)
   - the dragon egg, dragon heads and heavy cores: a full bar
+- A block paid for with charge sparkles with the totem's pale cyan glints (more for a pricier block, with a chime from ore-level blocks up). The same glints show whenever the totem acts: gaining charge, opening a gate, saving you, and its Echoes coming and going.
 - If the bar can't cover the whole cost, nothing is spent and the block is used up as normal.
 - Only the block is copied, never what's inside it: placing a full shulker box leaves an empty one in your hand.
 - While the totem has charge, right-clicking with it while holding a block in your other hand places the block instead of opening a gate.

@@ -102,7 +102,7 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		state.setReturnGate(player.getUUID(), dimId, player.blockPosition());
 		player.getCooldowns().addCooldown(stack, BeginningTuning.UNENDING_PORTAL_COOLDOWN_TICKS);
 
-		serverLevel.sendParticles(ParticleTypes.END_ROD, base.getX() + 0.5, base.getY() + 1.5, base.getZ() + 0.5,
+		serverLevel.sendParticles(UnendingParticles.GLINT, base.getX() + 0.5, base.getY() + 1.5, base.getZ() + 0.5,
 				36, 0.8, 1.2, 0.8, 0.05);
 		serverLevel.playSound(null, base, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.35F);
 		return InteractionResult.SUCCESS;
@@ -181,8 +181,8 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 
 		// Flash of white light at departure
 		ServerLevel from = (ServerLevel) player.level();
-		from.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 50, 0.6, 0.9, 0.6, 0.12);
-		from.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.5, 0.8, 0.5, 0.35);
+		from.sendParticles(UnendingParticles.GLINT, player.getX(), player.getY() + 1.0, player.getZ(), 50, 0.6, 0.9, 0.6, 0.12);
+		from.sendParticles(UnendingParticles.GLINT, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.5, 0.8, 0.5, 0.35);
 		from.playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0F, 1.2F);
 
 		// Whisk straight to The Beginning's central plaza
@@ -190,7 +190,7 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		Vec3 dest = new Vec3(spawn.getX() + 0.5, spawn.getY() + 0.1, spawn.getZ() + 0.5);
 		player.teleport(new TeleportTransition(beginning, dest, Vec3.ZERO, 180.0F, 0.0F,
 				TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)));
-		beginning.sendParticles(ParticleTypes.END_ROD, dest.x, dest.y + 1.0, dest.z, 60, 0.8, 1.0, 0.8, 0.08);
+		beginning.sendParticles(UnendingParticles.GLINT, dest.x, dest.y + 1.0, dest.z, 60, 0.8, 1.0, 0.8, 0.08);
 		player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.unending_saved"));
 		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "unending_saved");
 		return true;

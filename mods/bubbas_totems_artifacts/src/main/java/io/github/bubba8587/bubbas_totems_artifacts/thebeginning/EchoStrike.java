@@ -17,6 +17,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -102,8 +103,21 @@ public final class EchoStrike {
 			}
 		}
 		double y = target.getY(0.5);
-		level.sendParticles(ParticleTypes.SONIC_BOOM, target.getX(), y, target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+		boom(level, target.getEyePosition(), attacker.position().add(0.0, attacker.getBbHeight() * 0.6, 0.0));
 		level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, target.getX(), y, target.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
+		level.playSound(null, target.getX(), y, target.getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS,
+				EchoTuning.BOOM_VOLUME, EchoTuning.BOOM_PITCH);
 		level.playSound(null, target.getX(), y, target.getZ(), SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.PLAYERS, 1.0F, 1.3F);
+	}
+
+	/** The Warden's sonic boom line (SonicBoom.tick): a ring every block from {@code from} to {@code to}. */
+	public static void boom(ServerLevel level, Vec3 from, Vec3 to) {
+		Vec3 delta = to.subtract(from);
+		Vec3 step = delta.normalize();
+		int rings = net.minecraft.util.Mth.floor(delta.length());
+		for (int i = 0; i <= rings; i++) {
+			Vec3 at = from.add(step.scale(i));
+			level.sendParticles(ParticleTypes.SONIC_BOOM, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+		}
 	}
 }

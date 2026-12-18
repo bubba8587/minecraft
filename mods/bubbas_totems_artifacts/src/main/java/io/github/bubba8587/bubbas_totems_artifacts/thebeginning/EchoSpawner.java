@@ -148,7 +148,7 @@ public final class EchoSpawner {
 		if (!level.addFreshEntity(echo)) {
 			return null;
 		}
-		level.sendParticles(ParticleTypes.END_ROD, x, pos.getY() + 1.0, z, 24, 0.4, 0.8, 0.4, 0.05);
+		level.sendParticles(UnendingParticles.GLINT, x, pos.getY() + 1.0, z, 24, 0.4, 0.8, 0.4, 0.05);
 		level.sendParticles(ParticleTypes.WHITE_ASH, x, pos.getY() + 1.0, z, 30, 0.4, 0.8, 0.4, 0.02);
 		level.playSound(null, pos, SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 0.9F, 0.8F);
 		return echo;
@@ -265,7 +265,7 @@ public final class EchoSpawner {
 		if (BeginningTuning.isBeginning(level)) {
 			FINALITY_ECHOES.put(echo, false);
 		}
-		level.sendParticles(ParticleTypes.END_ROD, x, spot.getY() + 1.0, z, 40, 0.4, 0.9, 0.4, 0.04);
+		level.sendParticles(UnendingParticles.GLINT, x, spot.getY() + 1.0, z, 40, 0.4, 0.9, 0.4, 0.04);
 		level.sendParticles(ParticleTypes.WHITE_ASH, x, spot.getY() + 1.0, z, 50, 0.5, 0.9, 0.5, 0.02);
 		level.playSound(null, spot, SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 1.2F, 0.6F);
 		return echo;

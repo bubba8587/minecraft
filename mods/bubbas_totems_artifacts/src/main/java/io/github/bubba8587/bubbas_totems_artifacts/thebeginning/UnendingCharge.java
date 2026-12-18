@@ -65,7 +65,11 @@ public final class UnendingCharge {
 		}
 		int before = get(totem);
 		set(totem, before + amount);
-		return get(totem) - before;
+		int added = get(totem) - before;
+		if (added > 0) {
+			UnendingParticles.burst(player.level(), player.getX(), player.getY() + 1.0, player.getZ(), Math.min(4 + added, 24), 0.35, 0.02);
+		}
+		return added;
 	}
 
 	/**
@@ -120,20 +124,20 @@ public final class UnendingCharge {
 		return stack.is(VALUABLE) ? Math.max(cost, EchoTuning.COST_VALUABLE) : cost;
 	}
 
-	/** A block about to be used up by placing: paid with charge when the totem holds its whole cost, contents left off. */
-	public static boolean spendInsteadOfBlock(@Nullable Player player, InteractionHand placingHand, ItemStack placed) {
+	/** A block about to be used up by placing: paid with charge when the totem holds its whole cost, contents left off; the charge spent, or 0. */
+	public static int spendInsteadOfBlock(@Nullable Player player, InteractionHand placingHand, ItemStack placed) {
 		// Creative needs none; in The Beginning placed blocks heal back to the placer, so they cost nothing there anyway
 		if (player == null || player.hasInfiniteMaterials() || BeginningTuning.isBeginning(player.level())) {
-			return false;
+			return 0;
 		}
 		ItemStack totem = chargedTotemBeside(player, placingHand);
 		int cost = cost(placed);
 		if (totem == null || cost <= 0 || get(totem) < cost) {
-			return false;
+			return 0;
 		}
 		set(totem, get(totem) - cost);
 		emptied(player, placed);
-		return true;
+		return cost;
 	}
 
 	/** Takes the contents off the copy left in hand: the stack itself if it's one, else one of it swapped for an empty copy. */

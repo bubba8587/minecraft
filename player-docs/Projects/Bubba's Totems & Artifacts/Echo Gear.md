@@ -25,7 +25,7 @@
 - A **sidegrade**, made from a diamond sword: there's no netherite version. Against most mobs it's a diamond sword whose hits land again a little later; against Echoes it's the answer. Netherite still hits a little harder and survives lava.
 - Matches a diamond sword's base attack damage (7), attack speed, durability, and enchantability.
 - Half a second after each main-target player hit, an **echo strike** lands for a third of the original hit's damage before armor.
-- The echo strike ignores armor, enchantments, and hurt cooldowns, and pulls the target toward the attacker.
+- The echo strike ignores armor, enchantments, and hurt cooldowns, and pulls the target toward the attacker, with a small Warden-style sonic boom rippling back to you.
 - Works with sword enchantments such as Sharpness and Smite, and repairs with echo shards in an anvil.
 - Echoes resist ordinary physical hits (taking two thirds), while taking triple damage from an Echo Sword's echo strike. An Echo in full netherite armor takes about 22 swings of a netherite sword, but only 4 of an Echo Sword.
 - Its echo counts as magic: slimes that shrug off plain weapons are hurt by even an unenchanted Echo Sword.

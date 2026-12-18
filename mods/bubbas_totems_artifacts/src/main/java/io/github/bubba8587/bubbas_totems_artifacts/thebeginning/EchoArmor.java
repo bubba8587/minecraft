@@ -95,18 +95,14 @@ public final class EchoArmor {
 		}
 	}
 
-	/** A sculk click on the wearer, a sculk charge on the attacker, and pops along the line between. */
+	/** A sculk click on the wearer, a sculk charge on the attacker, and the Warden's boom rings along the line between. */
 	private static void beat(ServerLevel level, LivingEntity wearer, LivingEntity attacker, int pieces) {
 		float volume = 0.4F + 0.15F * pieces;
 		level.playSound(null, wearer.getX(), wearer.getY(), wearer.getZ(), SoundEvents.SCULK_CLICKING, wearer.getSoundSource(), volume, 1.2F);
 		level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.SCULK_BLOCK_CHARGE, wearer.getSoundSource(), volume, 0.8F);
 		Vec3 from = wearer.position().add(0.0, wearer.getBbHeight() * 0.6, 0.0);
 		Vec3 to = attacker.position().add(0.0, attacker.getBbHeight() * 0.6, 0.0);
-		int steps = 2 + pieces;
-		for (int i = 0; i <= steps; i++) {
-			Vec3 at = from.lerp(to, i / (double) steps);
-			level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, at.x, at.y, at.z, 1, 0.05, 0.05, 0.05, 0.0);
-		}
+		EchoStrike.boom(level, from, to);
 		level.sendParticles(ParticleTypes.SCULK_SOUL, to.x, to.y, to.z, pieces, 0.2, 0.3, 0.2, 0.02);
 	}
 }
