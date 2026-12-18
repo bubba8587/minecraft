@@ -169,7 +169,11 @@ class BeginningIslesTest {
 		int minX = parts.stream().mapToInt(BlockPos::getX).min().orElse(0), maxX = parts.stream().mapToInt(BlockPos::getX).max().orElse(0);
 		int minZ = parts.stream().mapToInt(BlockPos::getZ).min().orElse(0), maxZ = parts.stream().mapToInt(BlockPos::getZ).max().orElse(0);
 		System.out.println("Beginning cairn: " + parts.size() + " blocks, " + (maxX - minX + 1) + " x " + (maxZ - minZ + 1) + " wide");
-		assertTrue(maxX - minX >= 18 && maxZ - minZ >= 18, "a narrow cairn: " + (maxX - minX + 1) + " x " + (maxZ - minZ + 1));
+		// One trunk from the middle: its branches alone spread it wide
+		long fromDome = parts.stream().filter(p -> p.getY() == y - 2 - BeginningIsles.domeDepth(p.getX(), p.getZ())
+				&& BeginningIsles.domeDepth(p.getX(), p.getZ()) > 0 && layout().get(p).is(Blocks.PURPUR_PILLAR)).count();
+		assertEquals(1, fromDome, "the cairn grows from more than one trunk");
+		assertTrue(maxX - minX >= 14 && maxZ - minZ >= 14, "a narrow cairn: " + (maxX - minX + 1) + " x " + (maxZ - minZ + 1));
 	}
 
 	@Test

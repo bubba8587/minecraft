@@ -323,8 +323,8 @@ final class BeginningIsles {
 	}
 
 	/** The end stone dome under the plaza: its radius and its depth at the middle. */
-	static final double DOME_RADIUS = 9.6;
-	static final int DOME_DEPTH = 5;
+	static final double DOME_RADIUS = 4.6;
+	static final int DOME_DEPTH = 3;
 
 	/** How many blocks the dome hangs at (dx, dz): a spherical cap, at least one block anywhere inside its radius. */
 	static int domeDepth(int dx, int dz) {
@@ -333,7 +333,7 @@ final class BeginningIsles {
 	}
 
 	/** The seed the plaza's cairn grows from (fixed, so every world has the same cairn). */
-	static final long CAIRN_SEED = 0x5EED_CA1FL;
+	static final long CAIRN_SEED = 0x5EED_CA23L;
 
 	/** A chorus cairn grown by the real cairns' rules, extended: trunks of pillar runs, knuckles, steps, branches, splits. */
 	private static final class CairnTree {
@@ -349,17 +349,12 @@ final class BeginningIsles {
 			this.blocked = blocked;
 		}
 
+		/** Which way the next split leaves, turning a quarter each time so the tree spreads evenly. */
+		private int nextSide;
+
 		void grow() {
-			// The main trunk in the middle; eight more round it in mirrored pairs, leaning outward as they descend.
-			// Every trunk starts right under the dome, face to face with its end stone.
-			trunk(new BlockPos(0, domeDepth(0, 0) - 1, 0), 29, 3, null, 0, null);
-			int[][] starts = {{7, 1}, {-7, -1}, {1, -7}, {-1, 7}, {6, -6}, {-6, 6}, {6, 6}, {-6, -6}};
-			int[] heights = {22, 22, 20, 20, 15, 15, 13, 13};
-			for (int i = 0; i < starts.length; i++) {
-				int x = starts[i][0], z = starts[i][1];
-				Direction lean = Math.abs(x) >= Math.abs(z) ? (x > 0 ? Direction.EAST : Direction.WEST) : (z > 0 ? Direction.SOUTH : Direction.NORTH);
-				trunk(new BlockPos(x, domeDepth(x, z) - 1, z), heights[i], 8, null, 1, lean);
-			}
+			// One trunk from the middle of the dome; its splits, and their splits, carry it outward
+			trunk(new BlockPos(0, domeDepth(0, 0) - 1, 0), 30, 2, null, 0, null);
 		}
 
 		private boolean free(BlockPos p) {
@@ -384,7 +379,8 @@ final class BeginningIsles {
 			int y = start.getY();
 			int end = start.getY() + height;
 			while (true) {
-				int run = 2 + random.nextInt(3);
+				// The middle trunk drops in runs of 2-4; the splits in runs of 1-2, so they lean out as they go
+				int run = depth == 0 ? 2 + random.nextInt(3) : 1 + random.nextInt(2);
 				for (int i = 0; i < run && y < end - 1; i++, y++) {
 					if (!put(column.atY(y), pillar(Direction.Axis.Y))) {
 						return;
@@ -402,13 +398,25 @@ final class BeginningIsles {
 				if (y - start.getY() > 1 && random.nextFloat() < 0.85F) {
 					branch(knuckle, step);
 				}
-				// A split: a smaller trunk leaves the knuckle on the other side and climbs on its own
-				if (depth < 2 && y - start.getY() > 3 && end - y > 6 && random.nextFloat() < 0.4F) {
-					Direction side = step.getClockWise();
-					BlockPos splitAt = knuckle.relative(side);
-					if (free(splitAt) && free(splitAt.above())) {
+				// A split: a smaller trunk leaves the knuckle sideways and grows on, leaning outward the way it left
+				if (depth < 3 && y - start.getY() > 1 && end - y > 5 && random.nextFloat() < (depth == 0 ? 0.95F : 0.7F)) {
+					Direction side = HORIZONTAL[nextSide++ % 4];
+					if (side == step) {
+						side = HORIZONTAL[nextSide++ % 4];
+					}
+					// It reaches out along an arm first (longer near the top), then turns down on a stair
+					int reach = depth == 0 ? 4 : depth == 1 ? 3 : 2;
+					BlockPos splitAt = knuckle.relative(side, reach);
+					boolean clear = free(splitAt) && free(splitAt.above()) && free(splitAt.above(2));
+					for (int k = 1; k < reach; k++) {
+						clear &= free(knuckle.relative(side, k));
+					}
+					if (clear) {
+						for (int k = 1; k < reach; k++) {
+							put(knuckle.relative(side, k), pillar(side.getAxis()));
+						}
 						put(splitAt, Blocks.PURPUR_STAIRS.defaultBlockState().setValue(StairBlock.FACING, side.getOpposite()).setValue(StairBlock.HALF, Half.TOP));
-						trunk(splitAt.above(), (end - y) / 2 + 2, 3, side, depth + 1, side);
+						trunk(splitAt.above(), (end - y) * 4 / 5, 6 + 3 * depth, side, depth + 1, side);
 					}
 				}
 				BlockPos next = knuckle.relative(step);
@@ -424,7 +432,7 @@ final class BeginningIsles {
 		/** A sideways step that doesn't double back, stays within {@code wander} of the trunk's start, onto free blocks; leaning first. */
 		private Direction pickStep(BlockPos knuckle, Direction last, BlockPos start, int wander, Direction lean) {
 			int offset = random.nextInt(4);
-			if (lean != null && random.nextFloat() < 0.85F) {
+			if (lean != null && random.nextFloat() < 0.9F) {
 				// Lean outward first, as the real cairns' leaning form does
 				offset = java.util.Arrays.asList(HORIZONTAL).indexOf(lean);
 			}
