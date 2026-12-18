@@ -27,7 +27,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 - `../specs/vanilla-subsystems.md`: vanilla's systems to use instead of hand-rolling.
 - `../specs/quality.md`: which test, reports, test suites, speed, CI, flaky tests; its parts: [tick budget](../specs/quality/tick-budget.md) (the busy scene), [world audit](../specs/quality/world-audit.md) (every mod on a real server, a real source for everything), [test isolation](../specs/quality/test-isolation.md) (shared test code, test-writing rules), [flakes fixed](../specs/quality/flakes-fixed.md) (each flake found and its cause), [multiplayer test plan](../specs/quality/multiplayer.md) (what to try with two players, and which an agent can check in a server test).
 - `../specs/build.md`: the Gradle build, shared code, scripts.
-- `../specs/textures.md`: 16x and 32x textures, credits, `texcheck.py`.
+- `../specs/textures.md`: 16x and 32x textures, credits, `texcheck.py`, `texgen-check.py` (generators reproduce the committed art).
 - `../specs/prior-art.md`, `../specs/knowledge-base.md`, `../specs/compat.md`, `../specs/settings.md`, `../specs/copy-strings.md`, `../specs/advancements.md`: repo-wide rules for prior art, the knowledge base, compatibility, settings, player-facing text and advancements (one page per mod in `../specs/advancements/`).
 - `../specs/releasing.md`, `../specs/player-docs.md`, `../specs/pack-testing.md`, `../specs/reference-projects.md`, `../specs/posters.md`: releases, the player docs vault, pack tests, refmod/refpack, posters.
 
@@ -92,7 +92,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/testworldshots/`, `testworlds/`, `tools/build-testworld.py` | `../specs/testworld/` |
 | `mods/postershots/`, `tools/posters/` | `../specs/posters.md`, `../specs/field-guide.md`, `../specs/copy-strings.md` |
 | `mods/refmod/`, `datapacks/refpack/` | `../specs/reference-projects.md` |
-| any texture, `tools/*-textures.py`, `tools/pixelart.py`, `tools/faithful32.py`, `tools/vanilla_jar.py`, `resourcepacks/` | `../specs/textures.md`, `art-todo.md` |
+| any texture, `tools/*-textures.py`, `tools/pixelart.py`, `tools/faithful32.py`, `tools/texgen-check.py`, `tools/vanilla_jar.py`, `resourcepacks/` | `../specs/textures.md`, `art-todo.md` |
 | `decisions/`, `tools/dte.py`, `vendor/dte/` | `dte.md` |
 | `gradle/bubbas-deps.gradle`, `tools/one-mod-set.py`, any `fabric.mod.json` `depends` | `../specs/build.md` "Our mods as dependencies" |
 | `tools/probe.py` (playtest mirror), `tools/compat-test.py`, `tools/modrinth_fetch.py`, `.../bubbas_wanderings/test/ProbeClientGameTest` | `../specs/quality.md` "Which test", `../specs/compat.md` |

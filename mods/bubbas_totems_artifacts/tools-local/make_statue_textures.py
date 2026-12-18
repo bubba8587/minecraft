@@ -144,11 +144,6 @@ SLOTS = {"body": (32, 0), "dark": (48, 0), "trim": (0, 16), "accent": (16, 16), 
 TILE_SIZE = {"body": (4, 4), "dark": (4, 4), "trim": (4, 4), "accent": (4, 4), "bright": (4, 4), "extra": (4, 4),
 	"head_top": (6, 6), "crown_top": (6, 6), "flame": (8, 4)}
 TILE_RECTS = {k: (x, y, x + TILE_SIZE[k][0], y + TILE_SIZE[k][1]) for k, (x, y) in SLOTS.items()}
-OLD_TILE_RECTS = {  # the 32x32 layout before slots, for converting committed atlases
-	"body": (0, 16, 4, 20), "dark": (4, 16, 8, 20), "trim": (8, 16, 12, 20), "accent": (12, 16, 16, 20),
-	"bright": (0, 20, 4, 24), "extra": (4, 20, 8, 24), "head_top": (16, 16, 22, 22), "crown_top": (22, 16, 28, 22),
-	"flame": (16, 24, 24, 28),
-}
 
 
 def compose_atlas(front, back, tiles, scale, bg):
@@ -168,19 +163,6 @@ def compose_atlas(front, back, tiles, scale, bg):
 				atlas.paste(tile.crop((0, 0, min(tile.width, SLOT * scale - ox), min(tile.height, SLOT * scale - oy))),
 					((sx * scale) + ox, (sy * scale) + oy))
 	return atlas
-
-
-def relayout(old, scale):
-	"""A committed 32x32 / 64x64 atlas moved into the slotted layout, pixel for pixel."""
-	s = scale
-	front = old.crop((0, 0, 16 * s, 16 * s))
-	back = old.crop((16 * s, 0, 32 * s, 16 * s))
-	tiles = {}
-	for name, (u0, v0, u1, v1) in OLD_TILE_RECTS.items():
-		tile = old.crop((u0 * s, v0 * s, u1 * s, v1 * s))
-		if name == "flame" or tile.getextrema()[3][1] > 0:
-			tiles[name] = tile
-	return compose_atlas(front, back, tiles, scale, old.getpixel((1 * s, 17 * s)))
 
 
 def _tile_uv(tile_name):
@@ -1564,20 +1546,9 @@ def main():
 	ap = argparse.ArgumentParser(description="Generate the totem statues (16x & 32x).")
 	ap.add_argument("--vanilla", help="Path to vanilla Minecraft jar, extracted vanilla dir, or 16x totem_of_undying.png")
 	ap.add_argument("--faithful32", help="Faithful 32x zip, dir, or 32x totem_of_undying.png (default: tools/faithful32.py)")
-	ap.add_argument("--textures", action="store_true", help="also redraw the textures (their swatch grain changes); default: models only")
+	ap.add_argument("--textures", action="store_true", help="also redraw the textures (tools/texgen-check.py keeps them identical to the committed ones); default: models only")
 	ap.add_argument("--only", nargs="+", metavar="NAME", help="with --textures: redraw only these statues' atlases")
-	ap.add_argument("--relayout", action="store_true", help="move committed 32x32 / 64x64 statue atlases into the slotted layout, then stop")
 	args = ap.parse_args()
-
-	if args.relayout:
-		for name in ORDER:
-			for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")):
-				p = base / f"textures/block/totem_statue_{name}.png"
-				old = Image.open(p).convert("RGBA")
-				if old.size == (32 * s, 32 * s):
-					relayout(old, s).save(p)
-					print("relaid out", p.relative_to(RES))
-		return
 
 	# 1. Plinth texture (16x & 32x).
 	for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")) if args.textures and not args.only else ():

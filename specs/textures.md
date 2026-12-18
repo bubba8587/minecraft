@@ -38,6 +38,14 @@ Every 32x texture is either Faithful 32x's own sprite for the matching vanilla p
 
 Projects with `internal=true` in `gradle.properties` (refmod) are skipped; their textures are placeholders.
 
+### Generators match the art
+
+`python3 tools/texgen-check.py` (CI quick checks, under a second) runs each texture generator in its `GENERATORS` list with every write caught in memory and fails when what it would write differs from the committed file (images pixel for pixel, models and other text byte for byte), so rerunning a generator never silently changes art. It also fails on an unseeded roll in a listed generator (`hash()` of a string, which Python salts per process; the module-level `random` functions; numpy's `default_rng()` with no seed): seed from the name instead (`zlib.crc32`, `random.Random(seed)`). After changing a generator, rerun it and commit its output with the change.
+
+- **Listed:** the generators that draw only from the repo: the totem statues (`make_statue_textures.py --textures`), totem items, relic map shreds, Grave Talisman, Beginning Portal, chisel, Warding, gems, Tether Golem, quartz shard and spun web. The undying statue is skipped where its art comes from outside (16x without a vanilla jar in the Gradle cache; 32x always, as it follows Faithful 32x's live branch). The check never fetches (`FAITHFUL32_OFFLINE=1`).
+- **Not in CI:** the Beginning's sky (`--slow`, about 13 s); generators that read Faithful 32x or `build/mcsrc` (the pack's live branch can change under us). `--survey` tries every texture script in the repo and says which reproduce their files, to add more.
+- **A hand-edited file** leaves its generator (above, "Editing by hand"), so it never shows as a difference.
+
 ## Credit
 
 A project with Faithful-derived textures (Faithful 32x, or Classic Faithful for older art) has a `CREDITS.md` naming what was used and linking the pack's site (Faithful: https://faithfulpack.net); check that pack's license terms before release. Its player docs page and Modrinth listing carry the same credit.

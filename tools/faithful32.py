@@ -8,7 +8,8 @@
 Source, first that has the file:
   1. FAITHFUL32=<zip or unpacked folder> (the owner's copy of the pack);
   2. the cache build/faithful32/ (gitignored);
-  3. github.com/Faithful-Resource-Pack/Faithful-32x-Java, branch java-latest, fetched into the cache.
+  3. github.com/Faithful-Resource-Pack/Faithful-32x-Java, branch java-latest, fetched into the cache (not with
+     FAITHFUL32_OFFLINE=1, which tools/texgen-check.py sets).
 Paths are relative to assets/minecraft/textures/ (a leading "assets/minecraft/textures/" is accepted too).
 """
 import io
@@ -46,6 +47,8 @@ def read_bytes(rel):
 	cached = CACHE / rel
 	if cached.is_file():
 		return cached.read_bytes()
+	if os.environ.get("FAITHFUL32_OFFLINE"):
+		return None
 	url = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/{PREFIX}{rel}"
 	try:
 		with urllib.request.urlopen(url, timeout=30) as r:
