@@ -134,6 +134,8 @@ What changed: the elytra's silhouette and its membrane's light and shade kept; a
 | `item/echo_sword.png` | `item/iron_sword.png` (grey shades recoloured to the echo shard palette, flecks and glints added) |
 | `item/echo_upgrade_smithing_template.png` | `item/netherite_upgrade_smithing_template.png` (recoloured to the echo shard palette) |
 | `gui/sprites/container/slot/echo_shard.png` | `item/echo_shard.png` (outline in slot grey) |
+| `item/echo_helmet.png`, `echo_chestplate.png`, `echo_leggings.png`, `echo_boots.png` | `item/diamond_helmet.png`, `diamond_chestplate.png`, `diamond_leggings.png`, `diamond_boots.png` (recoloured to the echo shard palette, flecks and glints added) |
+| `entity/equipment/humanoid/echo.png`, `entity/equipment/humanoid_leggings/echo.png` | `entity/equipment/humanoid/diamond.png`, `entity/equipment/humanoid_leggings/diamond.png` (recoloured to the echo shard palette, flecks and glints added) |
 
 What changed: the statue strips the outer silhouette outline onto its 3D front elevation with our own sculpted back and side tiles; Echo gear textures recolour Faithful 32x's sprites to the echo shard palette.
 

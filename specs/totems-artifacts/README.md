@@ -37,7 +37,8 @@ Previews (client test screenshots, still current): `docs/previews/totems/`
 - [Totem of Sifting](statues.md#totem-of-sifting-owner-2026-12-18-a-pretty-statue-for-now): decorative, dormant until the Sift; its statue stands pre-placed in The Beginning.
 - [Totem statue](statues.md): the one shared statue block, each statue's area effect, totem art, the Totem of Undying statue.
 - [Relic maps and relic vaults](relics.md): shreds, combined maps, cartographer trades, seeded vaults, crypt vaults, the rune panel that opens a vault.
-- [Echoes and the Unending charge](echoes.md): the Totem of Unending's cost and reward: ghostly copies of the carrier that vanish when stared at and come back behind them; a bar that pays for placed blocks.
+- [Echoes and the Unending charge](echoes.md): the Totem of Unending's cost and reward: ghostly copies of the carrier that vanish when stared at and come back behind them; a bar that pays for placed blocks; the Echo Sword and Echo Upgrade smithing template.
+- [Echo Armor](echo-armor.md): diamond armor upgraded with the Echo Upgrade template and an echo shard; echoes a share of hits back as true damage and pushes the wearer clear.
 - [The Chisel](chisel.md): carves vanilla's enchanting runes on any full block face; shaded in the block's texture, glowing white when powered or solved.
 - [The Beginning dimension](the-beginning.md): serene floating nexus dimension, 14-rune white gates, double-back dimension linking, Finality sanctuary, Totem of Unending, and Gem-Armored Apparitions.
 - [Links to other mods, moved pieces, tooling](independence.md): what this mod takes from the Bubba's mods it requires.

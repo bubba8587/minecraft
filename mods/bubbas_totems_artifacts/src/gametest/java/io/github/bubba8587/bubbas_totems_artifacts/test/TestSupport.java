@@ -51,6 +51,7 @@ final class TestSupport {
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
 		level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+		player.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
 		GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
 		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
 			if (level.getServer().getPlayerList().getPlayer(player.getUUID()) == player) {

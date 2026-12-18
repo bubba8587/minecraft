@@ -62,6 +62,7 @@ GENERATORS = [
 	(f"{TA}/make_chisel_textures.py", [], None),
 	(f"{TA}/make_echo_sword_textures.py", [], None),
 	(f"{TA}/make_echo_upgrade_textures.py", [], None),
+	(f"{TA}/make_echo_armor_textures.py", [], None),
 	("tools/warding-textures.py", [], None),
 	("tools/gem-textures.py", [], None),
 	("tools/tether-golem-textures.py", [], None),

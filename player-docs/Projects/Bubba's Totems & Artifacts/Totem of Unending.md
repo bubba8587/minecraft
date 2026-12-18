@@ -37,12 +37,12 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 ### Echoes
 
 - While carried anywhere in a survival or adventure player's inventory outside [[The Beginning]] (above Peaceful difficulty), the player's **Echoes** come for them every 45 to 75 seconds (up to 2 within 32 blocks).
-- An Echo is a ghostly copy of the player who carries the totem: their own skin, a copy of the armor they wore when it appeared (trims, enchantment shine and socketed gems included), and an Echo Sword made of echo shard (only for the look: it never drops). Its body is pale white and half see-through, glowing from within (by day a pale ghost, at night a glowing one), and it sheds soft white motes.
+- An Echo is a ghostly copy of the player who carries the totem: their own skin, a copy of the armor they wore when it appeared (trims, enchantment shine and socketed gems included), and an [[Echo Gear|Echo Sword]] made of echo shard (only for the look: it never drops). Its body is pale white and half see-through, glowing from within (by day a pale ghost, at night a glowing one), and it sheds soft white motes.
 - It creeps toward its player. **Look straight at it** and it freezes, then vanishes. A moment later it steps out right behind its player, with a low sigh you can hear at your back, and attacks. Once it is back, looking at it again changes nothing: turn and fight.
 - Only its own player's gaze makes it vanish. Friends see it plainly and can fight it; it never attacks anyone but its player. A hit while it is still creeping up makes it vanish too.
 - Left unwatched for 30 to 45 seconds, it vanishes and comes back behind its player anyway. If it can't reach its player for 12 seconds in a fight (up a pillar, across a gap), it vanishes and tries again from behind.
 - It only reappears somewhere its player can see and a mob could stand, never in water; a player swimming deep or flying high has a few seconds of peace before it gives up and fades.
-- Echoes are tough: 30 health plus whatever armor you wear, 9 damage a hit on Normal, and they shrug off half of any knockback. They don't burn in daylight, don't drown, take no fall damage, and Smite works on them.
+- Echoes are tough: 30 health plus whatever armor you wear, 9 damage a hit on Normal, and they shrug off half of any knockback. They resist ordinary physical hits (taking a third), take triple damage from an [[Echo Gear|Echo Sword]]'s echo strike, and Smite works on them. They don't burn in daylight, don't drown, and take no fall damage.
 - An Echo fades away if its player dies, leaves, changes dimension, switches to creative or spectator, or gets more than 48 blocks away. Echoes can't follow a player through a Beginning Portal.
 - Wards don't stop Echoes: a Totem of Warding, Warding statues and their walls don't hold, push or scare them, and fire doesn't keep them back. An Echo is your own ghost, not a monster from outside.
 - Slain by a player, an Echo drops 1 or 2 **echo shards** (no experience) and bursts into white wisps. The ghostly mobs of haunted camps drop nothing.
@@ -54,7 +54,7 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 - The totem waiting on Finality Island has an empty bar. Taking it calls the player's own Echo, right in front of them, facing them. It stands and watches. Staring doesn't make this one vanish.
 - Once the player moves more than 6 blocks from where they stood, or hits it, or 2 minutes pass, it attacks.
 - In [[The Beginning]] it never gives up: falling off and being blinked back to the plaza doesn't shake it, it steps back in behind you (or beside you, if there's no room behind) and fights on until it is slain or you leave The Beginning. It never vanishes.
-- This happens once per world.
+- Slain by a player, this Finality Echo drops the **[[Echo Gear|Echo Upgrade]]** smithing template (once per world).
 
 ### The Unending charge
 
@@ -64,6 +64,7 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 
 ## See also
 
+- [[Echo Gear]]
 - [[The Beginning]]
 - [[Totem of the Beginning]]
 - [[Totem of Keeping]]

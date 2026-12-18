@@ -13,6 +13,7 @@
 		"LevelChunkRunesMixin",
 		"LevelPrecipitationMixin",
 		"LivingEntityAccessor",
+		"LivingEntityEchoArmorMixin",
 		"LivingEntityUnendingMixin",
 		"MobAccessor",
 		"MobTickMixin",

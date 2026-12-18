@@ -59,6 +59,14 @@ side: client and server
 - A quiet, open-air floating nexus dimension entered through a 5×5 frame carved with 14 secret runes pieced together from rare weathered Ruined Beginning Gates.
 - Connects every dimension through standing pure-white rune gates once visited and doubled back to, and holds plinths for every [[Totem Statue]] plus the central Heart Altar for the [[Totem of the Beginning]].
 
+## Echo Gear
+
+*Main article: [[Echo Gear]]*
+
+- The **Echo Upgrade** smithing template (dropped by the Finality Echo) upgrades diamond swords and armor with an echo shard.
+- The **Echo Sword** repeats each hit half a second later through armor, pulling the target toward you and hitting Echoes especially hard.
+- **Echo Armor** echoes a share of incoming hits back as true damage and pushes the wearer farther away.
+
 ## Totem statues
 
 *Main article: [[Totem Statue]]*

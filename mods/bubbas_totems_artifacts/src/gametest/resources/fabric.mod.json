@@ -27,7 +27,8 @@
 			"io.github.bubba8587.bubbas_totems_artifacts.test.AdvancementGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.WeatheredGateGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.EchoGameTest",
-			"io.github.bubba8587.bubbas_totems_artifacts.test.EchoSwordGameTest"
+			"io.github.bubba8587.bubbas_totems_artifacts.test.EchoSwordGameTest",
+			"io.github.bubba8587.bubbas_totems_artifacts.test.EchoArmorGameTest"
 		],
 		"bubba-report-gametest": [
 			"io.github.bubba8587.bubbas_totems_artifacts.test.TotemsArtifactsReports",

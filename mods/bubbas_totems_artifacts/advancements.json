@@ -474,6 +474,36 @@
 			"parent": "the_beginning_finality",
 			"frame": "challenge",
 			"event": "unending_saved"
+		},
+		{
+			"id": "cool_kids",
+			"title": "Cool Kids",
+			"description": "Get a full set of Echo Armor. Now you're one of them",
+			"icon": "bubbas_totems_artifacts:echo_chestplate",
+			"parent": "the_beginning_finality",
+			"frame": "challenge",
+			"xp": 100,
+			"criteria": {
+				"echo_armor": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_totems_artifacts:echo_helmet"
+							},
+							{
+								"items": "bubbas_totems_artifacts:echo_chestplate"
+							},
+							{
+								"items": "bubbas_totems_artifacts:echo_leggings"
+							},
+							{
+								"items": "bubbas_totems_artifacts:echo_boots"
+							}
+						]
+					}
+				}
+			}
 		}
 	]
 }

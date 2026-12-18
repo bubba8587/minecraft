@@ -36,8 +36,9 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 | **Across the Void** | Double back to the Nether or the End, carve its fourteen-rune gate, and link it to The Beginning | goal | — | `gilded_blackstone` | The Space Before |
 | **And So It Begins** | Link every dimension, set every Totem Statue on its plinth, and crown the Heart Altar with the Totem of the Beginning | challenge | 200 | `totem_of_unending` | Across the Void |
 | **The Far Shore** | Be pulled back to The Beginning by a Totem of Unending instead of dying | challenge | — | `totem_of_unending` | And So It Begins |
+| **Cool Kids** | Get a full set of Echo Armor. Now you're one of them | challenge | 100 | `echo_chestplate` | And So It Begins |
 
-<details><summary>Triggers (Totems & Artifacts — 27 total: 10 V, 17 C; 3 cross-mod)</summary>
+<details><summary>Triggers (Totems & Artifacts — 28 total: 11 V, 17 C; 3 cross-mod)</summary>
 
 - `root`: **V** `inventory_changed`, any of the Grave Talisman and the eleven totems
 - `grave_talisman`: **V** `inventory_changed` `grave_talisman` (its glow is worked out on the client only, so the server can't see it light up)
@@ -49,6 +50,7 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 - `grand_vault`: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_grand`
 - `crypt_vault` *(cross-mod: Reworked Mobs)*: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_crypt`
 - `all_totems`: **V** `inventory_changed` (one criterion per totem, all 11 required)
+- `cool_kids`: **V** `inventory_changed` (`echo_helmet`, `echo_chestplate`, `echo_leggings`, `echo_boots`, all 4 required)
 - `keeping`: **C** `keeping_saved` (`Keeping`, on the kept respawn)
 - `seeking`: **C** `seeking_found` (`TotemOfSeekingItem.update`, on arrival)
 - `seeking_map`: **C** `seeking_map_started` (`SeekingMap.insert`, when a map is slipped into a Seeking statue)

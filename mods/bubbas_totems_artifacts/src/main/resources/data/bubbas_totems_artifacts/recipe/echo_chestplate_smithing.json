@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:smithing_transform",
+	"addition": "minecraft:echo_shard",
+	"base": "minecraft:diamond_chestplate",
+	"result": {
+		"id": "bubbas_totems_artifacts:echo_chestplate"
+	},
+	"template": "bubbas_totems_artifacts:echo_upgrade_smithing_template"
+}

@@ -1,0 +1,44 @@
+{
+  "parent": "bubbas_totems_artifacts:the_beginning_finality",
+  "criteria": {
+    "echo_armor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_totems_artifacts:echo_helmet"
+          },
+          {
+            "items": "bubbas_totems_artifacts:echo_chestplate"
+          },
+          {
+            "items": "bubbas_totems_artifacts:echo_leggings"
+          },
+          {
+            "items": "bubbas_totems_artifacts:echo_boots"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:echo_chestplate"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.cool_kids.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.cool_kids.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "echo_armor"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

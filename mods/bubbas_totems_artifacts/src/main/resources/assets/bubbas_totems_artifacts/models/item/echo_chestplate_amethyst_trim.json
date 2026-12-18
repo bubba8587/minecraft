@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "bubbas_totems_artifacts:item/echo_chestplate",
+		"layer1": "minecraft:trims/items/chestplate_trim_amethyst"
+	}
+}

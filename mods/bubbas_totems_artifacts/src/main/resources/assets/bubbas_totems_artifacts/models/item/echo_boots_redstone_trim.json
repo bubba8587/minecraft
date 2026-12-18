@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "bubbas_totems_artifacts:item/echo_boots",
+		"layer1": "minecraft:trims/items/boots_trim_redstone"
+	}
+}

@@ -80,6 +80,7 @@ public final class TheBeginning {
 		// Echoes (EchoSpawner): the entity type, old Apparitions dissolving, ghostly kills charging the totem
 		EchoSpawner.initialize();
 		EchoStrike.initialize();
+		EchoArmor.initialize();
 
 		// Per-world tick: self-healing, void rescue, the SIFT title and the Finality Echo in The Beginning, temporary portal expiry, Echo spawns
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {

@@ -5,8 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoArmorTuning;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoDamage;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoEntity;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoMind;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoReturn;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSpawner;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoTuning;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
@@ -14,13 +17,19 @@ import io.github.bubba8587.shared.test.MobTrace;
 import io.github.bubba8587.shared.test.Report;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
-/** Echo reports (`python3 tools/report.py totems echoStare`, `echoStareCone`). */
+/** Echo reports (`python3 tools/report.py totems echoStare`, `echoStareCone`, `echoGear`). */
 public class EchoReports {
 	/** The stare cone next to the Enderman's, by distance. */
 	@GameTest(maxTicks = 20)
@@ -37,6 +46,54 @@ public class EchoReports {
 		}
 		report.table(List.of("Blocks away", "Echo (degrees)", "Enderman (degrees)", "Echo (blocks off its body)", "Enderman (blocks off)"), rows);
 		report.write();
+		helper.succeed();
+	}
+
+	/** Echo Sword and Echo Armor next to vanilla diamond/netherite gear, Thorns III, and knockback. */
+	@GameTest(maxTicks = 20)
+	public void echoGear(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		DamageSource src = level.damageSources().generic();
+		LivingEntity dummy = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+		Report report = Report.named("totems-echo-gear");
+		report.line("Echo Sword (base 7, echo 1/3 as true damage after 10 ticks) vs Diamond Sword (7) and Netherite Sword (8), full-strength unenchanted swings.");
+		report.blank();
+		record Target(String name, double hp, float armor, float toughness, boolean isEcho) {}
+		List<Target> targets = List.of(
+				new Target("Zombie", 20.0, 2.0F, 0.0F, false),
+				new Target("Vindicator (full diamond)", 24.0, 20.0F, 8.0F, false),
+				new Target("Echo (bare)", EchoTuning.HEALTH, 0.0F, 0.0F, true),
+				new Target("Echo (full diamond)", EchoTuning.HEALTH, 20.0F, 8.0F, true),
+				new Target("Echo (full netherite)", EchoTuning.HEALTH, 20.0F, 12.0F, true));
+		List<List<String>> swordRows = new ArrayList<>();
+		for (Target t : targets) {
+			float diaAfter = CombatRules.getDamageAfterAbsorb(dummy, 7.0F, src, t.armor(), t.toughness());
+			float nethAfter = CombatRules.getDamageAfterAbsorb(dummy, 8.0F, src, t.armor(), t.toughness());
+			int diaHits = EchoDamage.hitsToKill(t.hp(), diaAfter, 7.0F, t.isEcho(), false);
+			int nethHits = EchoDamage.hitsToKill(t.hp(), nethAfter, 8.0F, t.isEcho(), false);
+			int echoHits = EchoDamage.hitsToKill(t.hp(), diaAfter, 7.0F, t.isEcho(), true);
+			swordRows.add(List.of(t.name(), Report.num(t.hp()), Report.num(t.armor()) + " / " + Report.num(t.toughness()),
+					String.valueOf(diaHits), String.valueOf(nethHits), String.valueOf(echoHits)));
+		}
+		report.table(List.of("Target", "HP", "Armor / Toughness", "Diamond", "Netherite", "Echo Sword"), swordRows);
+		report.blank();
+		report.line("Echo Armor (diamond stats, 0 knockback resistance, cap " + Report.num(EchoArmorTuning.MAX_RETURN) + " player / "
+				+ Report.num(EchoArmorTuning.MAX_RETURN_NON_PLAYER) + " non-player) vs Thorns III (full set avg ~1.5 dmg/hit, costs durability) and vanilla knockback (0.4 bare, 0.7 KB I, 1.2 KB II).");
+		report.blank();
+		List<List<String>> armorRows = new ArrayList<>();
+		for (int pieces = 0; pieces <= EchoArmorTuning.FULL_SET; pieces++) {
+			double kb = 0.4 + EchoReturn.extraKnockback(pieces);
+			armorRows.add(List.of(String.valueOf(pieces),
+					String.format(Locale.ROOT, "%.1f%%", EchoReturn.share(pieces) * 100.0),
+					String.format(Locale.ROOT, "%.2f", EchoReturn.returned(3.0F, pieces, true)),
+					String.format(Locale.ROOT, "%.2f", EchoReturn.returned(9.0F, pieces, true)),
+					String.format(Locale.ROOT, "%.2f", EchoReturn.returned(13.0F, pieces, true)),
+					String.format(Locale.ROOT, "%.2f", EchoReturn.returned(50.0F, pieces, true)),
+					String.format(Locale.ROOT, "%.2f", kb)));
+		}
+		report.table(List.of("Pieces", "Return %", "Zombie (3)", "Echo (9)", "Vindicator (13)", "Mace (50)", "Wearer push"), armorRows);
+		report.write();
+		dummy.discard();
 		helper.succeed();
 	}
 

@@ -36,6 +36,10 @@ public final class ModCreativeTabs {
 						output.accept(ModItems.CHISEL);
 						output.accept(ModItems.ECHO_SWORD);
 						output.accept(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE);
+						output.accept(ModItems.ECHO_HELMET);
+						output.accept(ModItems.ECHO_CHESTPLATE);
+						output.accept(ModItems.ECHO_LEGGINGS);
+						output.accept(ModItems.ECHO_BOOTS);
 					})
 					.build());
 

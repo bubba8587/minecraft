@@ -89,6 +89,13 @@ public final class ModItems {
 	public static final Item ECHO_UPGRADE_SMITHING_TEMPLATE = registerNew("echo_upgrade_smithing_template",
 			io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoUpgradeTemplate::create, new Item.Properties().rarity(Rarity.UNCOMMON));
 
+	// Echo Armour (thebeginning/EchoArmor): diamond armour smithed with echo shard; echoes hits back and pushes the wearer clear.
+
+	public static final Item ECHO_HELMET = registerNew("echo_helmet", Item::new, echoArmor(net.minecraft.world.item.equipment.ArmorType.HELMET));
+	public static final Item ECHO_CHESTPLATE = registerNew("echo_chestplate", Item::new, echoArmor(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE));
+	public static final Item ECHO_LEGGINGS = registerNew("echo_leggings", Item::new, echoArmor(net.minecraft.world.item.equipment.ArmorType.LEGGINGS));
+	public static final Item ECHO_BOOTS = registerNew("echo_boots", Item::new, echoArmor(net.minecraft.world.item.equipment.ArmorType.BOOTS));
+
 	private ModItems() {
 	}
 
@@ -99,6 +106,10 @@ public final class ModItems {
 		// lookup of an id that isn't registered falls back to its alias).
 		BuiltInRegistries.ITEM.addAlias(Identifier.fromNamespaceAndPath(OLD_NAMESPACE, name), key.identifier());
 		return item;
+	}
+
+	private static Item.Properties echoArmor(net.minecraft.world.item.equipment.ArmorType type) {
+		return new Item.Properties().humanoidArmor(io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoArmor.MATERIAL, type).rarity(Rarity.UNCOMMON);
 	}
 
 	private static Item.Properties totem() {

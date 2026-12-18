@@ -1,0 +1,32 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_echo_upgrade_smithing_template": {
+			"conditions": {
+				"items": [
+					{
+						"items": "bubbas_totems_artifacts:echo_upgrade_smithing_template"
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		},
+		"has_the_recipe": {
+			"conditions": {
+				"recipes": "bubbas_totems_artifacts:echo_chestplate_smithing"
+			},
+			"trigger": "minecraft:recipe_unlocked"
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_echo_upgrade_smithing_template"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"bubbas_totems_artifacts:echo_chestplate_smithing"
+		]
+	}
+}

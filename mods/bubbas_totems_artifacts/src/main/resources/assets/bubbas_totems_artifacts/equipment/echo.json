@@ -1,0 +1,19 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "bubbas_totems_artifacts:echo"
+			}
+		],
+		"humanoid_baby": [
+			{
+				"texture": "bubbas_totems_artifacts:echo"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "bubbas_totems_artifacts:echo"
+			}
+		]
+	}
+}

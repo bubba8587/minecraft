@@ -1,5 +1,6 @@
 {
-  "values": [
-    "bubbas_totems_artifacts:echo_strike"
-  ]
+	"values": [
+		"bubbas_totems_artifacts:echo_strike",
+		"bubbas_totems_artifacts:echo_return"
+	]
 }

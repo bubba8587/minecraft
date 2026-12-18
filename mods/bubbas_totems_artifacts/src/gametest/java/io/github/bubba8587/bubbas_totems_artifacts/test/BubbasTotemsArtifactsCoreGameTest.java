@@ -30,6 +30,12 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new EchoSwordGameTest().echoStrikeFollowsThroughArmourAndPulls(helper);
 	}
 
+	/** Echo Armor: a full set echoes a third back as true damage and pushes the wearer clear. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void fullSetEchoesAThirdAndPushesTheWearerAway(GameTestHelper helper) {
+		new EchoArmorGameTest().fullSetEchoesAThirdAndPushesTheWearerAway(helper);
+	}
+
 	@GameTest
 	public void sneakPlacesStatueAndBreakingGivesTotemBack(GameTestHelper helper) {
 		new TotemStatueGameTest().sneakPlacesStatueAndBreakingGivesTotemBack(helper);
