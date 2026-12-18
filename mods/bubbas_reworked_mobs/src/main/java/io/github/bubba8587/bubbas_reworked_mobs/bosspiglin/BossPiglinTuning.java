@@ -93,6 +93,8 @@ public final class BossPiglinTuning {
 
 	/** While fleeing, a player (not creative or spectator) this near, seen or not, sets it running. */
 	public static final float FLEE_DISTANCE = 16.0F;
+	/** Players this near when he starts to flee are told of it (the field guide's page). */
+	public static final double FLED_WITNESS_RADIUS = 32.0;
 	/** Fleeing: spots this far (blocks) round him in this many directions are scored; only spots at least FLEE_MIN_GAIN farther from the player count, best first, FLEE_PATH_TRIES paths at most. */
 	public static final double FLEE_STEP = 12.0;
 	public static final int FLEE_DIRECTIONS = 16;

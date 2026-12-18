@@ -1,0 +1,56 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${version}",
+	"name": "Bubba's Field Guide",
+	"description": "A field guide you find page by page: open it from the pause menu, and each page unlocks the first time you meet what it shows.",
+	"authors": [
+		"bubba8587"
+	],
+	"license": "MIT",
+	"contact": {
+		"homepage": "https://github.com/bubba8587/minecraft",
+		"sources": "https://github.com/bubba8587/minecraft",
+		"issues": "https://github.com/bubba8587/minecraft/issues"
+	},
+	"icon": "assets/bubbas_field_guide/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"io.github.bubba8587.bubbas_field_guide.BubbasFieldGuide"
+		],
+		"client": [
+			"io.github.bubba8587.bubbas_field_guide.client.BubbasFieldGuideClient"
+		]
+	},
+	"mixins": [
+		"bubbas_field_guide.mixins.json",
+		{
+			"config": "bubbas_field_guide.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "${minecraft_dependency}",
+		"java": ">=${java_version}",
+		"fabric-api": "*",
+		"bubbas_extra_recipes": "*",
+		"bubbas_infused_gems": "*",
+		"bubbas_reworked_beacons": "*",
+		"bubbas_reworked_mining": "*",
+		"bubbas_reworked_mobs": "*",
+		"bubbas_totems_artifacts": "*",
+		"bubbas_wanderings": "*",
+		"bubbas_world_tweaks": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"parent": {
+				"id": "bubbas_mods",
+				"name": "Bubba's Mods",
+				"description": "Mods by bubba8587: reworked mobs, beacons and mining, totems and artifacts, infused gems and more."
+			}
+		}
+	}
+}

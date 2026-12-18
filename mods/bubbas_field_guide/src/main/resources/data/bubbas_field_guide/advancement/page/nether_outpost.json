@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "outpost": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bubbas_reworked_mobs:nether_outpost"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "outpost"
+    ]
+  ]
+}

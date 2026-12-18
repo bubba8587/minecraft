@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "boss_piglin_fled": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "boss_piglin_fled"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "boss_piglin_fled"
+    ]
+  ]
+}

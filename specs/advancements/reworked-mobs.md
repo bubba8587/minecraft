@@ -119,3 +119,10 @@ Source: `mods/bubbas_reworked_mobs/advancements.json` (`python3 tools/advancemen
 - `wild/trader_post`: **V** `villager_trade` with a `wandering_trader`, player `location` inside `bubbas_reworked_mobs:trader_post`
 
 </details>
+
+## Events for the Field Guide
+
+Fired on the same `bubbas_reworked_mobs:event` trigger with no advancement of ours; Bubba's Field Guide's criteria-only advancements listen for them ([the Field Guide spec](../field-guide-mod.md#unlocks)):
+- `sleeper_stirred`: a sleeper's warning groan (`SleeperListener.stir`), to players within `UndeadTuning.STIR_WITNESS_RADIUS` (16, the groan's reach).
+- `sleeper_woken`: a sleeper breaks out (`SleeperWaking.wake`), same radius.
+- `boss_piglin_fled`: the Boss Piglin turns to flee for any reason (`BossPiglin.entered`), to players within `BossPiglinTuning.FLED_WITNESS_RADIUS` (32).

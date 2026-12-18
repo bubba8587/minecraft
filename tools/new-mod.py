@@ -79,7 +79,7 @@ def main(argv):
         "icon": f"assets/{modid}/icon.png", "environment": "*",
         "entrypoints": {"main": [f"{pkg}.{cls}"], "client": [f"{pkg}.client.{cls}Client"]},
         "mixins": [f"{modid}.mixins.json", {"config": f"{modid}.client.mixins.json", "environment": "client"}],
-        "depends": {"fabricloader": ">=${loader_version}", "minecraft": "~${minecraft_version}",
+        "depends": {"fabricloader": ">=${loader_version}", "minecraft": "${minecraft_dependency}",
                     "java": ">=${java_version}", "fabric-api": "*"},
         "custom": {"modmenu": {"parent": MODMENU_PARENT}},
     }

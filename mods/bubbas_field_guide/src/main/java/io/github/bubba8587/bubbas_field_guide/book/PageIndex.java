@@ -1,0 +1,87 @@
+package io.github.bubba8587.bubbas_field_guide.book;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.function.Predicate;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.resources.Identifier;
+
+/**
+ * The book's pages: art and running order from {@code field_guide/pages.json} (written by tools/posters/book.py
+ * export-mod), unlocks from {@code field_guide/unlocks.json} (specs/field-guide-mod.md).
+ */
+public record PageIndex(int pageWidth, int pageHeight, int lockedPaper, int lockedInk, Map<Integer, Page> pages) {
+	public static final String PAGES = "/assets/bubbas_field_guide/field_guide/pages.json";
+	public static final String UNLOCKS = "/assets/bubbas_field_guide/field_guide/unlocks.json";
+
+	/** One page: its number, art, subject and what unlocks it. */
+	public record Page(int number, Identifier texture, String subject, String what, String unlockText, Unlock unlock) {
+	}
+
+	/** Loads both files from the mod's own resources. */
+	public static PageIndex load() {
+		return parse(read(PAGES), read(UNLOCKS));
+	}
+
+	public static PageIndex parse(JsonObject pages, JsonObject unlocks) {
+		JsonObject byPage = unlocks.getAsJsonObject("pages");
+		Map<Integer, Page> out = new LinkedHashMap<>();
+		for (JsonElement e : pages.getAsJsonArray("pages")) {
+			JsonObject p = e.getAsJsonObject();
+			int number = p.get("page").getAsInt();
+			JsonElement unlock = byPage.get(Integer.toString(number));
+			if (unlock == null) {
+				throw new IllegalStateException("page " + number + " has no unlock in unlocks.json");
+			}
+			out.put(number, new Page(number, Identifier.parse(p.get("texture").getAsString()), p.get("subject").getAsString(),
+					p.get("what").getAsString(), p.get("unlock").getAsString(), Unlock.parse(unlock)));
+		}
+		JsonObject locked = pages.getAsJsonObject("locked");
+		var size = pages.getAsJsonArray("page_size");
+		return new PageIndex(size.get(0).getAsInt(), size.get(1).getAsInt(), colour(locked.get("paper").getAsString()),
+				colour(locked.get("ink").getAsString()), Collections.unmodifiableMap(out));
+	}
+
+	/** The left page number of every spread with at least one page, in order: a spread is an even page and the odd one after. */
+	public List<Integer> spreads() {
+		TreeSet<Integer> lefts = new TreeSet<>();
+		for (int n : this.pages.keySet()) {
+			lefts.add(n - Math.floorMod(n, 2));
+		}
+		return new ArrayList<>(lefts);
+	}
+
+	/** Pages this player has, by the advancements they've done. */
+	public List<Integer> unlocked(Predicate<Identifier> done) {
+		return this.pages.values().stream().filter(p -> p.unlock().unlocked(done)).map(Page::number).toList();
+	}
+
+	private static int colour(String hex) {
+		return 0xFF000000 | Integer.parseInt(hex.substring(1), 16);
+	}
+
+	private static JsonObject read(String path) {
+		try (InputStream in = PageIndex.class.getResourceAsStream(path)) {
+			if (in == null) {
+				throw new IllegalStateException("missing " + path);
+			}
+			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+				return JsonParser.parseReader(reader).getAsJsonObject();
+			}
+		} catch (IOException e) {
+			throw new IllegalStateException(path, e);
+		}
+	}
+}

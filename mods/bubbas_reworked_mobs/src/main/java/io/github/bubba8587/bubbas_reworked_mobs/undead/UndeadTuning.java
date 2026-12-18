@@ -55,6 +55,8 @@ public final class UndeadTuning {
 	public static final float WAKE_THRESHOLD = 100.0F;
 	/** Crossing this (upward) makes a sleeper groan quietly: the player's warning. */
 	public static final float STIR_THRESHOLD = 50.0F;
+	/** Players this near a sleeper that groans or wakes are told of it (the field guide's pages): a quiet sound's 16-block reach. */
+	public static final double STIR_WITNESS_RADIUS = 16.0;
 	/** Points lost per tick (10 a second: a half-disturbed sleeper settles in 5 s, a nearly woken one in 10 s). */
 	public static final float DISTURBANCE_DECAY_PER_TICK = 0.5F;
 	/** Noise counts in full this close ... */

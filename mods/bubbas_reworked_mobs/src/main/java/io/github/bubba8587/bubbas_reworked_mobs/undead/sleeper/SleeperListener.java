@@ -135,6 +135,8 @@ public final class SleeperListener implements GameEventListener {
 	private void stir(ServerLevel level, BlockPos pos) {
 		if (sleeper.getBlockState().getBlock() instanceof SleeperBlock block) {
 			level.playSound(null, pos, block.variant().stirSound(), SoundSource.HOSTILE, 0.35F, 0.6F + level.getRandom().nextFloat() * 0.1F);
+			io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardNear(level, Vec3.atCenterOf(pos), UndeadTuning.STIR_WITNESS_RADIUS,
+					"sleeper_stirred");
 		}
 	}
 

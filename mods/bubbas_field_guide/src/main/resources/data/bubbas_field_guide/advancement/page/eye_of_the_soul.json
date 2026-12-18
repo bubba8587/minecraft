@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "eye": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bubbas_reworked_mobs:eye_of_the_soul"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "eye"
+    ]
+  ]
+}

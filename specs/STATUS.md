@@ -227,6 +227,12 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: Totems & Artifacts, Reworked Mobs and Infused Gems as dependencies (B22 oneModSet): rune patterns, the Explorer's relic map shred, trader post arrivals, the flagpole's resting dead, the Apothecary's gem trade ([§](wanderings/README.md#compatibility))
 - dropped: item frames, target blocks, polished stone in caves, flower counting or breaking in order, a treeline gap, desert wells, abandoned camps, a ring around a giant mushroom, waterfall plunges, anything in the Nether ([§](wanderings/README.md#kinds-still-to-build))
 
+## Bubba's Field Guide ([spec](field-guide-mod.md))
+- built: red book button on the pause menu, left of Advancements ([§](field-guide-mod.md#pause-button))
+- built: the book screen, a spread of the real page art, crisp at its own size, page turning ([§](field-guide-mod.md#the-book-screen))
+- built: page art exported from the field guide's spreads, 50 pages, 13.8 MB ([§](field-guide-mod.md#page-art))
+- built: pages unlock from advancements, 11 new criteria-only ones and 3 new Reworked Mobs events ([§](field-guide-mod.md#unlocks))
+
 ## Repo
 - built: every project is on Minecraft 26.4 ([§](build.md))
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))

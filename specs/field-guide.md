@@ -1,7 +1,7 @@
 <!-- dte:A3 -->
 # The field guide as a book (spec)
 
-**Status: designed** (2026-12-17; the agent's design from the owner's direction: "design the whole book at a meta level, then fit each spread into it"). How a single spread is drawn lives in [posters.md](posters.md#field-guides-toolspostersguidespy); this file is the book above the spreads: what order the pages come in, how each page opens, and how pages lead to each other.
+**Status: designed** (2026-12-17; in game as Bubba's Field Guide since 2026-12-18; the agent's design from the owner's direction: "design the whole book at a meta level, then fit each spread into it"). How a single spread is drawn lives in [posters.md](posters.md#field-guides-toolspostersguidespy); this file is the book above the spreads: what order the pages come in, how each page opens, and how pages lead to each other.
 
 ## What the book is for
 
@@ -11,12 +11,71 @@ TUNIC's manual is read out of order. You find pages one at a time, a thing half 
 - **A guide to the world, not to a modpack** (owner). The book never says what a mod changed; it explores the world as it now is. Our mods are vanilla-esque, so a little vanilla belongs where it is highly relevant (a Deepsea Fortress set beside a Nether Fortress, plain fire beside soul fire), sparingly and never as filler.
 - **Missing pages stay missing.** A page planned here and not yet made is left out of the printed book, as TUNIC's pages are before you find them; links to it still point at its number.
 
-## Later: an in-game book (owner)
+## In-game book
 
-The book will become an in-game book whose pages unlock with advancements; nothing of that is built now, but the design holds to it:
+Built as its own mod, Bubba's Field Guide ([field-guide-mod.md](field-guide-mod.md): the pause button, the screen, the page export, how unlocks work). A red book left of Advancements on the pause menu opens the book on a spread of the real page art; a page shows once its unlock is earned and is blank paper with its number until then. Pages come from `python3 tools/posters/book.py export-mod`, so a page re-rendered here reaches the game on the next export. The design holds to it:
 - **Each page stands alone.** A spread may show with one page unlocked and its neighbour still blank, so no page depends on the page facing it to make sense, and a title across the gutter is drawn so either half still reads.
 - **A link's half is the locked view.** Before its partner unlocks, a page's half of a link (the fog, the "?", the arrow box to a page you don't have) is all you know, which is how the book should feel.
-- **Unlocks follow play.** Each page names in the running order what it is about, so its advancement can be the first meeting with that thing (finding a crypt, holding a relic shred, seeing a Soulfire Blaze); the advancements themselves are chosen when the book goes in game (`specs/advancements.md`).
+- **Unlocks follow play.** Each page's unlock in the running order is the first meeting with that thing (finding a crypt, holding a relic shred, seeing a Soulfire Blaze); the advancements that stand for it are below, our own where one fits, else a criteria-only one in the Field Guide mod (`specs/advancements.md`). The front pages and the memo are always open; the Beginning's pages need its own gate and Finality, so they come last.
+
+What opens each page (`python3 tools/report.py bubbas_field_guide pages`; any one listed opens it, unless a count is given; a backticked id is a criteria-only advancement of the Field Guide's):
+
+<!-- report:bubbas_field_guide-pages -->
+Each page of the in-game book and what opens it (any one listed, unless a count is given).
+
+| Page | What | Running order says | Opened by |
+|---|---|---|---|
+| 2 | Contents | opening the book | always |
+| 3 | Old book: the sanctuary from above | finding the Beginning or the End | always |
+| 4 | Wander: sites | first Wander site solved | "Off the Beaten Path" |
+| 5 | Wander: visitors, Wanderite | meeting a Wandering Visitor | `bubbas_field_guide:page/wandering_visitor` |
+| 6 | Monster camps | first monster camp seen | "Unhappy Campers" |
+| 7 | Trader posts | a trader post with a visitor | "Open for Business" |
+| 8 | Creepers | first watcher creeper | "Peekaboo" |
+| 9 | Drowned | first drowned grab | "Ankle Biter" |
+| 10 | The Sleeping Dead | first sleeper heard stirring | `bubbas_field_guide:page/sleeper_stirred` |
+| 11 | The Sleeping Dead | first sleeper woken | `bubbas_field_guide:page/sleeper_woken`, "Rude Awakening" |
+| 12 | Graveyards: crypt yards | first crypt yard | "Here Lies Nobody" |
+| 13 | Crypts, the crypt vault in fog | first noble crypt | "Old Money", "Skeletons in the Closet" |
+| 14 | Relic Vaults: maps | first relic map shred | "Scrap Paper" |
+| 15 | Relic Vaults: the room | first relic vault opened | "Dig Here" |
+| 16 | Spiders | first spider nest | "Drop In Anytime", "Walk Into My Parlour" |
+| 17 | Slime geodes | first slime geode | "Ooze There?" |
+| 18 | Endermen and cairns | first cairn | "Purple Patch" |
+| 19 | Endermen and cairns | first cairn trade | "No Refunds" |
+| 20 | Ancient Fabricators | first Fabricator seen | "Some Assembly Required" |
+| 21 | Ancient Fabricators | its secrets found | "Express Elevator", "Factory Reset", "Hostile Takeover", "Quality Control" |
+| 22 | Amethyst Golem | first Amethyst Golem | `bubbas_field_guide:page/amethyst_golem` |
+| 23 | Amethyst Golem | first song sung back | "Play It Again" |
+| 24 | Stoker Golem | first Stoker Golem | `bubbas_field_guide:page/stoker_golem` |
+| 25 | Stoker Golem | first furnace it works | "Keep the Home Fires Burning" |
+| 26 | Scuttler Golem | first Scuttler Golem | `bubbas_field_guide:page/scuttler_golem` |
+| 27 | Scuttler Golem | first barrel carried | "Roll Out the Barrel" |
+| 28 | Tether Golem | first Tether Golem | "Lifeline" |
+| 29 | Tether Golem | first trip home on its line | "Cable Car" |
+| 30 | Boss Piglin | first Nether outpost | `bubbas_field_guide:page/nether_outpost` |
+| 31 | Boss Piglin | the Boss Piglin flees | `bubbas_field_guide:page/boss_piglin_fled`, "Hogwash" |
+| 32 | Wither Captain | first Wither Captain seen | `bubbas_field_guide:page/wither_captain_met` |
+| 33 | Wither Captain | first Wither Captain killed | "Chain of Command" |
+| 34 | Soulfire | first soul burning | `bubbas_field_guide:page/soul_burned` |
+| 35 | Soulfire | first Eye of the Soul or Soulguard | `bubbas_field_guide:page/eye_of_the_soul`, "Blue Flame" |
+| 36 | Lava fishing | first lava catch | "Hot Catch" |
+| 37 | Soulfire Lava | first Soulfire Lava catch | "Bad to the Bone", "Soul Searching" |
+| 38 | Totems & Artifacts | first totem or artifact | "Totems & Artifacts" |
+| 39 | Totems & Artifacts | first statue set down | "Strike a Pose", "Idol Hands" |
+| 40 | Infused Gems | first gem | "Infused Gems" |
+| 41 | Infused Gems | first gem set in gear | "Set in Stone" |
+| 42 | Beacons | first beacon payload | "Slot Machine" |
+| 43 | Mining | first rare find in stone | "Lucky Strike" |
+| 44 | The Beginning | first Beginning Gate entered | "The Space Before" |
+| 45 | Finality & Unending | Finality unlocked | "And So It Begins" |
+| 46 | Hidden Secrets | a secret found | "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
+| 47 | Hidden Secrets | five secrets found | 5 of: "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
+| 48 | Seen It All | first Wander site | "Off the Beaten Path" |
+| 49 | The 64 relic names | first relic name | "Scrap Paper" |
+| 50 | Memo | always | always |
+| 51 | Memo |  | always |
+<!-- /report:bubbas_field_guide-pages -->
 
 ## Running order
 
@@ -78,6 +137,6 @@ The Beginning is the book's Far Shore: met at the very start, understood only at
 
 ## How it's built
 
-- `tools/posters/book.py`: the running order, page numbers and unlocks (above), `flatplan` and `states`; outputs in gitignored `build/posters/book/`, overwritten each run.
+- `tools/posters/book.py`: the running order, page numbers and unlocks (above), `flatplan` and `states`; outputs in gitignored `build/posters/book/`, overwritten each run. `export-mod` writes the pages into the Field Guide mod (`specs/field-guide-mod.md` "Page art").
 - `tools/posters/links.py`: the link registry and its check, run by `guides.py --links`.
 - Subject modules keep building their own two pages with `guidekit.py`, and name the links they draw in `LINKS = {"<id>": "<partner subject>"}`. The kit is not bent to fit the book: openings that only the book needs are drawn in the subject's module or in book-level helpers, never by changing what the kit's existing pieces do.

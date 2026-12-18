@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "burned": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": [
+                  "bubbas_reworked_mobs:soul_fire",
+                  "bubbas_reworked_mobs:soul_campfire",
+                  "bubbas_reworked_mobs:soul_burn",
+                  "bubbas_reworked_mobs:soul_lava"
+                ],
+                "expected": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "burned"
+    ]
+  ]
+}

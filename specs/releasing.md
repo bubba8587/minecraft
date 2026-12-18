@@ -54,8 +54,9 @@ Our mods require each other (B22 oneModSet: one set, separate projects only for 
 - **Extra Recipes, World Tweaks, Reworked Mobs, Infused Gems and Totems & Artifacts require each other in a loop** (World Tweaks and Extra Recipes need each other; World Tweaks needs Reworked Mobs, which needs Infused Gems and Totems & Artifacts, which need World Tweaks and Reworked Mobs back). None can ship before the others: they are one wave.
 - **Reworked Beacons** requires none of ours, and the loop requires it.
 - **Reworked Mining** and **Wander** require the loop and are required by nothing.
+- **Field Guide** requires every other mod (its pages are about all of them) and is required by nothing: it ships with or after the last of them.
 
-So: Reworked Beacons can go alone first, to prove the pipeline; then the five linked mods together (which also needs Reworked Beacons' project); then Reworked Mining and Wander, in any order. Every mod in a wave has to meet B14 for Modrinth: if one of the five can't yet, none of them goes to Modrinth, and the wave goes to GitHub Releases only. If `depends` changes, recompute the waves from the `bubbas_*` entries of each `fabric.mod.json`.
+So: Reworked Beacons can go alone first, to prove the pipeline; then the five linked mods together (which also needs Reworked Beacons' project); then Reworked Mining and Wander, in any order; the Field Guide last. Every mod in a wave has to meet B14 for Modrinth: if one of the five can't yet, none of them goes to Modrinth, and the wave goes to GitHub Releases only. If `depends` changes, recompute the waves from the `bubbas_*` entries of each `fabric.mod.json`.
 
 ## Release prep: page drafts (2026-11-25)
 

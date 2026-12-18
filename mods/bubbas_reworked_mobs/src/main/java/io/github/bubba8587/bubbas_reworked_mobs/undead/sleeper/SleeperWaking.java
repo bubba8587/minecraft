@@ -66,6 +66,8 @@ public final class SleeperWaking {
 			return null;
 		}
 		SleeperBreakout.breakOut(level, pos, block.variant());
+		io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardNear(level, Vec3.atCenterOf(pos), UndeadTuning.STIR_WITNESS_RADIUS,
+				"sleeper_woken");
 		LootGrabbing.grabOnWake(level, mob); // empty-handed: a weapon within reach, else anything (loot/LootGrabbing)
 		NonNullList<ItemStack> unused = sleeper.takeAllGear(); // the mob has it now; keep it from dropping as the block goes
 		unused.clear();

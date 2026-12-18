@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "sleeper_woken": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "sleeper_woken"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sleeper_woken"
+    ]
+  ]
+}

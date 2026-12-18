@@ -379,6 +379,10 @@ public class BossPiglin extends AbstractPiglin {
 				this.aim(null);
 				this.getNavigation().stop();
 				this.makeSound(SoundEvents.PIGLIN_RETREAT);
+				if (this.level() instanceof ServerLevel level) {
+					io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardNear(level, this.position(),
+							BossPiglinTuning.FLED_WITNESS_RADIUS, "boss_piglin_fled");
+				}
 			}
 			case WARDED -> {
 				if (wasSeated) {

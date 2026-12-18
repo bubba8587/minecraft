@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "bubbas_field_guide-test",
+	"version": "1.0.0",
+	"name": "Bubba's Field Guide Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"io.github.bubba8587.bubbas_field_guide.test.BubbasFieldGuideCoreGameTest"
+		],
+		"bubba-milestone-gametest": [
+			"io.github.bubba8587.bubbas_field_guide.test.UnlockGameTest"
+		],
+		"bubba-report-gametest": [
+			"io.github.bubba8587.bubbas_field_guide.test.BubbasFieldGuideReports"
+		],
+		"fabric-client-gametest": [
+			"io.github.bubba8587.bubbas_field_guide.test.BubbasFieldGuideClientGameTest"
+		]
+	}
+}

@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "bubbas_world_tweaks:scuttler_golem"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "built"
+    ]
+  ]
+}

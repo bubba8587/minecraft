@@ -43,6 +43,7 @@ One page per mod, each advancement with its frame, trigger and hook:
 - [Reworked Beacons](advancements/reworked-beacons.md): vanilla Nether tab.
 - [Reworked Mining](advancements/reworked-mining.md): vanilla Story and Nether tabs.
 - [Wander](advancements/wander.md): vanilla Adventure tab.
+- Field Guide: no tab. Its 11 advancements have no display (`"display": false` in `advancements.json`): never shown, no toast; they only open book pages ([field-guide-mod.md](field-guide-mod.md#unlocks)).
 - [Extra Recipes](advancements/extra-recipes.md): vanilla Story, Adventure and Husbandry tabs.
 
 ---

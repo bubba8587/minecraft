@@ -86,6 +86,7 @@ Every live doc in the repo, and where to look before touching a piece of code. `
 | `mods/bubbas_reworked_mining/` | `../specs/reworked-mining.md` (the curve's numbers: `python3 tools/report.py mining curve`) |
 | `mods/bubbas_wanderings/` `wanderer/`, `trade/`, `tools/wanderer-textures.py` | `../specs/wanderings/visitors.md` |
 | `mods/bubbas_wanderings/` `registry/` (Wanderite, its block), `advancements.json` | `../specs/wanderings/wanderite.md` |
+| `mods/bubbas_field_guide/`, `tools/posters/book.py` `export-mod` | `../specs/field-guide-mod.md`; the book's design and unlocks table: `../specs/field-guide.md` |
 | `mods/bubbas_world_tweaks/` | `../specs/world-tweaks/` (golems, ropes/vines, glimmer, lava, generators, fortress, parasitic, biome bands, inventory rows); `brewing/`, `client/brewing/`, `BrewingStandRecipeBookMixin`: `../specs/world-tweaks/brewing-book.md` |
 | `mods/bubbas_extra_recipes/`, `datapacks/` | `../specs/extra-recipes-mod.md`, `../specs/extra-recipes.md`, `../specs/pack-testing.md` |
 | `mods/testworldshots/`, `testworlds/`, `tools/build-testworld.py` | `../specs/testworld/` |

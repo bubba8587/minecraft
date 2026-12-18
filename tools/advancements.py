@@ -22,7 +22,8 @@ Source format:
       "criteria": {"name": {"trigger": "...", "conditions": {...}}},   # or full criteria
       "any": true,                       # criteria: any one is enough (default: all)
       "requires_mods": ["some_other_mod"],  # fabric:all_mods_loaded; never one of ours (B22: depends instead)
-      "in_datapack": true                # written to the source's "datapack" folder instead, with English fallbacks
+      "in_datapack": true,               # written to the source's "datapack" folder instead, with English fallbacks
+      "display": false                   # criteria only: never shown, no toast, no lang lines (title, icon not needed)
     }
   ]
 }
@@ -59,6 +60,12 @@ def build(source, ns, ids):
 			criteria = a["criteria"]
 		names = sorted(criteria)
 		pack = a.get("in_datapack", False)
+		requirements = [names] if a.get("any") else [[n] for n in names]
+		if a.get("display") is False:
+			doc = {"parent": ident(a["parent"], ns)} if a.get("parent") else {}
+			doc |= {"criteria": criteria, "requirements": requirements}
+			out[(pack, f"data/{ns}/advancement/{aid}.json")] = json.dumps(doc, indent=2) + "\n"
+			continue
 		display = {
 			"icon": {"id": ident(a["icon"])},
 			"title": {"translate": f"{key}.title"} | ({"fallback": a["title"]} if pack else {}),
@@ -82,7 +89,7 @@ def build(source, ns, ids):
 			display["announce_to_chat"] = False
 		doc["criteria"] = criteria
 		doc["display"] = display
-		doc["requirements"] = [names] if a.get("any") else [[n] for n in names]
+		doc["requirements"] = requirements
 		if a.get("xp"):
 			doc["rewards"] = {"experience": a["xp"]}
 		out[(pack, f"data/{ns}/advancement/{aid}.json")] = json.dumps(doc, indent=2) + "\n"

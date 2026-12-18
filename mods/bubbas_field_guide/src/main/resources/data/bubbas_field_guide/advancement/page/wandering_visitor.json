@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "met": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": [
+              "minecraft:wandering_trader",
+              "bubbas_wanderings:wandering_explorer",
+              "bubbas_wanderings:wandering_apothecary",
+              "bubbas_wanderings:wandering_drover"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "met"
+    ]
+  ]
+}

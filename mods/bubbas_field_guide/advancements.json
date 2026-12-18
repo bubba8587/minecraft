@@ -1,0 +1,209 @@
+{
+	"namespace": "bubbas_field_guide",
+	"advancements": [
+		{
+			"id": "page/wandering_visitor",
+			"display": false,
+			"criteria": {
+				"met": {
+					"trigger": "minecraft:player_interacted_with_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": [
+									"minecraft:wandering_trader",
+									"bubbas_wanderings:wandering_explorer",
+									"bubbas_wanderings:wandering_apothecary",
+									"bubbas_wanderings:wandering_drover"
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "page/sleeper_stirred",
+			"display": false,
+			"criteria": {
+				"sleeper_stirred": {
+					"trigger": "bubbas_reworked_mobs:event",
+					"conditions": {
+						"event": "sleeper_stirred"
+					}
+				}
+			}
+		},
+		{
+			"id": "page/sleeper_woken",
+			"display": false,
+			"criteria": {
+				"sleeper_woken": {
+					"trigger": "bubbas_reworked_mobs:event",
+					"conditions": {
+						"event": "sleeper_woken"
+					}
+				}
+			}
+		},
+		{
+			"id": "page/amethyst_golem",
+			"display": false,
+			"criteria": {
+				"built": {
+					"trigger": "minecraft:summoned_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_world_tweaks:amethyst_golem"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "page/stoker_golem",
+			"display": false,
+			"criteria": {
+				"built": {
+					"trigger": "minecraft:summoned_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_world_tweaks:stoker_golem"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "page/scuttler_golem",
+			"display": false,
+			"criteria": {
+				"built": {
+					"trigger": "minecraft:summoned_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_world_tweaks:scuttler_golem"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "page/nether_outpost",
+			"display": false,
+			"criteria": {
+				"outpost": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_reworked_mobs:nether_outpost"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "page/boss_piglin_fled",
+			"display": false,
+			"criteria": {
+				"boss_piglin_fled": {
+					"trigger": "bubbas_reworked_mobs:event",
+					"conditions": {
+						"event": "boss_piglin_fled"
+					}
+				}
+			}
+		},
+		{
+			"id": "page/wither_captain_met",
+			"display": false,
+			"any": true,
+			"criteria": {
+				"hurt_by": {
+					"trigger": "minecraft:entity_hurt_player",
+					"conditions": {
+						"damage": {
+							"source_entity": {
+								"minecraft:entity_type": "bubbas_reworked_mobs:wither_captain"
+							}
+						}
+					}
+				},
+				"hurt": {
+					"trigger": "minecraft:player_hurt_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_reworked_mobs:wither_captain"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "page/soul_burned",
+			"display": false,
+			"criteria": {
+				"burned": {
+					"trigger": "minecraft:entity_hurt_player",
+					"conditions": {
+						"damage": {
+							"type": {
+								"tags": [
+									{
+										"id": [
+											"bubbas_reworked_mobs:soul_fire",
+											"bubbas_reworked_mobs:soul_campfire",
+											"bubbas_reworked_mobs:soul_burn",
+											"bubbas_reworked_mobs:soul_lava"
+										],
+										"expected": true
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "page/eye_of_the_soul",
+			"display": false,
+			"criteria": {
+				"eye": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "bubbas_reworked_mobs:eye_of_the_soul"
+							}
+						]
+					}
+				}
+			}
+		}
+	]
+}

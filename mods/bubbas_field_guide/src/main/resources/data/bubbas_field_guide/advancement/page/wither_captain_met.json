@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "hurt_by": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "source_entity": {
+            "minecraft:entity_type": "bubbas_reworked_mobs:wither_captain"
+          }
+        }
+      }
+    },
+    "hurt": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "bubbas_reworked_mobs:wither_captain"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hurt",
+      "hurt_by"
+    ]
+  ]
+}

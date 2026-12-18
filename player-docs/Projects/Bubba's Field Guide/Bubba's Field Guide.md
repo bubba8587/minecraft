@@ -1,0 +1,58 @@
+---
+type: mod
+minecraft: "26.4"
+status: active
+modrinth:
+requires: [Fabric API, Bubba's Extra Recipes, Bubba's Infused Gems, Bubba's Reworked Beacons, Bubba's Reworked Mining, Bubba's Reworked Mobs, Bubba's Totems & Artifacts, Bubba's Wander, Bubba's World Tweaks]
+side: client and server
+---
+# Bubba's Field Guide
+
+> [!infobox] Bubba's Field Guide
+> | | |
+> |---|---|
+> | **Type** | Fabric mod |
+> | **Minecraft** | 26.4 |
+> | **Version** | 0.1.0 |
+> | **Requires** | Fabric API and every other Bubba's mod |
+> | **Side** | Client and server |
+> | **Status** | Active |
+
+**Bubba's Field Guide** is a Fabric mod that adds a field guide to the world of Bubba's mods: a book of illustrated pages that fills in as you play.
+
+- A red book button on the pause menu, just left of Advancements, opens the guide.
+- Each page appears the first time you meet what it shows; until then it is a blank page with only its number.
+- The contents page, the old page facing it and the memo pages at the back are there from the start.
+
+## Reading the guide
+
+- The guide opens on two facing pages. Turn pages with the arrows under the book, the Left and Right arrow keys, A and D, Page Up and Page Down, or the mouse wheel.
+- It opens where you last left it. Escape closes it and goes back to the pause menu.
+- Pages point to each other by page number. A thing half shown on one page often makes sense only once you find another, so it pays to flip back.
+- In singleplayer the game is paused while the guide is open; a page earned in play shows the next time you open it.
+
+## Finding pages
+
+- Pages come from meeting things in the world: entering a crypt yard, finding a relic map shred, hearing a sleeper groan, building a golem, catching something in lava, and so on.
+- Many of them come with an advancement you'd earn anyway; the rest are earned quietly, with no message.
+- The Hidden Secrets pages fill in as you find the world's secrets: one secret for the first page, five for the second.
+- The last chapter's pages come last.
+
+## Installation
+
+- Installs like any Fabric mod (see [[Installing Fabric Mods]]).
+- Needed on both the client and the server, along with every other Bubba's mod.
+
+## Textures
+
+- The button comes in vanilla-style 16x; its 32x version, in the style of Faithful 32x, is in **Bubba's Mods 32x** (see [[Installing Resource Packs]]).
+- The guide's pages are illustrations and look the same with any resource pack.
+
+## Compatibility
+
+- Requires all of Bubba's other mods.
+- The button sits left of Advancements, clear of the pause menu's own buttons and of Mod Menu's.
+
+## See also
+
+- [[Installing Fabric Mods]]

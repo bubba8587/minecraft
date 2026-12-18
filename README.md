@@ -62,6 +62,12 @@ Small puzzles hidden all over the world, above ground and in caves: notice somet
 - **Wander Structures:** Wishing wells, flagpoles, look-throughs, and rare glide-ring courses off mountainsides for Elytra flights.
 - **Wandering Visitors & Wanderite Trades:** The **Wandering Explorer**, **Wandering Apothecary**, and **Wandering Drover** share the Wandering Trader's spawn pool, and all four traders sell a top trade tier for Wanderite.
 
+### [Bubba's Field Guide](mods/bubbas_field_guide)
+The field guide as a book you find page by page, opened from a red book button on the pause menu.
+
+- **Pages Unlock with Play:** Each two-page spread is a hand-laid guide page; a page appears the first time you meet what it shows (a crypt yard, a relic map shred, a Boss Piglin running for it), and until then it is blank paper with only its number.
+- **Read Out of Order:** Pages point to each other, half a thing on one page and its answer on another, as in TUNIC's manual; the Beginning's pages come last.
+
 ### [Bubba's Reworked Beacons](mods/bubbas_reworked_beacons)
 Replaces the vanilla beacon menu with a single unconsumed item slot and underground beam pairs.
 

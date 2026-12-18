@@ -12,7 +12,7 @@
 # JDK 25 for compiling by itself). Replaces older copies of our jars in the profile; leaves every other mod alone.
 param(
 	[string]$Profile = "mod testing",
-	[string[]]$Mods = @("bubbas_reworked_mobs", "bubbas_extra_recipes", "bubbas_infused_gems", "bubbas_reworked_beacons", "bubbas_totems_artifacts", "bubbas_reworked_mining", "bubbas_world_tweaks", "bubbas_wanderings"),
+	[string[]]$Mods = @("bubbas_reworked_mobs", "bubbas_extra_recipes", "bubbas_infused_gems", "bubbas_reworked_beacons", "bubbas_totems_artifacts", "bubbas_reworked_mining", "bubbas_world_tweaks", "bubbas_wanderings", "bubbas_field_guide"),
 	[switch]$ResetWorld
 )
 $ErrorActionPreference = "Stop"

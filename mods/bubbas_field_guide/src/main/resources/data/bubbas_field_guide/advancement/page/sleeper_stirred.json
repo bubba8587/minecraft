@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "sleeper_stirred": {
+      "trigger": "bubbas_reworked_mobs:event",
+      "conditions": {
+        "event": "sleeper_stirred"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sleeper_stirred"
+    ]
+  ]
+}

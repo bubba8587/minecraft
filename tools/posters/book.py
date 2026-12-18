@@ -6,6 +6,7 @@
     python3 tools/posters/book.py flatplan           the whole book on one sheet: build/posters/book/flatplan.png
     python3 tools/posters/book.py states <subject>   one spread as the reader can meet it: left only, right only, both
     python3 tools/posters/book.py pdf                every built spread in running order: build/posters/book/field_guide.pdf
+    python3 tools/posters/book.py export-mod         every built page into Bubba's Field Guide's resources (specs/field-guide-mod.md)
 """
 from __future__ import annotations
 
@@ -166,6 +167,57 @@ def pdf() -> Path:
     return path
 
 
+# export-mod: the in-game book's pages (specs/field-guide-mod.md "Page art")
+MOD_RES = REPO / "mods" / "bubbas_field_guide" / "src" / "main" / "resources" / "assets" / "bubbas_field_guide"
+# Not under textures/: illustrations at one size, with no 32x twin (specs/textures.md)
+MOD_PAGES = MOD_RES / "field_guide" / "pages"
+MOD_INDEX = MOD_RES / "field_guide" / "pages.json"
+# 704 x 896: multiples of 16 so the game can mipmap them when it draws them small; the 1836 x 2344 page box at 0.38x
+MOD_PAGE_SIZE = (704, 896)
+MOD_PAGE_COLOURS = 64
+
+
+def export_mod() -> list[str]:
+    """Each built page as a paletted PNG in the mod, plus the pages index; unchanged pages are left untouched."""
+    import io
+    import json
+    from PIL import Image
+    MOD_PAGES.mkdir(parents=True, exist_ok=True)
+    blank = locked_page((900, 1200), 8)
+    paper = blank.getpixel((0, 0))
+    ink = min(blank.get_flattened_data(), key=sum)
+    pages, written, total = [], [], 0
+    for e in RUNNING:
+        for k, img in enumerate(page_images(e)):
+            if img is None:
+                continue
+            n = e.pages[k]
+            small = img.resize(MOD_PAGE_SIZE, Image.LANCZOS).quantize(MOD_PAGE_COLOURS, method=Image.Quantize.MEDIANCUT,
+                                                                       dither=Image.Dither.NONE)
+            buf = io.BytesIO()
+            small.save(buf, "PNG", optimize=True)
+            data = buf.getvalue()
+            total += len(data)
+            path = MOD_PAGES / f"p{n:02d}.png"
+            if not path.exists() or path.read_bytes() != data:
+                path.write_bytes(data)
+                written.append(path.name)
+            pages.append({"page": n, "texture": f"bubbas_field_guide:field_guide/pages/{path.name}", "subject": e.subject,
+                          "what": e.right if k else e.left, "unlock": e.unlock[k]})
+    keep = {f"p{p['page']:02d}.png" for p in pages}
+    for old in MOD_PAGES.glob("p*.png"):
+        if old.name not in keep:
+            old.unlink()
+            written.append(f"removed {old.name}")
+    index = {"_comment": "Written by python3 tools/posters/book.py export-mod; unlocks live in unlocks.json beside it.",
+             "page_size": list(MOD_PAGE_SIZE), "locked": {"paper": "#%02X%02X%02X" % paper, "ink": "#%02X%02X%02X" % ink},
+             "pages": pages}
+    MOD_INDEX.parent.mkdir(parents=True, exist_ok=True)
+    MOD_INDEX.write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+    return [f"{len(pages)} pages, {total / 1e6:.1f} MB ({MOD_PAGE_SIZE[0]}x{MOD_PAGE_SIZE[1]}, {MOD_PAGE_COLOURS} colours)",
+            f"written: {', '.join(written) or 'none (all unchanged)'}", str(MOD_INDEX.relative_to(REPO))]
+
+
 def _wrap(text: str, width: int) -> list[str]:
     out, line = [], ""
     for w in text.split():
@@ -183,6 +235,10 @@ def main() -> int:
         return 0
     if sys.argv[1:2] == ["pdf"]:
         print(pdf())
+        return 0
+    if sys.argv[1:2] == ["export-mod"]:
+        for line in export_mod():
+            print(line)
         return 0
     if sys.argv[1:2] == ["states"]:
         for path in states(sys.argv[2]):

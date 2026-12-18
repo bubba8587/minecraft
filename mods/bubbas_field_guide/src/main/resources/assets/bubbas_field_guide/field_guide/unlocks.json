@@ -1,0 +1,178 @@
+{
+  "_comment": "Which advancements unlock each page of the in-game book (specs/field-guide-mod.md \"Unlocks\"). A page is \"always\", a list (any one is enough), or {\"any\": [...], \"count\": n}.",
+  "pages": {
+    "2": "always",
+    "3": "always",
+    "4": [
+      "bubbas_wanderings:first_wanderite"
+    ],
+    "5": [
+      "bubbas_field_guide:page/wandering_visitor"
+    ],
+    "6": [
+      "bubbas_reworked_mobs:dead/camp"
+    ],
+    "7": [
+      "bubbas_reworked_mobs:wild/trader_post"
+    ],
+    "8": [
+      "bubbas_reworked_mobs:wild/peekaboo"
+    ],
+    "9": [
+      "bubbas_reworked_mobs:wild/ankle_biter"
+    ],
+    "10": [
+      "bubbas_field_guide:page/sleeper_stirred"
+    ],
+    "11": [
+      "bubbas_field_guide:page/sleeper_woken",
+      "bubbas_reworked_mobs:dead/rude_awakening"
+    ],
+    "12": [
+      "bubbas_reworked_mobs:dead/crypt_yard"
+    ],
+    "13": [
+      "bubbas_reworked_mobs:dead/old_money",
+      "bubbas_totems_artifacts:crypt_vault"
+    ],
+    "14": [
+      "bubbas_totems_artifacts:relic_shred"
+    ],
+    "15": [
+      "bubbas_totems_artifacts:relic_vault"
+    ],
+    "16": [
+      "bubbas_reworked_mobs:wild/drop_in",
+      "bubbas_reworked_mobs:wild/spider_lair"
+    ],
+    "17": [
+      "bubbas_reworked_mobs:wild/slime_geode"
+    ],
+    "18": [
+      "bubbas_reworked_mobs:wild/cairn"
+    ],
+    "19": [
+      "bubbas_reworked_mobs:wild/cairn_trade"
+    ],
+    "20": [
+      "bubbas_reworked_mobs:dead/fabricator"
+    ],
+    "21": [
+      "bubbas_reworked_mobs:dead/teleporter",
+      "bubbas_reworked_mobs:dead/factory_reset",
+      "bubbas_reworked_mobs:dead/hostile_takeover",
+      "bubbas_reworked_mobs:dead/quality_control"
+    ],
+    "22": [
+      "bubbas_field_guide:page/amethyst_golem"
+    ],
+    "23": [
+      "bubbas_world_tweaks:amethyst_record"
+    ],
+    "24": [
+      "bubbas_field_guide:page/stoker_golem"
+    ],
+    "25": [
+      "bubbas_world_tweaks:stoker_load"
+    ],
+    "26": [
+      "bubbas_field_guide:page/scuttler_golem"
+    ],
+    "27": [
+      "bubbas_world_tweaks:scuttler_deliver"
+    ],
+    "28": [
+      "bubbas_world_tweaks:tether_golem"
+    ],
+    "29": [
+      "bubbas_world_tweaks:tether_ride"
+    ],
+    "30": [
+      "bubbas_field_guide:page/nether_outpost"
+    ],
+    "31": [
+      "bubbas_field_guide:page/boss_piglin_fled",
+      "bubbas_reworked_mobs:dead/boss_piglin"
+    ],
+    "32": [
+      "bubbas_field_guide:page/wither_captain_met"
+    ],
+    "33": [
+      "bubbas_reworked_mobs:dead/wither_captain"
+    ],
+    "34": [
+      "bubbas_field_guide:page/soul_burned"
+    ],
+    "35": [
+      "bubbas_field_guide:page/eye_of_the_soul",
+      "bubbas_reworked_mobs:dead/blue_flame"
+    ],
+    "36": [
+      "bubbas_world_tweaks:hot_catch"
+    ],
+    "37": [
+      "bubbas_world_tweaks:bonefish",
+      "bubbas_reworked_mobs:dead/soul_searching"
+    ],
+    "38": [
+      "bubbas_totems_artifacts:root"
+    ],
+    "39": [
+      "bubbas_totems_artifacts:statue",
+      "bubbas_totems_artifacts:undying_idol"
+    ],
+    "40": [
+      "bubbas_infused_gems:root"
+    ],
+    "41": [
+      "bubbas_infused_gems:socket"
+    ],
+    "42": [
+      "bubbas_reworked_beacons:nether/one_slot"
+    ],
+    "43": [
+      "bubbas_reworked_mining:story/lucky_strike"
+    ],
+    "44": [
+      "bubbas_totems_artifacts:enter_the_beginning"
+    ],
+    "45": [
+      "bubbas_totems_artifacts:the_beginning_finality"
+    ],
+    "46": [
+      "bubbas_reworked_mobs:dead/bodysnatcher",
+      "bubbas_reworked_mobs:wild/red_light",
+      "bubbas_totems_artifacts:crypt_vault",
+      "bubbas_reworked_mobs:dead/factory_reset",
+      "bubbas_reworked_mobs:dead/quality_control",
+      "bubbas_reworked_mobs:dead/phase",
+      "bubbas_world_tweaks:cant_eat_that",
+      "bubbas_totems_artifacts:clear_skies",
+      "bubbas_reworked_beacons:nether/hang_in_there",
+      "bubbas_reworked_mining:story/diamond_rough"
+    ],
+    "47": {
+      "any": [
+        "bubbas_reworked_mobs:dead/bodysnatcher",
+        "bubbas_reworked_mobs:wild/red_light",
+        "bubbas_totems_artifacts:crypt_vault",
+        "bubbas_reworked_mobs:dead/factory_reset",
+        "bubbas_reworked_mobs:dead/quality_control",
+        "bubbas_reworked_mobs:dead/phase",
+        "bubbas_world_tweaks:cant_eat_that",
+        "bubbas_totems_artifacts:clear_skies",
+        "bubbas_reworked_beacons:nether/hang_in_there",
+        "bubbas_reworked_mining:story/diamond_rough"
+      ],
+      "count": 5
+    },
+    "48": [
+      "bubbas_wanderings:first_wanderite"
+    ],
+    "49": [
+      "bubbas_totems_artifacts:relic_shred"
+    ],
+    "50": "always",
+    "51": "always"
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "_comment": "Written by python3 tools/posters/book.py export-mod; unlocks live in unlocks.json beside it.",
+  "page_size": [
+    704,
+    896
+  ],
+  "locked": {
+    "paper": "#E2DCCE",
+    "ink": "#969084"
+  },
+  "pages": [
+    {
+      "page": 2,
+      "texture": "bubbas_field_guide:field_guide/pages/p02.png",
+      "subject": "front",
+      "what": "Contents",
+      "unlock": "opening the book"
+    },
+    {
+      "page": 3,
+      "texture": "bubbas_field_guide:field_guide/pages/p03.png",
+      "subject": "front",
+      "what": "Old book: the sanctuary from above",
+      "unlock": "finding the Beginning or the End"
+    },
+    {
+      "page": 4,
+      "texture": "bubbas_field_guide:field_guide/pages/p04.png",
+      "subject": "wander",
+      "what": "Wander: sites",
+      "unlock": "first Wander site solved"
+    },
+    {
+      "page": 5,
+      "texture": "bubbas_field_guide:field_guide/pages/p05.png",
+      "subject": "wander",
+      "what": "Wander: visitors, Wanderite",
+      "unlock": "meeting a Wandering Visitor"
+    },
+    {
+      "page": 6,
+      "texture": "bubbas_field_guide:field_guide/pages/p06.png",
+      "subject": "camps",
+      "what": "Monster camps",
+      "unlock": "first monster camp seen"
+    },
+    {
+      "page": 7,
+      "texture": "bubbas_field_guide:field_guide/pages/p07.png",
+      "subject": "camps",
+      "what": "Trader posts",
+      "unlock": "a trader post with a visitor"
+    },
+    {
+      "page": 8,
+      "texture": "bubbas_field_guide:field_guide/pages/p08.png",
+      "subject": "creepers_drowned",
+      "what": "Creepers",
+      "unlock": "first watcher creeper"
+    },
+    {
+      "page": 9,
+      "texture": "bubbas_field_guide:field_guide/pages/p09.png",
+      "subject": "creepers_drowned",
+      "what": "Drowned",
+      "unlock": "first drowned grab"
+    },
+    {
+      "page": 10,
+      "texture": "bubbas_field_guide:field_guide/pages/p10.png",
+      "subject": "undead",
+      "what": "The Sleeping Dead",
+      "unlock": "first sleeper heard stirring"
+    },
+    {
+      "page": 11,
+      "texture": "bubbas_field_guide:field_guide/pages/p11.png",
+      "subject": "undead",
+      "what": "The Sleeping Dead",
+      "unlock": "first sleeper woken"
+    },
+    {
+      "page": 12,
+      "texture": "bubbas_field_guide:field_guide/pages/p12.png",
+      "subject": "graveyards",
+      "what": "Graveyards: crypt yards",
+      "unlock": "first crypt yard"
+    },
+    {
+      "page": 13,
+      "texture": "bubbas_field_guide:field_guide/pages/p13.png",
+      "subject": "graveyards",
+      "what": "Crypts, the crypt vault in fog",
+      "unlock": "first noble crypt"
+    },
+    {
+      "page": 14,
+      "texture": "bubbas_field_guide:field_guide/pages/p14.png",
+      "subject": "relic_vaults",
+      "what": "Relic Vaults: maps",
+      "unlock": "first relic map shred"
+    },
+    {
+      "page": 15,
+      "texture": "bubbas_field_guide:field_guide/pages/p15.png",
+      "subject": "relic_vaults",
+      "what": "Relic Vaults: the room",
+      "unlock": "first relic vault opened"
+    },
+    {
+      "page": 16,
+      "texture": "bubbas_field_guide:field_guide/pages/p16.png",
+      "subject": "spiders_slimes",
+      "what": "Spiders",
+      "unlock": "first spider nest"
+    },
+    {
+      "page": 17,
+      "texture": "bubbas_field_guide:field_guide/pages/p17.png",
+      "subject": "spiders_slimes",
+      "what": "Slime geodes",
+      "unlock": "first slime geode"
+    },
+    {
+      "page": 18,
+      "texture": "bubbas_field_guide:field_guide/pages/p18.png",
+      "subject": "endermen",
+      "what": "Endermen and cairns",
+      "unlock": "first cairn"
+    },
+    {
+      "page": 19,
+      "texture": "bubbas_field_guide:field_guide/pages/p19.png",
+      "subject": "endermen",
+      "what": "Endermen and cairns",
+      "unlock": "first cairn trade"
+    },
+    {
+      "page": 20,
+      "texture": "bubbas_field_guide:field_guide/pages/p20.png",
+      "subject": "fabricators",
+      "what": "Ancient Fabricators",
+      "unlock": "first Fabricator seen"
+    },
+    {
+      "page": 21,
+      "texture": "bubbas_field_guide:field_guide/pages/p21.png",
+      "subject": "fabricators",
+      "what": "Ancient Fabricators",
+      "unlock": "its secrets found"
+    },
+    {
+      "page": 22,
+      "texture": "bubbas_field_guide:field_guide/pages/p22.png",
+      "subject": "amethyst",
+      "what": "Amethyst Golem",
+      "unlock": "first Amethyst Golem"
+    },
+    {
+      "page": 23,
+      "texture": "bubbas_field_guide:field_guide/pages/p23.png",
+      "subject": "amethyst",
+      "what": "Amethyst Golem",
+      "unlock": "first song sung back"
+    },
+    {
+      "page": 24,
+      "texture": "bubbas_field_guide:field_guide/pages/p24.png",
+      "subject": "stoker",
+      "what": "Stoker Golem",
+      "unlock": "first Stoker Golem"
+    },
+    {
+      "page": 25,
+      "texture": "bubbas_field_guide:field_guide/pages/p25.png",
+      "subject": "stoker",
+      "what": "Stoker Golem",
+      "unlock": "first furnace it works"
+    },
+    {
+      "page": 26,
+      "texture": "bubbas_field_guide:field_guide/pages/p26.png",
+      "subject": "scuttler",
+      "what": "Scuttler Golem",
+      "unlock": "first Scuttler Golem"
+    },
+    {
+      "page": 27,
+      "texture": "bubbas_field_guide:field_guide/pages/p27.png",
+      "subject": "scuttler",
+      "what": "Scuttler Golem",
+      "unlock": "first barrel carried"
+    },
+    {
+      "page": 28,
+      "texture": "bubbas_field_guide:field_guide/pages/p28.png",
+      "subject": "tether",
+      "what": "Tether Golem",
+      "unlock": "first Tether Golem"
+    },
+    {
+      "page": 29,
+      "texture": "bubbas_field_guide:field_guide/pages/p29.png",
+      "subject": "tether",
+      "what": "Tether Golem",
+      "unlock": "first trip home on its line"
+    },
+    {
+      "page": 30,
+      "texture": "bubbas_field_guide:field_guide/pages/p30.png",
+      "subject": "boss_piglin",
+      "what": "Boss Piglin",
+      "unlock": "first Nether outpost"
+    },
+    {
+      "page": 31,
+      "texture": "bubbas_field_guide:field_guide/pages/p31.png",
+      "subject": "boss_piglin",
+      "what": "Boss Piglin",
+      "unlock": "the Boss Piglin flees"
+    },
+    {
+      "page": 32,
+      "texture": "bubbas_field_guide:field_guide/pages/p32.png",
+      "subject": "wither_captain",
+      "what": "Wither Captain",
+      "unlock": "first Wither Captain seen"
+    },
+    {
+      "page": 33,
+      "texture": "bubbas_field_guide:field_guide/pages/p33.png",
+      "subject": "wither_captain",
+      "what": "Wither Captain",
+      "unlock": "first Wither Captain killed"
+    },
+    {
+      "page": 34,
+      "texture": "bubbas_field_guide:field_guide/pages/p34.png",
+      "subject": "soulfire",
+      "what": "Soulfire",
+      "unlock": "first soul burning"
+    },
+    {
+      "page": 35,
+      "texture": "bubbas_field_guide:field_guide/pages/p35.png",
+      "subject": "soulfire",
+      "what": "Soulfire",
+      "unlock": "first Eye of the Soul or Soulguard"
+    },
+    {
+      "page": 36,
+      "texture": "bubbas_field_guide:field_guide/pages/p36.png",
+      "subject": "lava_fishing",
+      "what": "Lava fishing",
+      "unlock": "first lava catch"
+    },
+    {
+      "page": 37,
+      "texture": "bubbas_field_guide:field_guide/pages/p37.png",
+      "subject": "lava_fishing",
+      "what": "Soulfire Lava",
+      "unlock": "first Soulfire Lava catch"
+    },
+    {
+      "page": 38,
+      "texture": "bubbas_field_guide:field_guide/pages/p38.png",
+      "subject": "totems",
+      "what": "Totems & Artifacts",
+      "unlock": "first totem or artifact"
+    },
+    {
+      "page": 39,
+      "texture": "bubbas_field_guide:field_guide/pages/p39.png",
+      "subject": "totems",
+      "what": "Totems & Artifacts",
+      "unlock": "first statue set down"
+    },
+    {
+      "page": 40,
+      "texture": "bubbas_field_guide:field_guide/pages/p40.png",
+      "subject": "gems",
+      "what": "Infused Gems",
+      "unlock": "first gem"
+    },
+    {
+      "page": 41,
+      "texture": "bubbas_field_guide:field_guide/pages/p41.png",
+      "subject": "gems",
+      "what": "Infused Gems",
+      "unlock": "first gem set in gear"
+    },
+    {
+      "page": 42,
+      "texture": "bubbas_field_guide:field_guide/pages/p42.png",
+      "subject": "beacons_mining",
+      "what": "Beacons",
+      "unlock": "first beacon payload"
+    },
+    {
+      "page": 43,
+      "texture": "bubbas_field_guide:field_guide/pages/p43.png",
+      "subject": "beacons_mining",
+      "what": "Mining",
+      "unlock": "first rare find in stone"
+    },
+    {
+      "page": 44,
+      "texture": "bubbas_field_guide:field_guide/pages/p44.png",
+      "subject": "beginning",
+      "what": "The Beginning",
+      "unlock": "first Beginning Gate entered"
+    },
+    {
+      "page": 45,
+      "texture": "bubbas_field_guide:field_guide/pages/p45.png",
+      "subject": "beginning",
+      "what": "Finality & Unending",
+      "unlock": "Finality unlocked"
+    },
+    {
+      "page": 46,
+      "texture": "bubbas_field_guide:field_guide/pages/p46.png",
+      "subject": "secrets",
+      "what": "Hidden Secrets",
+      "unlock": "a secret found"
+    },
+    {
+      "page": 47,
+      "texture": "bubbas_field_guide:field_guide/pages/p47.png",
+      "subject": "secrets",
+      "what": "Hidden Secrets",
+      "unlock": "five secrets found"
+    },
+    {
+      "page": 48,
+      "texture": "bubbas_field_guide:field_guide/pages/p48.png",
+      "subject": "checklists",
+      "what": "Seen It All",
+      "unlock": "first Wander site"
+    },
+    {
+      "page": 49,
+      "texture": "bubbas_field_guide:field_guide/pages/p49.png",
+      "subject": "checklists",
+      "what": "The 64 relic names",
+      "unlock": "first relic name"
+    },
+    {
+      "page": 50,
+      "texture": "bubbas_field_guide:field_guide/pages/p50.png",
+      "subject": "memo",
+      "what": "Memo",
+      "unlock": "always"
+    },
+    {
+      "page": 51,
+      "texture": "bubbas_field_guide:field_guide/pages/p51.png",
+      "subject": "memo",
+      "what": "Memo",
+      "unlock": ""
+    }
+  ]
+}
