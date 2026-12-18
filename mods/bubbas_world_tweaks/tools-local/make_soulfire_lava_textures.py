@@ -2,7 +2,7 @@
 # dte:C8,B16
 """Soulfire Lava art, 16x + 32x: still, flow, bucket, and the soul lava bubble particle frames.
 
-16x: vanilla lava_still / lava_flow / lava_bucket from the cached 26.3 client jar.
+16x: vanilla lava_still / lava_flow / lava_bucket from the client jar (tools/vanilla_jar.py).
 32x: Faithful 32x's own lava_still / lava_flow / lava_bucket (credited in CREDITS.md).
 Both recoloured by brightness onto vanilla soul fire's own cyan ramp, keeping the source's pixels and animation.
 
@@ -11,16 +11,13 @@ Soul lava bubbles: our own lava_bubble particle frames (make_lava_bubble_texture
 Usage: python3 make_soulfire_lava_textures.py
 Faithful 32x comes from tools/faithful32.py (FAITHFUL32=<zip or folder>, else fetched).
 """
-import glob
-import io
-import os
 import sys
-import zipfile
 from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
 import faithful32  # noqa: E402
+import vanilla_jar  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 MOD = HERE.parent / "src" / "main" / "resources"
@@ -55,13 +52,6 @@ def ramp(f):
 	i = min(int(f), len(SOUL) - 2)
 	t = f - i
 	return tuple(round(SOUL[i][k] + (SOUL[i + 1][k] - SOUL[i][k]) * t) for k in range(3))
-
-
-def client_jar():
-	hits = glob.glob(os.path.expanduser("~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-clientonly-deobf/26.3/*.jar"))
-	if not hits:
-		sys.exit("no 26.3 client jar in ~/.gradle/caches/fabric-loom: run a gradle build first")
-	return hits[0]
 
 
 def recolour(img, pick=lambda c: True, lo_f=None, hi_f=None):
@@ -112,17 +102,16 @@ def save(img, path):
 def main():
 	if faithful32.read_bytes("block/lava_still.png") is None:
 		sys.exit("Faithful 32x not found: set FAITHFUL32=<zip or folder>, or check the network")
-	with zipfile.ZipFile(client_jar()) as z:
-		van = lambda rel: Image.open(io.BytesIO(z.read("assets/minecraft/textures/" + rel)))
-		vmeta = lambda rel: z.read("assets/minecraft/textures/" + rel).decode()
-		for dest, src in ((A16, lambda r: van(r)), (A32, faithful32.require_image)):
-			meta = vmeta if dest is A16 else faithful32.read_text
-			for kind in ("still", "flow"):
-				save(recolour(src(f"block/lava_{kind}.png")), dest / "block" / f"soulfire_lava_{kind}.png")
-				(dest / "block" / f"soulfire_lava_{kind}.png.mcmeta").write_text(meta(f"block/lava_{kind}.png.mcmeta"))
-			save(recolour(src("item/lava_bucket.png"), is_lava), dest / "item" / "soulfire_lava_bucket.png")
-			for i, frame in enumerate(soul_bubbles(dest / "particle")):
-				save(frame, dest / "particle" / f"soul_lava_bubble_{i}.png")
+	van = lambda rel: vanilla_jar.open_image("assets/minecraft/textures/" + rel)
+	vmeta = lambda rel: vanilla_jar.read_bytes("assets/minecraft/textures/" + rel).decode()
+	for dest, src in ((A16, van), (A32, faithful32.require_image)):
+		meta = vmeta if dest is A16 else faithful32.read_text
+		for kind in ("still", "flow"):
+			save(recolour(src(f"block/lava_{kind}.png")), dest / "block" / f"soulfire_lava_{kind}.png")
+			(dest / "block" / f"soulfire_lava_{kind}.png.mcmeta").write_text(meta(f"block/lava_{kind}.png.mcmeta"))
+		save(recolour(src("item/lava_bucket.png"), is_lava), dest / "item" / "soulfire_lava_bucket.png")
+		for i, frame in enumerate(soul_bubbles(dest / "particle")):
+			save(frame, dest / "particle" / f"soul_lava_bubble_{i}.png")
 	print("wrote 16x + 32x soulfire lava still/flow/bucket and soul lava bubble frames")
 
 

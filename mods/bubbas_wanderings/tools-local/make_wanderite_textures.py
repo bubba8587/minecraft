@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Wanderite item and Block of Wanderite art, 16x + 32x (specs/wanderings/wanderite.md).
 
-16x: vanilla's emerald, from build/mcsrc/26.3/vanilla (tools/mcsrc.py).
+16x: vanilla's emerald, from the client jar (tools/vanilla_jar.py).
 32x: Faithful 32x's own emerald (tools/faithful32.py, credited in CREDITS.md).
 Shape: the emerald laid on its side (transposed, so the light still falls from the top left) and two pixels
 shorter, centred (see DROP). Then recoloured by brightness onto the red ramp,
@@ -20,6 +20,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 import faithful32  # noqa: E402
+import vanilla_jar  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 RES = HERE.parent / "src" / "main" / "resources"
@@ -27,7 +28,10 @@ T16 = RES / "assets" / "bubbas_wanderings" / "textures"
 T32 = RES / "resourcepacks" / "bubbas_wanderings_32x" / "assets" / "bubbas_wanderings" / "textures"
 A16 = T16 / "item"
 A32 = T32 / "item"
-VANILLA = ROOT / "build" / "mcsrc" / "26.3" / "vanilla" / "assets" / "minecraft" / "textures"
+
+
+def vanilla(rel):
+	return vanilla_jar.open_image(f"assets/minecraft/textures/{rel}")
 
 # Ramps, dark to light.
 RAMPS = {
@@ -96,12 +100,12 @@ def main():
 	ap.add_argument("--out")
 	args = ap.parse_args()
 	ramp = RAMPS[args.ramp]
-	src16 = sideways(Image.open(VANILLA / "item" / "emerald.png"))
+	src16 = sideways(vanilla("item/emerald.png"))
 	src32 = faithful32.open_image("item/emerald.png")
 	if src32 is None:
 		sys.exit("Faithful 32x has no item/emerald.png")
 	src32 = sideways(src32)
-	blk16 = Image.open(VANILLA / "block" / "emerald_block.png").convert("RGBA").transpose(Image.Transpose.TRANSPOSE)
+	blk16 = vanilla("block/emerald_block.png").transpose(Image.Transpose.TRANSPOSE)
 	blk32 = faithful32.open_image("block/emerald_block.png")
 	if blk32 is None:
 		sys.exit("Faithful 32x has no block/emerald_block.png")

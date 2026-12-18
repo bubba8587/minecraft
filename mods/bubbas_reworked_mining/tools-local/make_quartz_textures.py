@@ -12,8 +12,8 @@ https://faithfulpack.net/license).
 
 Agent-made: listed in docs/art-todo.md for the owner to redo or tweak.
 
-Usage: python3 make_quartz_textures.py <path to build/mcsrc/26.3/vanilla>
-(worktrees lack build/, so pass the main checkout's copy; Faithful 32x comes from tools/faithful32.py).
+Usage: python3 make_quartz_textures.py
+(vanilla's sprites come from tools/vanilla_jar.py, Faithful 32x's from tools/faithful32.py).
 """
 import random
 import sys
@@ -25,6 +25,7 @@ sys.path.insert(0, str(REPO / "tools"))
 from PIL import Image  # noqa: E402
 from pixelart import render  # noqa: E402
 import faithful32  # noqa: E402
+import vanilla_jar  # noqa: E402
 
 NS = "bubbas_reworked_mining"
 MOD = REPO / "mods" / NS / "src" / "main" / "resources"
@@ -239,7 +240,7 @@ def brighten_tool(grid):
 
 
 def make(src, cf, rel, veins16, veins32, seed, tool=False, icon=False):
-	base = to_grid(Image.open(src))
+	base = to_grid(src)
 	if tool:
 		grid = vein_grid(brighten_tool(base), veins16, seed)
 	elif icon:
@@ -260,7 +261,8 @@ def make(src, cf, rel, veins16, veins32, seed, tool=False, icon=False):
 
 
 def main():
-	van = Path(sys.argv[1]) / "assets" / "minecraft" / "textures"
+	def van(rel):
+		return vanilla_jar.open_image(f"assets/minecraft/textures/{rel}")
 	cf = faithful32.require_image
 	seed = 7
 	for part in ("sword", "shovel", "pickaxe", "axe", "hoe", "helmet", "chestplate", "leggings", "boots"):
@@ -268,13 +270,13 @@ def main():
 		tool = part in ("sword", "shovel", "pickaxe", "axe", "hoe")
 		big = part in ("chestplate", "leggings")
 		if tool:
-			make(van / "item" / f"iron_{part}.png", cf(f"item/iron_{part}.png"), f"item/quartz_{part}.png", 1, 0, seed, tool=True)
+			make(van(f"item/iron_{part}.png"), cf(f"item/iron_{part}.png"), f"item/quartz_{part}.png", 1, 0, seed, tool=True)
 		else:
-			make(van / "item" / f"iron_{part}.png", cf(f"item/iron_{part}.png"), f"item/quartz_{part}.png", 2 if big else 1,
+			make(van(f"item/iron_{part}.png"), cf(f"item/iron_{part}.png"), f"item/quartz_{part}.png", 2 if big else 1,
 					3 if big else 2, seed, icon=True)
 	for layer in ("humanoid", "humanoid_leggings"):
 		seed += 1
-		make(van / "entity" / "equipment" / layer / "iron.png", cf(f"entity/equipment/{layer}/iron.png"),
+		make(van(f"entity/equipment/{layer}/iron.png"), cf(f"entity/equipment/{layer}/iron.png"),
 				f"entity/equipment/{layer}/quartz.png", 4, 10, seed)
 
 

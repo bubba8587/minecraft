@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import faithful32  # noqa: E402
+import vanilla_jar  # noqa: E402
 from pixelart import check, render, rgba  # noqa: E402
 
 RES = HERE.parent / "src/main/resources"
@@ -362,28 +363,23 @@ def _seeking_needle_draw(img, scale, dy):
 # --- External Vanilla 16x & Faithful 32x Loader for Totem of Undying ----------------------------------
 
 def _load_vanilla_undying(vanilla_path=None):
-	"""Load vanilla 16x assets/minecraft/textures/item/totem_of_undying.png from path or Gradle Loom cache."""
-	candidates = []
+	"""Load vanilla 16x assets/minecraft/textures/item/totem_of_undying.png from path, else the client jar (tools/vanilla_jar.py)."""
+	rel = "assets/minecraft/textures/item/totem_of_undying.png"
 	if vanilla_path:
 		p = Path(vanilla_path)
 		if p.is_file() and p.suffix == ".png":
 			return Image.open(p).convert("RGBA")
-		if p.is_dir():
-			c = p / "assets/minecraft/textures/item/totem_of_undying.png"
-			if c.is_file():
-				return Image.open(c).convert("RGBA")
-		candidates.append(p)
-	candidates.extend(sorted(Path.home().glob(".gradle/caches/fabric-loom/**/minecraft-*.jar"), reverse=True))
-	for jar in candidates:
-		if jar.is_file() and jar.suffix in (".jar", ".zip"):
-			try:
-				with zipfile.ZipFile(jar) as zf:
-					if "assets/minecraft/textures/item/totem_of_undying.png" in zf.namelist():
-						with zf.open("assets/minecraft/textures/item/totem_of_undying.png") as f:
-							return Image.open(f).convert("RGBA")
-			except Exception:
-				pass
-	return None
+		if p.is_dir() and (p / rel).is_file():
+			return Image.open(p / rel).convert("RGBA")
+		if p.is_file() and p.suffix in (".jar", ".zip"):
+			with zipfile.ZipFile(p) as zf:
+				if rel in zf.namelist():
+					with zf.open(rel) as f:
+						return Image.open(f).convert("RGBA")
+	try:
+		return vanilla_jar.open_image(rel)
+	except FileNotFoundError:
+		return None
 
 
 def _load_faithful32_undying(f32_path=None):

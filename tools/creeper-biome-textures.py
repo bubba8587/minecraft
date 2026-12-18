@@ -25,7 +25,6 @@ Usage: python3 tools/creeper-biome-textures.py [--mcsrc DIR] [--faithful32 ZIP_O
 import argparse
 import math
 import os
-import subprocess
 import sys
 import zipfile
 from collections import Counter
@@ -34,6 +33,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import faithful32  # noqa: E402
+import vanilla_jar  # noqa: E402
 
 MOD = "bubbas_reworked_mobs"
 OUT16 = f"mods/{MOD}/src/main/resources/assets/{MOD}/textures/entity/creeper/biome"
@@ -129,6 +129,20 @@ class Faithful32:
 
 	def open(self, rel):
 		return faithful32.require_image(rel)
+
+
+class VanillaJar:
+	"""Vanilla's textures from the client jar (tools/vanilla_jar.py)."""
+
+	def has(self, rel):
+		try:
+			vanilla_jar.read_bytes("assets/minecraft/textures/" + rel)
+			return True
+		except FileNotFoundError:
+			return False
+
+	def open(self, rel):
+		return vanilla_jar.open_image("assets/minecraft/textures/" + rel)
 
 
 class Source:
@@ -294,31 +308,19 @@ def contact_sheet(rows, path):
 
 
 def main():
-	root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
-	common = os.path.dirname(subprocess.check_output(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], text=True).strip())
+	root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 	ap = argparse.ArgumentParser()
-	ap.add_argument("--mcsrc", default=None, help="vanilla assets folder (build/mcsrc/<ver>/vanilla/assets/minecraft)")
+	ap.add_argument("--mcsrc", default=None, help="vanilla assets folder (default: the client jar, tools/vanilla_jar.py)")
 	ap.add_argument("--sheet", default=None, help="write a contact sheet PNG here")
 	ap.add_argument("--faithful32", default=None, help="Faithful 32x zip or folder (default: FAITHFUL32, the cache, or GitHub)")
 	ap.add_argument("--base16", default=None, help="base creeper, 64x32 (default: vanilla's creeper.png)")
 	ap.add_argument("--base32", default=None, help="base creeper, 128x64 (default: Faithful 32x's creeper.png)")
 	args = ap.parse_args()
-	mcsrc = args.mcsrc
-	if not mcsrc:
-		props = open(os.path.join(root, "gradle.properties")).read()
-		ver = [l.split("=", 1)[1].strip() for l in props.splitlines() if l.startswith("minecraft_version=")][0]
-		for base in (root, common):
-			p = os.path.join(base, "build", "mcsrc", ver, "vanilla", "assets", "minecraft")
-			if os.path.isdir(p):
-				mcsrc = p
-				break
-	if not mcsrc:
-		sys.exit("no decompiled vanilla assets: run ./gradlew :refmod:genSources && python3 tools/mcsrc.py")
 	if args.faithful32:
 		if not os.path.exists(args.faithful32):
 			sys.exit(f"no Faithful 32x at {args.faithful32}")
 		os.environ["FAITHFUL32"] = args.faithful32
-	van = Source(mcsrc, vanilla_assets=True)
+	van = Source(args.mcsrc, vanilla_assets=True) if args.mcsrc else VanillaJar()
 	cf = Faithful32()
 	colormap = van.open("colormap/grass.png")
 	creeper = "entity/creeper/creeper.png"

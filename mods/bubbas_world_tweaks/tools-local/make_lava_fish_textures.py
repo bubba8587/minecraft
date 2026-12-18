@@ -2,7 +2,7 @@
 # dte:C8,B16
 """Lava fish art, 16x + 32x (specs/world-tweaks/lava-fishing.md).
 
-Recolours of vanilla's cod, salmon and pufferfish: 16x from the cached 26.3 client jar, 32x from
+Recolours of vanilla's cod, salmon and pufferfish: 16x from the client jar (tools/vanilla_jar.py), 32x from
 Faithful 32x's own sprites (credited in CREDITS.md). Each source colour region (picked by hue) is mapped by brightness onto
 its own ramp, so outline and shading stay the source's. Lava fish use a magma ramp, Soulfire Lava fish vanilla soul fire's.
 
@@ -11,16 +11,13 @@ Bonefish is drawn, not recoloured: at 16x the cod's own silhouette as a skeleton
 Usage: python3 make_lava_fish_textures.py [--sheet out.png]
 """
 import colorsys
-import glob
-import io
-import os
 import sys
-import zipfile
 from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
 import faithful32  # noqa: E402
+import vanilla_jar  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 MOD = HERE.parent / "src" / "main" / "resources"
@@ -283,25 +280,17 @@ def bonefish_32():
 	return img
 
 
-def client_jar():
-	hits = glob.glob(os.path.expanduser("~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-clientonly-deobf/26.3/*.jar"))
-	if not hits:
-		sys.exit("no 26.3 client jar in ~/.gradle/caches/fabric-loom: run a gradle build first")
-	return hits[0]
-
-
 def build():
 	"""{res: {name: image}} for res 16 and 32."""
-	with zipfile.ZipFile(client_jar()) as z:
-		van = lambda n: Image.open(io.BytesIO(z.read(f"assets/minecraft/textures/item/{n}.png"))).convert("RGBA")
-		srcs = {16: van, 32: lambda n: faithful32.require_image(f"item/{n}.png").convert("RGBA")}
-		out = {}
-		for res, src in srcs.items():
-			made = {name: white_eyes(recolour(src(source), regions), src(source), "soul" if (name, source, regions) in SOULFIRE else "lava")
-					for name, source, regions in LAVA + SOULFIRE}
-			made["bonefish"] = bonefish(src("cod")) if res == 16 else bonefish_32()
-			out[res] = made
-		return out
+	van = lambda n: vanilla_jar.open_image(f"assets/minecraft/textures/item/{n}.png")
+	srcs = {16: van, 32: lambda n: faithful32.require_image(f"item/{n}.png").convert("RGBA")}
+	out = {}
+	for res, src in srcs.items():
+		made = {name: white_eyes(recolour(src(source), regions), src(source), "soul" if (name, source, regions) in SOULFIRE else "lava")
+				for name, source, regions in LAVA + SOULFIRE}
+		made["bonefish"] = bonefish(src("cod")) if res == 16 else bonefish_32()
+		out[res] = made
+	return out
 
 
 def main():

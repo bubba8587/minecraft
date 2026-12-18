@@ -8,8 +8,13 @@ images pixel for pixel (RGBA), everything else byte for byte. Nothing on disk ch
 on a generator that draws with an unseeded roll (hash() of a string, the module-level random functions, numpy's
 default_rng() with no seed), which can never reproduce its files.
 
+Generators may draw from outside the repo: Faithful 32x at tools/faithful32.py's pinned commit (from its cache; never
+fetched unless --fetch) and vanilla's client jar (tools/vanilla_jar.py). A generator whose outside source isn't on
+this machine (CI has the jar from its Gradle cache but no Faithful cache) is reported as skipped, not failed.
+
   python3 tools/texgen-check.py            # the GENERATORS list (CI quick checks)
-  python3 tools/texgen-check.py --slow     # also SLOW (the Beginning's sky, ~13 s)
+  python3 tools/texgen-check.py --slow     # also SLOW (the Beginning's sky ~13 s, biome creepers ~1 s)
+  python3 tools/texgen-check.py --fetch    # fetch missing Faithful 32x files at the pin first (a fresh checkout)
   python3 tools/texgen-check.py --survey   # every texture script in the repo, to find ones that could join the list
 """
 import argparse
@@ -25,22 +30,29 @@ from pathlib import Path
 
 from PIL import Image
 
+import faithful32
+import vanilla_jar
+
 ROOT = Path(__file__).resolve().parent.parent
 TA = "mods/bubbas_totems_artifacts/tools-local"
+WT = "mods/bubbas_world_tweaks/tools-local"
 
 
 def _statue_skips(g):
-	"""The undying statue is drawn from outside art: its 16x front from the vanilla jar (without it the generator draws a
-	fallback), its 32x from Faithful 32x's live branch, which can change under us."""
+	"""The undying statue is drawn from outside art: its 16x front from the vanilla jar, its 32x from Faithful 32x. Without
+	them the generator draws fallbacks; its other statues are still checked."""
 	base = "mods/bubbas_totems_artifacts/src/main/resources/"
-	skip = {f"{base}resourcepacks/bubbas_totems_artifacts_32x/assets/bubbas_totems_artifacts/textures/block/totem_statue_undying.png"}
+	skip = set()
+	if "item/totem_of_undying.png" in faithful32.UNKNOWN:
+		pack = f"{base}resourcepacks/bubbas_totems_artifacts_32x/assets/bubbas_totems_artifacts/"
+		skip |= {f"{pack}textures/block/totem_statue_undying.png", f"{pack}models/block/totem_statue_undying.json"}
 	if g["_load_vanilla_undying"](None) is None:
 		skip.add(f"{base}assets/bubbas_totems_artifacts/textures/block/totem_statue_undying.png")
 	return skip
 
 
 # (script, argv, skips(globals) -> repo paths not checked this run)
-# Only generators that draw from nothing outside the repo (no Faithful 32x, no build/mcsrc), so CI can run them.
+# Outside sources: Faithful 32x at the pin and the vanilla jar only (never build/mcsrc, which CI lacks).
 GENERATORS = [
 	(f"{TA}/make_statue_textures.py", ["--textures"], _statue_skips),
 	("tools/totems-textures.py", [], None),
@@ -53,9 +65,15 @@ GENERATORS = [
 	("tools/tether-golem-textures.py", [], None),
 	("mods/bubbas_extra_recipes/tools-local/make_quartz_shard.py", [], None),
 	("mods/bubbas_reworked_mobs/tools-local/make_spun_web_texture.py", [], None),
+	("mods/bubbas_reworked_mining/tools-local/make_quartz_textures.py", [], None),
+	("mods/bubbas_wanderings/tools-local/make_wanderite_textures.py", [], None),
+	(f"{WT}/make_lava_bubble_textures.py", [], None),
+	(f"{WT}/make_soulfire_lava_textures.py", [], None),
+	(f"{WT}/make_lava_fish_textures.py", [], None),
 ]
 SLOW = [
 	(f"{TA}/make_beginning_sky.py", [], None),
+	("tools/creeper-biome-textures.py", [], None),
 ]
 
 UNSEEDED = re.compile(r"(?<![.\w])hash\(|(?<![\w.])random\.(random|choice|choices|randint|randrange|shuffle|uniform|sample)\("
@@ -144,7 +162,7 @@ def _diff(rel, made):
 
 
 def check(script, argv, skips):
-	"""(problems, files checked, seconds) for one generator."""
+	"""(problems, files checked, skip note or None, seconds) for one generator."""
 	src = (ROOT / script).read_text(encoding="utf-8")
 	problems = [f"{script}:{n}: unseeded roll, the art can't be reproduced: seed it (random.Random(seed), "
 		f"zlib.crc32 of a name, default_rng(seed))" for n, line in enumerate(src.splitlines(), 1)
@@ -152,22 +170,45 @@ def check(script, argv, skips):
 	caught, t0, old_argv, old_path = _Caught(), time.time(), sys.argv, list(sys.path)
 	sys.argv = [str(ROOT / script), *argv]
 	sys.path.insert(0, str((ROOT / script).parent))
+	faithful32.UNKNOWN.clear()
+	g, ran = {}, []
 	try:
-		with _catch_writes(caught), contextlib.redirect_stdout(io.StringIO()):
+		with _catch_writes(caught), _no_jar_noted() as no_jar, contextlib.redirect_stdout(io.StringIO()):
 			g = runpy.run_path(str(ROOT / script), run_name="__main__")
 	except SystemExit as e:
 		if e.code:
-			problems.append(f"{script}: exited with {e.code}")
-		g = {}
+			ran.append(f"{script}: exited with {e.code}")
 	except Exception as e:  # noqa: BLE001
-		return problems + [f"{script}: crashed: {type(e).__name__}: {e}"], 0, time.time() - t0
+		ran.append(f"{script}: crashed: {type(e).__name__}: {e}")
 	finally:
 		sys.argv, sys.path[:] = old_argv, old_path
 	skip = skips(g) if skips and g else set()
-	for rel, made in sorted(caught.files.items()):
-		if rel not in skip and (d := _diff(rel, made)):
-			problems.append(d)
-	return problems, len(caught.files) - len(skip & caught.files.keys()), time.time() - t0
+	if not ran:
+		ran = [d for rel, made in sorted(caught.files.items()) if rel not in skip and (d := _diff(rel, made))]
+	missing = [f"Faithful 32x {', '.join(sorted(set(faithful32.UNKNOWN))[:3])} (texgen-check --fetch)"] if faithful32.UNKNOWN else []
+	missing += ["vanilla client jar (build any mod)"] if no_jar else []
+	if ran and missing:
+		return problems, -1, f"skipped, no {' or '.join(missing)} here", time.time() - t0
+	return problems + ran, len(caught.files) - len(skip & caught.files.keys()), None, time.time() - t0
+
+
+@contextlib.contextmanager
+def _no_jar_noted():
+	"""Notes whether a generator asked tools/vanilla_jar.py for a file on a machine with no client jar."""
+	real, noted = vanilla_jar.read_bytes, []
+
+	def read_bytes(suffix):
+		try:
+			return real(suffix)
+		except FileNotFoundError:
+			if not any(vanilla_jar.client_jars()):
+				noted.append(suffix)
+			raise
+	vanilla_jar.read_bytes = read_bytes
+	try:
+		yield noted
+	finally:
+		vanilla_jar.read_bytes = real
 
 
 def survey():
@@ -175,32 +216,39 @@ def survey():
 		if re.search(r"\.save\(|write_png", p.read_text(encoding="utf-8"))} - {"tools/art-sheet.py", "tools/texgen-check.py"})
 	listed = {s for s, _, _ in GENERATORS + SLOW}
 	for s in scripts:
-		problems, n, secs = check(s, [], None)
-		print(f"{'listed ' if s in listed else '       '}{'OK  ' if not problems else 'DIFF'} {secs:5.1f}s {n:3d} files  {s}")
-		for line in problems[:3]:
+		problems, n, note, secs = check(s, [], None)
+		state = "SKIP" if note and not problems else "DIFF" if problems else "OK  "
+		print(f"{'listed ' if s in listed else '       '}{state} {secs:5.1f}s {max(n, 0):3d} files  {s}")
+		for line in (problems + [note] if note else problems)[:3]:
 			print("      ", line)
 
 
 def main():
-	os.environ["FAITHFUL32_OFFLINE"] = "1"
 	ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 	ap.add_argument("--slow", action="store_true", help="also check the slow generators")
+	ap.add_argument("--fetch", action="store_true", help="fetch Faithful 32x files missing from the cache (at the pin)")
 	ap.add_argument("--survey", action="store_true", help="try every texture script in the repo")
 	args = ap.parse_args()
+	os.environ.pop("FAITHFUL32", None)
+	if not args.fetch:
+		os.environ["FAITHFUL32_OFFLINE"] = "1"
 	if args.survey:
 		return survey()
-	bad, total = [], 0
+	bad, notes, total = [], [], 0
 	for script, argv, skips in GENERATORS + (SLOW if args.slow else []):
-		problems, n, _ = check(script, argv, skips)
+		problems, n, note, _ = check(script, argv, skips)
 		bad += problems
-		total += n
-	for line in bad:
+		total += max(n, 0)
+		if note:
+			notes.append(f"{script}: {note}")
+	for line in notes + bad:
 		print(line)
 	if bad:
 		print(f"FAIL: {len(bad)} problems. A generator and its committed files disagree: rerun the generator if it is "
 			"right, or fix it until it draws the committed art (a hand-edited file leaves the generator: specs/textures.md)")
 		sys.exit(1)
-	print(f"texgen-check: {len(GENERATORS) + (len(SLOW) if args.slow else 0)} generators reproduce their {total} files")
+	n = len(GENERATORS) + (len(SLOW) if args.slow else 0) - len(notes)
+	print(f"texgen-check: {n} generators reproduce their {total} files" + (f", {len(notes)} skipped" if notes else ""))
 
 
 if __name__ == "__main__":

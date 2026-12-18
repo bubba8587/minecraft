@@ -6,8 +6,8 @@
 grain), and the soot plumes are Faithful 32x's own geyser plume sprites recoloured to soot (credited in the mod's
 CREDITS.md, Faithful License, https://faithfulpack.net/license).
 
-Usage: python3 make_lava_bubble_textures.py <path to build/mcsrc/26.3/vanilla>
-(Faithful 32x comes from tools/faithful32.py)
+Usage: python3 make_lava_bubble_textures.py
+(vanilla's sprites come from tools/vanilla_jar.py, Faithful 32x's from tools/faithful32.py)
 """
 import math
 import sys
@@ -18,6 +18,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "tools"))
 import faithful32  # noqa: E402
+import vanilla_jar  # noqa: E402
 
 MOD = HERE.parent / "src" / "main" / "resources"
 OUT16 = MOD / "assets" / "bubbas_world_tweaks" / "textures" / "particle"
@@ -37,7 +38,7 @@ class Ramp:
 	"""Vanilla lava colours, darkest to brightest, weighted by how often each appears."""
 
 	def __init__(self, image):
-		counts = Counter(image.getdata())
+		counts = Counter(image.get_flattened_data())
 		self.cols = sorted(counts, key=lambda c: (sum(c), c))
 		total = sum(counts.values())
 		self.cum = []
@@ -151,9 +152,10 @@ def soot32(src):
 
 
 def main():
-	vanilla = Path(sys.argv[1])
-	still = Image.open(vanilla / "assets/minecraft/textures/block/lava_still.png").convert("RGB")
-	flow = Image.open(vanilla / "assets/minecraft/textures/block/lava_flow.png").convert("RGB")
+	def vanilla(rel):
+		return vanilla_jar.open_image(f"assets/minecraft/textures/{rel}")
+	still = vanilla("block/lava_still.png").convert("RGB")
+	flow = vanilla("block/lava_flow.png").convert("RGB")
 	for out, size, src in ((OUT16, 16, still), (OUT32, 32, flow)):
 		out.mkdir(parents=True, exist_ok=True)
 		ramp = Ramp(src)
@@ -167,7 +169,7 @@ def main():
 		for i in (5, 6):
 			burst(size, ramp, i).save(out / f"lava_bubble_{i}.png")
 	for i in range(1, 9):
-		plume = soot16(Image.open(vanilla / f"assets/minecraft/textures/particle/geyser_plume_0{i}.png"))
+		plume = soot16(vanilla(f"particle/geyser_plume_0{i}.png"))
 		plume.save(OUT16 / f"lava_geyser_plume_0{i}.png")
 	for i in range(1, 9):
 		soot32(faithful32.require_image(f"particle/geyser_plume_0{i}.png")).save(OUT32 / f"lava_geyser_plume_0{i}.png")
