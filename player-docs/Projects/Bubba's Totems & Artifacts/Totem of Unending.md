@@ -45,7 +45,7 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 - Echoes are tough: 30 health plus whatever armor you wear, 9 damage a hit on Normal, and they shrug off half of any knockback. They resist ordinary physical hits (taking a third), take triple damage from an [[Echo Gear|Echo Sword]]'s echo strike, and Smite works on them. They don't burn in daylight, don't drown, and take no fall damage.
 - An Echo fades away if its player dies, leaves, changes dimension, switches to creative or spectator, or gets more than 48 blocks away. Echoes can't follow a player through a Beginning Portal.
 - Wards don't stop Echoes: a Totem of Warding, Warding statues and their walls don't hold, push or scare them, and fire doesn't keep them back. An Echo is your own ghost, not a monster from outside.
-- Slain by a player, an Echo drops 1 or 2 **echo shards** (no experience) and bursts into white wisps. The ghostly mobs of haunted camps drop nothing.
+- Slain by a player, an Echo drops 1 or 2 **echo shards** (no experience), bursts into white wisps, and earns **Mirror Match**. The ghostly mobs of haunted camps drop nothing.
 - Stashing the totem in a container or setting it down as a decorative [[Totem Statue]] stops new Echoes; those already out carry on until they fade.
 
 ### The first Totem of Unending
@@ -53,7 +53,7 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 - The totem waiting on Finality Island has an empty bar. Taking it calls the player's own Echo, right in front of them, facing them. It stands and watches. Staring doesn't make this one vanish.
 - Once the player moves more than 6 blocks from where they stood, or hits it, or 2 minutes pass, it attacks.
 - In [[The Beginning]] it never gives up: falling off and being blinked back to the plaza doesn't shake it, it steps back in behind you (or beside you, if there's no room behind) and fights on until it is slain or you leave The Beginning. It never vanishes.
-- Slain by a player, this Finality Echo drops the **[[Echo Gear|Echo Upgrade]]** smithing template (once per world).
+- Slain by a player, this Finality Echo drops the **[[Echo Gear|Echo Upgrade]]** smithing template (once per world) and earns **Face Yourself**.
 
 ### The Unending charge
 

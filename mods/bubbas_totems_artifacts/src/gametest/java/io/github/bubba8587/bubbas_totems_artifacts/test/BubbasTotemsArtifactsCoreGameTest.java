@@ -18,6 +18,12 @@ public class BubbasTotemsArtifactsCoreGameTest {
 		new AdvancementGameTest().everyAdvancementLoads(helper);
 	}
 
+	/** Beginning loop advancements: reparented Space Before, weathered gate, Echoes, and haunted camp clear. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void beginningLoopAdvancementTriggers(GameTestHelper helper) {
+		new AdvancementGameTest().beginningLoopAdvancementTriggers(helper);
+	}
+
 	/** Echoes: one spawns as its carrier, in their armour, with the Echo Sword, ghostly. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void echoMirrorsItsCarrier(GameTestHelper helper) {

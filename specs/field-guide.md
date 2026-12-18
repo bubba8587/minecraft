@@ -145,6 +145,9 @@ The new Beginning content (white void → galaxy, Echoes, echoing camps, the Une
   - **Left (p.50, unlocks on Finality):** white haunted camp banner beside the sketched Beginning plan (ring and four spokes, south without a gate), echoing camp mob card (`???` hearts, crossed-out campfire), cipher `THE BANNERS MUST COME DOWN AGAIN`.
   - **Right (p.51, unlocks on `page/echo_slain`):** unnamed ghostly Echo holding the **Echo Sword** (`fr_echo`), 3-panel stare → gone → behind strip, Unending charge bar beside a block stack that stays `64 → 64`, compact Echo Gear smithing hint, note `"it wore my armor...?"`.
 - **Still open (future, preserving existing `p02`–`p49` layouts for now):** weathered gates half-page; matching-half `echo_banner` / `cairn_inverted` links on camps/endermen pages.
+- **Planned advancement unlocks (not yet wired in `mods/bubbas_field_guide/`):**
+  - Planned **weathered-gates half-page** → `bubbas_totems_artifacts:weathered_gate` (**Half the Story**; server-side structure location trigger, replacing the client-only "runes glow" idea).
+  - **"After" spread (pp. 50–51):** p. 50 currently unlocks on `the_beginning_finality` (candidate once revisited: `bubbas_totems_artifacts:haunted_camp_cleared`, **Laid to Rest**, alongside or after Finality); p. 51 currently unlocks on `bubbas_field_guide:page/echo_slain` (can move to `bubbas_totems_artifacts:echo_slain`, **Mirror Match**, or `bubbas_totems_artifacts:finality_echo`, **Face Yourself**, retiring `page/echo_slain`).
 
 **Links (`tools/posters/links.py`):**
 - `sift_spoke` (registered): beginning ↔ after. The haunted banner's fourth spoke points south where the Sifting statue stands with no gate, only "SIFT".

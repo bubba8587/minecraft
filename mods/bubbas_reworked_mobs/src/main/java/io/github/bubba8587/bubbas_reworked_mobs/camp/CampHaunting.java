@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 import com.mojang.serialization.Codec;
@@ -40,6 +41,7 @@ import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -52,6 +54,8 @@ public final class CampHaunting {
 
 	private static final Identifier TOUGHER = BubbasReworkedMobs.id("haunted");
 	private static Predicate<MinecraftServer> finality = server -> false;
+	private static BiConsumer<ServerLevel, AABB> cleared = (level, area) -> {
+	};
 
 	private CampHaunting() {
 	}
@@ -61,6 +65,15 @@ public final class CampHaunting {
 	/** Camps haunt once this holds (Totems & Artifacts: the world has reached Finality). */
 	public static void awakenWhen(Predicate<MinecraftServer> reached) {
 		finality = reached;
+	}
+
+	/** Listener for a cleared haunted camp (Totems & Artifacts' advancement). */
+	public static void onCleared(BiConsumer<ServerLevel, AABB> listener) {
+		cleared = listener;
+	}
+
+	static void notifyCleared(ServerLevel level, AABB area) {
+		cleared.accept(level, area);
 	}
 
 	/** Whether the world's camps haunt now. */

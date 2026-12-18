@@ -1,5 +1,5 @@
 {
-  "parent": "bubbas_totems_artifacts:beginning",
+  "parent": "bubbas_totems_artifacts:weathered_gate",
   "criteria": {
     "enter_the_beginning": {
       "trigger": "bubbas_totems_artifacts:event",

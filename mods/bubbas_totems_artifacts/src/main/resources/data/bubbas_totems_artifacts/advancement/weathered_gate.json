@@ -1,0 +1,35 @@
+{
+  "parent": "bubbas_totems_artifacts:root",
+  "criteria": {
+    "weathered_gate": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bubbas_totems_artifacts:weathered_gate"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:mossy_stone_bricks"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.weathered_gate.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.weathered_gate.description"
+    }
+  },
+  "requirements": [
+    [
+      "weathered_gate"
+    ]
+  ]
+}

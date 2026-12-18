@@ -112,13 +112,6 @@ A handful of wild Glimmers live round the plaza (owner, 2026-12-18): they settle
 
 - **Decided (owner, 2026-12-18):** progression stays world-wide. Reveals, links and Finality belong to the world (`BeginningState`), so a second player inherits every link and reveal, and Finality makes one Totem of Unending per world. Only return spots are per player.
 
-## Open (design questions for the owner)
-
-Each has the default the mod ships until the owner decides.
-
-
-- **The Totem of the Beginning's role:** it isn't needed to enter The Beginning, only as the Heart Altar's key, and nothing in the sanctuary hints that cairns give it. Suggestion: a hint on the altar or the plinths, and reparent its advancement under The Beginning's. *Default: unchanged.*
-
 ## Ideas (owner, not built)
 
 - **Hidden invisible pathways** (owner, 2026-12-17): beyond the bridges' barrier gaps (built, "The isles"), whole walkable barrier paths out over the void to somewhere unseen, found by feel or by a hint, in the spirit of TUNIC's hidden routes. The field guide hints them before the player can find them (`specs/field-guide.md`, "The Beginning").

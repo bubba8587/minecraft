@@ -40,7 +40,7 @@ A **haunted camp** is a monster camp that has turned ghostly after the world rea
 
 ## Clearing one
 
-- **Break every white banner**, as with any camp, and it is cleared for good.
+- **Break every white banner**, as with any camp, and it is cleared for good (earning **Laid to Rest**).
 - Leave a banner standing and it refills, ghostly, while nobody is near (about 1 in 3 each day).
 - **A lit campfire does nothing** in a haunted camp: the monsters still appear and the camp still refills.
 - After Finality the white banner works as a key in any camp: placing one (or one of the camp's own) in a cleared camp arms it again, and it refills haunted. A player can make the banner in a loom: on a white banner, a gray straight cross, a gray roundel, then a white flower charge.

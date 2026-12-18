@@ -439,11 +439,34 @@
 			"event": "herding_led"
 		},
 		{
+			"id": "weathered_gate",
+			"title": "Half the Story",
+			"description": "Find a Weathered Ruined Gate",
+			"icon": "mossy_stone_bricks",
+			"parent": "root",
+			"criteria": {
+				"weathered_gate": {
+					"trigger": "minecraft:location",
+					"conditions": {
+						"player": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:location": {
+									"structures": "bubbas_totems_artifacts:weathered_gate"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
 			"id": "enter_the_beginning",
 			"title": "The Space Before",
 			"description": "Carve all fourteen runes of a Beginning Gate and step into The Beginning",
 			"icon": "bubbas_totems_artifacts:chisel",
-			"parent": "beginning",
+			"parent": "weathered_gate",
 			"frame": "goal",
 			"event": "enter_the_beginning"
 		},
@@ -474,6 +497,45 @@
 			"parent": "the_beginning_finality",
 			"frame": "challenge",
 			"event": "unending_saved"
+		},
+		{
+			"id": "echo_slain",
+			"title": "Mirror Match",
+			"description": "Defeat an Echo",
+			"icon": "bubbas_totems_artifacts:echo_sword",
+			"parent": "the_beginning_finality",
+			"criteria": {
+				"echo_slain": {
+					"trigger": "minecraft:player_killed_entity",
+					"conditions": {
+						"entity": {
+							"type": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"minecraft:entity_type": "bubbas_totems_artifacts:echo"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "finality_echo",
+			"title": "Face Yourself",
+			"description": "Defeat the Finality Echo that waits beside the Totem of Unending",
+			"icon": "bubbas_totems_artifacts:echo_upgrade_smithing_template",
+			"parent": "the_beginning_finality",
+			"frame": "goal",
+			"event": "finality_echo_slain"
+		},
+		{
+			"id": "haunted_camp_cleared",
+			"title": "Laid to Rest",
+			"description": "Break every white banner in a haunted camp to clear it for good",
+			"icon": "white_banner",
+			"parent": "the_beginning_finality",
+			"frame": "goal",
+			"event": "haunted_camp_cleared"
 		},
 		{
 			"id": "cool_kids",

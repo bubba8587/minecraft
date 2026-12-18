@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_totems_artifacts:the_beginning_finality",
+  "criteria": {
+    "haunted_camp_cleared": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "haunted_camp_cleared"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:white_banner"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.haunted_camp_cleared.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.haunted_camp_cleared.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "haunted_camp_cleared"
+    ]
+  ]
+}

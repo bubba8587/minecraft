@@ -62,5 +62,7 @@ public class BubbasTotemsArtifacts implements ModInitializer {
 		SleeperHook.get().setUpEndermen(() -> new ItemStack(ModItems.TOTEM_OF_THE_BEGINNING), TotemOfTheEndItem::held);
 		// Haunted camps after Finality, through Reworked Mobs.
 		SleeperHook.get().setUpHauntedCamps(server -> io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningState.get(server).isFinalityUnlocked());
+		SleeperHook.get().onHauntedCampCleared((level, area) ->
+				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.awardIn(level, area, "haunted_camp_cleared"));
 	}
 }

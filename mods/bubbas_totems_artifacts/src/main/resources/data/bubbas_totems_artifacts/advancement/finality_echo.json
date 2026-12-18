@@ -1,0 +1,28 @@
+{
+  "parent": "bubbas_totems_artifacts:the_beginning_finality",
+  "criteria": {
+    "finality_echo_slain": {
+      "trigger": "bubbas_totems_artifacts:event",
+      "conditions": {
+        "event": "finality_echo_slain"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bubbas_totems_artifacts:echo_upgrade_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.bubbas_totems_artifacts.finality_echo.title"
+    },
+    "description": {
+      "translate": "advancements.bubbas_totems_artifacts.finality_echo.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "finality_echo_slain"
+    ]
+  ]
+}

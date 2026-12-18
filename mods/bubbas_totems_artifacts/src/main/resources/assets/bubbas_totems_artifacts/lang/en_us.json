@@ -176,6 +176,8 @@
   "advancements.bubbas_totems_artifacts.fortification_save.description": "Save blocks from an explosion with a Totem of Fortification",
   "advancements.bubbas_totems_artifacts.herding_lead.title": "Pied Piper",
   "advancements.bubbas_totems_artifacts.herding_lead.description": "Lead livestock with a Totem of Herding",
+  "advancements.bubbas_totems_artifacts.weathered_gate.title": "Half the Story",
+  "advancements.bubbas_totems_artifacts.weathered_gate.description": "Find a Weathered Ruined Gate",
   "advancements.bubbas_totems_artifacts.enter_the_beginning.title": "The Space Before",
   "advancements.bubbas_totems_artifacts.enter_the_beginning.description": "Carve all fourteen runes of a Beginning Gate and step into The Beginning",
   "advancements.bubbas_totems_artifacts.link_another_dimension.title": "Across the Void",
@@ -184,6 +186,12 @@
   "advancements.bubbas_totems_artifacts.the_beginning_finality.description": "Link every dimension, set every Totem Statue on its plinth, and crown the Heart Altar with the Totem of the Beginning",
   "advancements.bubbas_totems_artifacts.unending_saved.title": "The Far Shore",
   "advancements.bubbas_totems_artifacts.unending_saved.description": "Be pulled back to The Beginning by a Totem of Unending instead of dying",
+  "advancements.bubbas_totems_artifacts.echo_slain.title": "Mirror Match",
+  "advancements.bubbas_totems_artifacts.echo_slain.description": "Defeat an Echo",
+  "advancements.bubbas_totems_artifacts.finality_echo.title": "Face Yourself",
+  "advancements.bubbas_totems_artifacts.finality_echo.description": "Defeat the Finality Echo that waits beside the Totem of Unending",
+  "advancements.bubbas_totems_artifacts.haunted_camp_cleared.title": "Laid to Rest",
+  "advancements.bubbas_totems_artifacts.haunted_camp_cleared.description": "Break every white banner in a haunted camp to clear it for good",
   "advancements.bubbas_totems_artifacts.cool_kids.title": "Cool Kids",
   "advancements.bubbas_totems_artifacts.cool_kids.description": "Get a full set of Echo Armor. Now you're one of them"
 }

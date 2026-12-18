@@ -325,8 +325,13 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 	@Override
 	public void die(DamageSource source) {
 		super.die(source);
-		if (source.getEntity() instanceof ServerPlayer player && player.getUUID().equals(this.carrierId)) {
-			UnendingCharge.add(player, EchoTuning.CHARGE_PER_ECHO);
+		if (source.getEntity() instanceof ServerPlayer player) {
+			if (player.getUUID().equals(this.carrierId)) {
+				UnendingCharge.add(player, EchoTuning.CHARGE_PER_ECHO);
+			}
+			if (this.waiting) {
+				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "finality_echo_slain");
+			}
 		}
 	}
 

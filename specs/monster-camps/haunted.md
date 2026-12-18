@@ -74,8 +74,8 @@ Haunted members run the camp member mind unchanged ([minds](minds.md)); only the
 - `CampRoster.one` / `pillager` and `CampPatrols.create` mark a haunted camp's members before they're added to the world.
 - `mixin/HauntedDropsMixin`: cancels `LivingEntity.dropAllDeathLoot` for haunted members (loot, gear and experience in one place).
 - `CampSite`: saved `haunted` and `keys` (spot and banner block state).
-- `api/HauntedCamps`: `awakenWhen(Predicate<MinecraftServer>)`, `isHaunted(Entity)`.
-- **Totems & Artifacts' side (tiny):** `compat/SleeperHook.setUpHauntedCamps` (its one seam to Reworked Mobs, `compat/ReworkedMobsSleepers`), called once from `BubbasTotemsArtifacts.onInitialize` with `BeginningState.isFinalityUnlocked()`. The kill reward is Totems & Artifacts' own (`EchoSpawner`, on any ghostly kill).
+- `api/HauntedCamps`: `awakenWhen(Predicate<MinecraftServer>)`, `onCleared(BiConsumer<ServerLevel, AABB>)`, `isHaunted(Entity)`.
+- **Totems & Artifacts' side (tiny):** `compat/SleeperHook.setUpHauntedCamps` and `onHauntedCampCleared` (its seam to Reworked Mobs, `compat/ReworkedMobsSleepers`), called once from `BubbasTotemsArtifacts.onInitialize` with `BeginningState.isFinalityUnlocked()` and `EventTrigger.awardIn(..., "haunted_camp_cleared")` (awards **Laid to Rest**, `haunted_camp_cleared`). The kill reward is Totems & Artifacts' own (`EchoSpawner`, on any ghostly kill).
 - Command: `/bubbas_reworked_mobs camp haunt` turns every camp within 96 blocks haunted now, Finality or not (testing, the owner's look).
 
 ## Not vanilla, and why

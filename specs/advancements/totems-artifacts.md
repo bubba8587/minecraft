@@ -32,13 +32,17 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 | **Green Thumb** | Let a Totem of Growth plant a dropped seed on its own | task | — | `totem_of_growth` | Totems & Artifacts |
 | **Blast Proof** | Save blocks from an explosion with a Totem of Fortification | task | — | `totem_of_fortification` | Totems & Artifacts |
 | **Pied Piper** | Lead livestock with a Totem of Herding | task | — | `totem_of_herding` | Totems & Artifacts |
-| **The Space Before** | Carve all fourteen runes of a Beginning Gate and step into The Beginning | goal | — | `chisel` | Back to Square One |
+| **Half the Story** | Find a Weathered Ruined Gate | task | — | `mossy_stone_bricks` | Totems & Artifacts |
+| **The Space Before** | Carve all fourteen runes of a Beginning Gate and step into The Beginning | goal | — | `chisel` | Half the Story |
 | **Across the Void** | Double back to the Nether or the End, carve its fourteen-rune gate, and link it to The Beginning | goal | — | `gilded_blackstone` | The Space Before |
 | **And So It Begins** | Link every dimension, set every Totem Statue on its plinth, and crown the Heart Altar with the Totem of the Beginning | challenge | 200 | `totem_of_unending` | Across the Void |
 | **The Far Shore** | Be pulled back to The Beginning by a Totem of Unending instead of dying | challenge | — | `totem_of_unending` | And So It Begins |
+| **Mirror Match** | Defeat an Echo | task | — | `echo_sword` | And So It Begins |
+| **Face Yourself** | Defeat the Finality Echo that waits beside the Totem of Unending | goal | — | `echo_upgrade_smithing_template` | And So It Begins |
+| **Laid to Rest** | Break every white banner in a haunted camp to clear it for good *(cross-mod: Reworked Mobs)* | goal | — | `white_banner` | And So It Begins |
 | **Cool Kids** | Get a full set of Echo Armor. Now you're one of them | challenge | 100 | `echo_chestplate` | And So It Begins |
 
-<details><summary>Triggers (Totems & Artifacts — 28 total: 11 V, 17 C; 3 cross-mod)</summary>
+<details><summary>Triggers (Totems & Artifacts — 32 total: 13 V, 19 C; 4 cross-mod)</summary>
 
 - `root`: **V** `inventory_changed`, any of the Grave Talisman and the eleven totems
 - `grave_talisman`: **V** `inventory_changed` `grave_talisman` (its glow is worked out on the client only, so the server can't see it light up)
@@ -50,6 +54,8 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 - `grand_vault`: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_grand`
 - `crypt_vault` *(cross-mod: Reworked Mobs)*: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_crypt`
 - `all_totems`: **V** `inventory_changed` (one criterion per totem, all 11 required)
+- `weathered_gate`: **V** `location` in structure `bubbas_totems_artifacts:weathered_gate`
+- `echo_slain`: **V** `player_killed_entity` `bubbas_totems_artifacts:echo`
 - `cool_kids`: **V** `inventory_changed` (`echo_helmet`, `echo_chestplate`, `echo_leggings`, `echo_boots`, all 4 required)
 - `keeping`: **C** `keeping_saved` (`Keeping`, on the kept respawn)
 - `seeking`: **C** `seeking_found` (`TotemOfSeekingItem.update`, on arrival)
@@ -68,5 +74,7 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 - `link_another_dimension`: **C** `link_another_dimension` (`BeginningNexus.onPortalTouch`, when stepping through a non-Overworld Beginning Gate)
 - `the_beginning_finality`: **C** `the_beginning_finality` (`BeginningSanctuary.triggerFinality`, when crowning the Heart Altar after all 11 other statues and all available dimension gates)
 - `unending_saved`: **C** `unending_saved` (`Unending.trySaveToBeginning`, when rescued from fatal damage into The Beginning)
+- `finality_echo`: **C** `finality_echo_slain` (`EchoEntity.die`, when a player kills the Finality Echo)
+- `haunted_camp_cleared` *(cross-mod: Reworked Mobs)*: **C** `haunted_camp_cleared` (`HauntedCamps.onCleared`, when a haunted camp's last white banner comes down; players within 8 blocks of its box)
 
 </details>

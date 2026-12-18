@@ -85,6 +85,95 @@ public class AdvancementGameTest {
 		helper.succeed();
 	}
 
+	/** Verifies the Beginning loop's advancement parents and triggers: weathered gate, Echo, Finality Echo, and haunted camp clear. */
+	public void beginningLoopAdvancementTriggers(GameTestHelper helper) {
+		net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		AdvancementHolder spaceBefore = advancement(helper, "enter_the_beginning");
+		AdvancementHolder backToSquareOne = advancement(helper, "beginning");
+		AdvancementHolder weatheredGate = advancement(helper, "weathered_gate");
+		AdvancementHolder echoSlain = advancement(helper, "echo_slain");
+		AdvancementHolder finalityEcho = advancement(helper, "finality_echo");
+		AdvancementHolder hauntedCleared = advancement(helper, "haunted_camp_cleared");
+
+		helper.assertTrue(BubbasTotemsArtifacts.id("weathered_gate").equals(spaceBefore.value().parent().orElse(null)),
+				"enter_the_beginning should sit under weathered_gate, got " + spaceBefore.value().parent());
+		helper.assertTrue(BubbasTotemsArtifacts.id("root").equals(backToSquareOne.value().parent().orElse(null)),
+				"beginning should stay under root, got " + backToSquareOne.value().parent());
+
+		// Weathered gate: vanilla location trigger with structure predicate
+		BlockPos origin = helper.absolutePos(new BlockPos(8, 2, 8));
+		var chunk = level.getChunk(origin);
+		var structure = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+				.getValueOrThrow(io.github.bubba8587.bubbas_totems_artifacts.thebeginning.WeatheredGatePiece.STRUCTURE);
+		var piece = new io.github.bubba8587.bubbas_totems_artifacts.thebeginning.WeatheredGatePiece(origin, Direction.SOUTH, 1L, 0);
+		var starts = new java.util.HashMap<>(chunk.getAllStarts());
+		var refs = new java.util.HashMap<>(chunk.getAllReferences());
+		try {
+			chunk.setStartForStructure(structure, new net.minecraft.world.level.levelgen.structure.StructureStart(
+					structure, chunk.getPos(), 0, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(piece))));
+			chunk.addReferenceForStructure(structure, chunk.getPos().pack());
+			helper.assertFalse(done(player, weatheredGate), "weathered_gate done before trigger");
+			player.snapTo(Vec3.atBottomCenterOf(origin));
+			net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION.trigger(player);
+			helper.assertTrue(done(player, weatheredGate), "standing in weathered_gate didn't award Half the Story");
+		} finally {
+			chunk.setAllStarts(starts);
+			chunk.setAllReferences(refs);
+		}
+
+		// Echo vs Finality Echo
+		var echo = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSpawner.spawnAt(
+				level, helper.absolutePos(new BlockPos(12, 1, 8)), player);
+		helper.assertTrue(echo != null, "ordinary Echo didn't spawn");
+		echo.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+		helper.assertTrue(done(player, echoSlain), "killing an Echo didn't award Mirror Match");
+		helper.assertFalse(done(player, finalityEcho), "killing an ordinary Echo shouldn't award Face Yourself");
+
+		var waiting = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSpawner.spawnWaiting(level, player);
+		helper.assertTrue(waiting != null, "Finality Echo didn't spawn");
+		waiting.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+		helper.assertTrue(done(player, finalityEcho), "killing the Finality Echo didn't award Face Yourself");
+
+		// Normal outpost clear must not award haunted_camp_cleared; haunted clear must
+		BlockPos bannerPos = helper.absolutePos(new BlockPos(8, 1, 12));
+		var box = new net.minecraft.world.level.levelgen.structure.BoundingBox(
+				bannerPos.getX() - 3, bannerPos.getY() - 1, bannerPos.getZ() - 3,
+				bannerPos.getX() + 3, bannerPos.getY() + 3, bannerPos.getZ() + 3);
+		var site = io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.registerOutpost(level, box, null);
+		try {
+			placeOminousBanner(level, bannerPos);
+			io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.tidy(level, site);
+			io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.recheck(level, site);
+			player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(8, 1, 10))));
+			level.setBlock(bannerPos, Blocks.AIR.defaultBlockState(), 3);
+			io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.recheck(level, site);
+			helper.assertFalse(done(player, hauntedCleared), "clearing a normal camp shouldn't award Laid to Rest");
+
+			placeOminousBanner(level, bannerPos);
+			io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.recheck(level, site);
+			helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.haunt(level, site) && site.haunted() && site.armed(),
+					"camp should turn haunted and armed");
+			level.setBlock(bannerPos, Blocks.AIR.defaultBlockState(), 3);
+			io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.recheck(level, site);
+			helper.assertTrue(done(player, hauntedCleared), "clearing a haunted camp didn't award Laid to Rest");
+		} finally {
+			level.setBlock(bannerPos, Blocks.AIR.defaultBlockState(), 3);
+			io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.forgetIn(level, box);
+			level.getServer().getPlayerList().remove(player);
+		}
+		helper.succeed();
+	}
+
+	private static void placeOminousBanner(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+		level.setBlock(pos, Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState(), 3);
+		if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.BannerBlockEntity banner) {
+			banner.applyComponentsFromItemStack(net.minecraft.world.entity.raid.Raid.getOminousBannerInstance(
+					level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN)));
+			banner.setChanged();
+		}
+	}
+
 	private static AdvancementHolder advancement(GameTestHelper helper, String path) {
 		AdvancementHolder holder = helper.getLevel().getServer().getAdvancements().get(BubbasTotemsArtifacts.id(path));
 		helper.assertTrue(holder != null, path + " missing");

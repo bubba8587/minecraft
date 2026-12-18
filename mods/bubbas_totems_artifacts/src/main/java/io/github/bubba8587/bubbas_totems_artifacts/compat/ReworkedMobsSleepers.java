@@ -100,6 +100,11 @@ final class ReworkedMobsSleepers implements SleeperHook {
 	}
 
 	@Override
+	public void onHauntedCampCleared(java.util.function.BiConsumer<ServerLevel, AABB> listener) {
+		io.github.bubba8587.bubbas_reworked_mobs.api.HauntedCamps.onCleared(listener);
+	}
+
+	@Override
 	public double nearestSleeperSqr(Level level, Vec3 centre, double range) {
 		return Sleepers.nearestSqr(level, centre, range);
 	}

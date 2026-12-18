@@ -229,8 +229,11 @@ public final class CampSites {
 			}
 			if (!stands && site.armed && (!site.isOutpost() || site.tidied)) {
 				CampCleared.play(level, site);
-				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardIn(level,
-						net.minecraft.world.phys.AABB.of(site.box).inflate(CampTuning.ADVANCEMENT_MARGIN), "camp_cleared");
+				net.minecraft.world.phys.AABB area = net.minecraft.world.phys.AABB.of(site.box).inflate(CampTuning.ADVANCEMENT_MARGIN);
+				io.github.bubba8587.bubbas_reworked_mobs.advancement.EventTrigger.awardIn(level, area, "camp_cleared");
+				if (site.haunted) {
+					CampHaunting.notifyCleared(level, area);
+				}
 			}
 			site.armed = stands;
 			changed = true;

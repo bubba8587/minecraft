@@ -58,6 +58,10 @@
 - After Finality, the player may take the other eleven Totem Statues back off their plinths; the fifth bridge remains open and The Beginning remains self-healing.
 - Finality also turns every monster camp in the world haunted (see [[Haunted Camps]]).
 
+## Advancements
+
+- Finding a Weathered Ruined Gate earns **Half the Story**, leading into **The Space Before**, **Across the Void**, and **And So It Begins**.
+
 ## See also
 
 - [[Totem of the Beginning]]

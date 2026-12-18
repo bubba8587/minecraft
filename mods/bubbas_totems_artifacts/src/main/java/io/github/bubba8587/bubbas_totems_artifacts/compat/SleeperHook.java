@@ -24,6 +24,10 @@ public interface SleeperHook {
 	default void setUpHauntedCamps(Predicate<net.minecraft.server.MinecraftServer> finality) {
 	}
 
+	/** Called when a haunted camp is cleared, with its level and advancement area. */
+	default void onHauntedCampCleared(java.util.function.BiConsumer<ServerLevel, AABB> listener) {
+	}
+
 	/** Takes {@code points} off the disturbance meter of sleepers within {@code radius} (a held totem's pulse). */
 	default void calm(ServerLevel level, Vec3 centre, double radius, float points) {
 	}
