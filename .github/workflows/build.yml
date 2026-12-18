@@ -46,6 +46,9 @@ jobs:
           cache-provider: external
       - name: Resolve Gradle plugins (retried)
         run: bash tools/ci-gradle-resolve.sh
+      # Pillow pinned to the version the committed textures were generated with, so texgen-check compares like for like.
+      - name: Python packages for the texture checks
+        run: python3 -m pip install --quiet --break-system-packages pillow==13.0.0
       - name: Quick checks (textures, vanilla-lint, recipe unlocks, advancements, gem balance, docs, DTE validate and coverage)
         run: bash tools/ci-checks.sh
       - run: ./gradlew build $MILESTONE --stacktrace
