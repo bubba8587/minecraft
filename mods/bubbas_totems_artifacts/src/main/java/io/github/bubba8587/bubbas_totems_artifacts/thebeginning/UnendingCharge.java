@@ -17,11 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The Totem of Unending's charge (specs/totems-artifacts/echoes.md, "The Unending charge"): ghosts laid to rest fill
- * it; each block placed with the totem in the other hand spends its cost instead of the block. Stored on the stack, shown
- * as its item bar.
- */
+/** The Totem of Unending's charge: filled by ghosts laid to rest, spent on placed blocks (specs/totems-artifacts/echoes.md). */
 public final class UnendingCharge {
 	private UnendingCharge() {
 	}
@@ -59,7 +55,7 @@ public final class UnendingCharge {
 	}
 
 	/**
-	 * Adds charge to the Totem of Unending the player carries (hands first, then the hotbar, then the rest); with none,
+	 * Adds charge to the Totem of Unending the player carries (the offhand first, then inventory slots in order (hotbar first)); with none,
 	 * it is lost. Returns how much was added.
 	 */
 	public static int add(ServerPlayer player, int amount) {
@@ -124,10 +120,7 @@ public final class UnendingCharge {
 		return stack.is(VALUABLE) ? Math.max(cost, EchoTuning.COST_VALUABLE) : cost;
 	}
 
-	/**
-	 * A block about to be used up by placing: when a totem in the other hand holds its whole cost, spends that instead of
-	 * the block, and the copy left behind loses any contents (a placed full shulker box leaves an empty one in hand).
-	 */
+	/** A block about to be used up by placing: paid with charge when the totem holds its whole cost, contents left off. */
 	public static boolean spendInsteadOfBlock(@Nullable Player player, InteractionHand placingHand, ItemStack placed) {
 		// Creative needs none; in The Beginning placed blocks heal back to the placer, so they cost nothing there anyway
 		if (player == null || player.hasInfiniteMaterials() || BeginningTuning.isBeginning(player.level())) {

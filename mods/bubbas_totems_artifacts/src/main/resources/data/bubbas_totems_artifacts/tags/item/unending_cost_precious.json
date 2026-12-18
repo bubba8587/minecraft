@@ -20,10 +20,6 @@
       "id": "#c:storage_blocks/emerald",
       "required": false
     },
-    "minecraft:conduit",
-    {
-      "id": "bubbas_wanderings:wanderite_block",
-      "required": false
-    }
+    "minecraft:conduit"
   ]
 }
