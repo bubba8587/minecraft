@@ -49,7 +49,7 @@ Owner design brainstorm for **The Beginning**, a tiny, serene floating nexus dim
 Found waiting on the **Finality Island** (pedestal / statue).
 - **Active (Right-click):** Opens a temporary pure-white **Beginning Gate** right in front of you in any linked dimension (step in, use the nexus, step back out to where you opened it), on a visible cooldown sweep (B19).
 - **Passive ("Unending" — TUNIC Death → Far Shore):** While carried in your inventory and off a long visible cooldown sweep, a **fatal blow does not kill you or consume the totem**: instead, in a flash of pure white light and runes, it **whisks you straight to The Beginning** with minimal health and cleared fire/harmful effects.
-- **Trade-off — Gem-Armored Apparitions:**
+- **Trade-off — Gem-Armored Apparitions:** (since replaced: Apparitions became Echoes, the carrier's own ghost; see `specs/totems-artifacts/echoes.md`.)
   - While the **Totem of Unending** is in your inventory (outside The Beginning), hostile **Apparition mobs** spawn around you more often.
   - Apparitions often wear **armor socketed with Infused Gems** (`bubbas_infused_gems`, B22).
   - When killed, Apparitions **drop nothing** (no loot, no XP) and dissolve in a burst of white/soul particles — keeping endgame survival dangerous without creating a farm.

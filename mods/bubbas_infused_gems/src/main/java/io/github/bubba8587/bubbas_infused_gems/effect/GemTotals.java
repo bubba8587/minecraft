@@ -113,7 +113,14 @@ public record GemTotals(Map<String, Double> totals, Map<String, Integer> drawbac
 	}
 
 	/** What the entity wears from gems: its armor, joined by gems from Reworked Beacons. */
+	/** Mobs whose worn gems do nothing (a copy of someone's armor, for the look): another Bubba's mod adds its own. */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> IGNORES_WORN_GEMS = net.minecraft.tags.TagKey.create(
+			net.minecraft.core.registries.Registries.ENTITY_TYPE, io.github.bubba8587.bubbas_infused_gems.BubbasInfusedGems.id("ignores_worn_gems"));
+
 	public static GemTotals ofArmor(LivingEntity entity) {
+		if (entity.is(IGNORES_WORN_GEMS)) {
+			return NONE;
+		}
 		ItemStack[] pieces = new ItemStack[ARMOR.length];
 		for (int i = 0; i < ARMOR.length; i++) {
 			pieces[i] = entity.getItemBySlot(ARMOR[i]);

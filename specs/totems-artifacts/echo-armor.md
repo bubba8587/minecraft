@@ -9,10 +9,10 @@ Part of the [Bubba's Totems & Artifacts spec](README.md); paired with the [Echo 
 - **Upgrade path:** diamond armor piece + **Echo Upgrade** smithing template + **Echo Shard** in a smithing table, preserving enchantments, trims, and components (same shape as vanilla's netherite upgrade; template comes from the Finality Echo, duplicated with 7 diamonds + 1 Echo Shard + 1 template).
 - **Repair:** Echo Shards in an anvil (not diamond).
 - **Stats:** diamond armor's durability, defense, toughness, and enchantability, with **0 knockback resistance** (netherite has 0.1 per piece). Being pushed clear is the point.
-- **Echo back & push:** when a living attacker hits the wearer with armor-reduced damage, each piece worn echoes a quarter of the full set's share back at the attacker as true damage (`bubbas_totems_artifacts:echo_return`, bypassing armor and hurt cooldown), and pushes the wearer farther back away from the hit.
+- **Echo back & push:** when a living attacker hits the wearer with damage armor answers (the share is of the hit before armor), each piece worn echoes a quarter of the full set's share back at the attacker as true damage (`bubbas_totems_artifacts:echo_return`, bypassing armor and hurt cooldown), and pushes the wearer farther back away from the hit.
 - **No ping-pong:** `echo_return` bypasses armor, so it never triggers another wearer's Echo Armor.
 - **No hurt-cooldown clipping:** `echo_return` ignores and preserves the attacker's `damageCooldownTime` and `lastHurt`, so the wearer's next swing still lands in full.
-- **Non-player cap:** an Echo wearing a player's copied set caps echoed damage at half a heart (`1.0`).
+- **Non-player cap:** an Echo wearing a player's copied set caps echoed damage at half a heart (`1.0`). The copy carries no Protection-family enchantments, and its gems do nothing ([Echoes](echoes.md#what-an-echo-is)).
 - **Tags:** `#minecraft:{head,chest,leg,foot}_armor` (brings in `#minecraft:trimmable_armor` and armor/durability enchantability automatically), `#bubbas_totems_artifacts:echo_armor`, and `#bubbas_totems_artifacts:repairs_echo_armor`.
 - **Advancement:** **Cool Kids** (`cool_kids`, challenge, 100 XP, parent `finality_echo`): hold all four pieces.
 
@@ -40,15 +40,21 @@ Part of the [Bubba's Totems & Artifacts spec](README.md); paired with the [Echo 
 | `EXTRA_KNOCKBACK_FULL_SET` | 0.6 (+0.15 per piece) | vanilla 0.4 bare, 0.7 Knockback I, 1.2 Knockback II; full set = 1.0 |
 
 <!-- report:totems-echo-gear -->
-Echo Sword (base 7, echo 1/3 as true damage after 10 ticks) vs Diamond Sword (7) and Netherite Sword (8), full-strength unenchanted swings.
+Full-strength swings to kill, unenchanted unless named: Diamond Sword 7, Netherite Sword 8, Netherite Sword with Sharpness V 11, Echo Sword 7 plus its echo (a third of the hit before armor, as true damage, 10 ticks later). An Echo takes 0.67 of physical damage after its armor and 3x of an echo; it copies its carrier's armor without Protection-family enchantments, its gems doing nothing. Protection IV on every piece is 16 enchantment points (64% off).
 
-| Target | HP | Armor / Toughness | Diamond | Netherite | Echo Sword |
-|---|---|---|---|---|---|
-| Zombie | 20 | 2 / 0 | 3 | 3 | 3 |
-| Vindicator (full diamond) | 24 | 20 / 8 | 13 | 11 | 6 |
-| Echo (bare) | 30 | 0 / 0 | 13 | 12 | 4 |
-| Echo (full diamond) | 30 | 20 / 8 | 48 | 41 | 4 |
-| Echo (full netherite) | 30 | 20 / 12 | 51 | 43 | 4 |
+| Target | HP | Armor / Toughness | Diamond | Netherite | Netherite (s, every swing full) | Netherite Sharpness V | Echo Sword |
+|---|---|---|---|---|---|---|---|
+| Zombie | 20 | 2 / 0 | 3 | 3 | 1.9 | 2 | 3 |
+| Wither Skeleton | 20 | 0 / 0 | 3 | 3 | 1.9 | 2 | 3 |
+| Piglin Brute | 50 | 0 / 0 | 8 | 7 | 4.4 | 5 | 6 |
+| Vindicator (full diamond) | 24 | 20 / 8 | 13 | 11 | 6.9 | 8 | 6 |
+| Zombie (full netherite, Protection IV) | 20 | 20 / 12 | 32 | 27 | 16.9 | 18 | 7 |
+| Echo (bare) | 30 | 0 / 0 | 7 | 6 | 3.8 | 5 | 3 |
+| Echo (full iron) | 30 | 15 / 0 | 12 | 11 | 6.9 | 7 | 4 |
+| Echo (full diamond) | 30 | 20 / 8 | 24 | 21 | 13.1 | 14 | 4 |
+| Echo (full netherite) | 30 | 20 / 12 | 26 | 22 | 13.8 | 15 | 4 |
+| Finality Echo (carrier in full netherite, Protection IV: left off) | 30 | 20 / 12 | 26 | 22 | 13.8 | 15 | 4 |
+| Echo (full netherite, if Protection IV were copied) | 30 | 20 / 12 | 70 | 60 | 37.5 | 40 | 5 |
 
 
 Echo Armor (diamond stats, 0 knockback resistance, cap 6 player / 1 non-player) vs Thorns III (full set avg ~1.5 dmg/hit, costs durability) and vanilla knockback (0.4 bare, 0.7 KB I, 1.2 KB II).

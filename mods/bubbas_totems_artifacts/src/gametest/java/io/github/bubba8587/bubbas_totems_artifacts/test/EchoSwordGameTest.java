@@ -170,7 +170,7 @@ public class EchoSwordGameTest {
 		});
 	}
 
-	/** An Echo takes a third of a diamond sword's hit and triple of the Echo Sword's echo. */
+	/** An Echo takes two thirds of a diamond sword's hit and triple of the Echo Sword's echo. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 60)
 	public void echoesShrugOffSwordsButNotEchoes(GameTestHelper helper) {
 		ServerPlayer player = fighter(helper, new BlockPos(4, 1, 8), new ItemStack(Items.DIAMOND_SWORD));
@@ -180,12 +180,13 @@ public class EchoSwordGameTest {
 			float before = plain.getHealth();
 			player.attack(plain);
 			float took = before - plain.getHealth();
-			helper.assertTrue(Math.abs(took - DIAMOND_SWORD / 3.0F) < EPS, "a diamond sword's 7 should do 7/3 to an Echo, did " + took);
+			float physical = DIAMOND_SWORD * EchoTuning.PHYSICAL_DAMAGE_TAKEN;
+			helper.assertTrue(Math.abs(took - physical) < EPS, "a diamond sword's 7 should do " + physical + " to an Echo, did " + took);
 			hold(player, echoSword());
 			float start = echoed.getHealth();
 			player.attack(echoed);
 			float hit = start - echoed.getHealth();
-			helper.assertTrue(Math.abs(hit - DIAMOND_SWORD / 3.0F) < EPS, "the Echo Sword's own hit does 7/3 to an Echo, did " + hit);
+			helper.assertTrue(Math.abs(hit - physical) < EPS, "the Echo Sword's own hit does " + physical + " to an Echo, did " + hit);
 			float[] after = {echoed.getHealth()};
 			helper.runAfterDelay(EchoTuning.STRIKE_DELAY_TICKS + 1, () -> {
 				helper.assertTrue(!echoed.isHidden(), "a fighting Echo stays out");
@@ -216,7 +217,10 @@ public class EchoSwordGameTest {
 		});
 	}
 
-	/** The Finality Echo, slain by a player, leaves the Echo Upgrade template (an ordinary Echo never does: slainEchoDropsShardsAndChargesTheTotem). */
+	/**
+	 * The Finality Echo, slain by a player, puts the Echo Upgrade template in their inventory; with it full, the template
+	 * lands at their feet and never despawns (an ordinary Echo never leaves one: slainEchoDropsShardsAndChargesTheTotem).
+	 */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void finalityEchoLeavesTheTemplate(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -224,12 +228,44 @@ public class EchoSwordGameTest {
 		EchoEntity echo = fightingEcho(helper, player, new BlockPos(10, 1, 8));
 		echo.hurtServer(level, level.damageSources().playerAttack(player), 10000.0F);
 		helper.assertTrue(echo.isDeadOrDying(), "it should die");
+		helper.assertTrue(player.getInventory().countItem(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE) == 1, "the template goes straight into the killer's inventory");
+		ServerPlayer full = fighter(helper, new BlockPos(4, 1, 12), echoSword());
+		for (int i = 0; i < full.getInventory().getContainerSize(); i++) {
+			if (full.getInventory().getItem(i).isEmpty()) {
+				full.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+			}
+		}
+		EchoEntity second = fightingEcho(helper, full, new BlockPos(10, 1, 12));
+		second.hurtServer(level, level.damageSources().playerAttack(full), 10000.0F);
 		helper.runAfterDelay(3, () -> {
 			AABB box = new AABB(Vec3.atCenterOf(helper.absolutePos(new BlockPos(0, 0, 0))), Vec3.atCenterOf(helper.absolutePos(new BlockPos(23, 3, 15))));
-			int templates = level.getEntitiesOfClass(ItemEntity.class, box).stream()
-					.filter(e -> e.getItem().is(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE)).mapToInt(e -> e.getItem().getCount()).sum();
-			helper.assertTrue(templates == 1, "the Finality Echo leaves one template, left " + templates);
+			List<ItemEntity> templates = level.getEntitiesOfClass(ItemEntity.class, box, e -> e.getItem().is(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE));
+			helper.assertTrue(templates.size() == 1, "a full inventory: one template on the ground, found " + templates.size());
+			helper.assertTrue(templates.getFirst().distanceTo(full) < 3.0, "at the killer's feet, " + templates.getFirst().distanceTo(full) + " away");
+			helper.assertTrue(templates.getFirst().getAge() == -32768, "it never despawns (vanilla's unlimited lifetime), age " + templates.getFirst().getAge());
+			templates.forEach(ItemEntity::discard);
 			helper.succeed();
+		});
+	}
+
+	/** Reworked Mobs' slimes bounce plain weapons, but a plain Echo Sword hurts them and its echo follows. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void plainEchoSwordHurtsASlime(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = fighter(helper, new BlockPos(4, 1, 8), echoSword());
+		net.minecraft.world.entity.monster.cubemob.Slime slime = helper.spawn(EntityTypes.SLIME, new BlockPos(6, 1, 8));
+		slime.setSize(4, true);
+		slime.setNoAi(true);
+		helper.runAfterDelay(2, () -> {
+			float before = slime.getHealth();
+			player.attack(slime);
+			float afterHit = slime.getHealth();
+			helper.assertTrue(afterHit < before, "a plain Echo Sword should hurt a slime: " + before + " -> " + afterHit);
+			helper.runAfterDelay(EchoTuning.STRIKE_DELAY_TICKS + 2, () -> {
+				helper.assertTrue(slime.getHealth() < afterHit, "its echo should follow: " + afterHit + " -> " + slime.getHealth());
+				slime.discard();
+				helper.succeed();
+			});
 		});
 	}
 
@@ -257,7 +293,7 @@ public class EchoSwordGameTest {
 	}
 
 	/** The Finality Echo returns until defeated once per world, and drops its template on solid ground if killed over the void. */
-	@GameTest(environment = TestSupport.NS + ":finality_echo", structure = TestSupport.FIELD, maxTicks = 40)
+	@GameTest(environment = TestSupport.NS + ":finality_echo", structure = TestSupport.FIELD, maxTicks = 200)
 	public void finalityEchoRetriesUntilDefeatedAndDropsSafely(GameTestHelper helper) {
 		var server = helper.getLevel().getServer();
 		ServerLevel overworld = server.overworld();
@@ -295,9 +331,23 @@ public class EchoSwordGameTest {
 		io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.ensureReady(beginning);
 
 		BlockPos spawn = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.PLAZA_SPAWN;
+		BlockPos pedestal = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.FINALITY_PEDESTAL;
+		java.util.Set<net.minecraft.world.level.ChunkPos> chunks = new java.util.LinkedHashSet<>(io.github.bubba8587.shared.test.TickingChunks.of(new AABB(spawn).inflate(6.0)));
+		chunks.addAll(io.github.bubba8587.shared.test.TickingChunks.of(new AABB(pedestal).inflate(6.0)));
+		io.github.bubba8587.shared.test.TickingChunks.thenStart(helper, beginning, chunks, () -> finalityRetries(helper, beginning, metKey, spawned));
+	}
+
+	private static void finalityRetries(GameTestHelper helper, ServerLevel beginning,
+			net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean> metKey, List<EchoEntity> spawned) {
+		ServerLevel overworld = beginning.getServer().overworld();
+		BlockPos spawn = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.PLAZA_SPAWN;
+		BlockPos pedestal = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.FINALITY_PEDESTAL;
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		// An Unending save lands a carrier on the plaza, far from the pedestal: no Finality Echo there
 		player.teleportTo(beginning, spawn.getX() + 0.5, spawn.getY() + 0.1, spawn.getZ() + 0.5, java.util.Set.of(), 0.0F, 0.0F, false);
+		helper.assertTrue(EchoSpawner.trySpawnFinality(beginning) == null, "a carrier arriving on the plaza (an Unending save) must not meet the Finality Echo");
+		player.teleportTo(beginning, pedestal.getX() + 0.5, pedestal.getY() + 0.1, pedestal.getZ() + 2.5, java.util.Set.of(), 180.0F, 0.0F, false);
 
 		EchoEntity first = EchoSpawner.trySpawnFinality(beginning);
 		helper.assertTrue(first != null && first.isFinality(), "Finality Echo did not spawn");
@@ -321,14 +371,12 @@ public class EchoSwordGameTest {
 		helper.assertTrue(EchoSpawner.trySpawnFinality(beginning) == null, "Finality Echo should not respawn after defeat");
 
 		helper.runAfterDelay(2, () -> {
-			AABB nearPlaza = new AABB(spawn).inflate(4.0);
-			int safeTemplates = beginning.getEntitiesOfClass(ItemEntity.class, nearPlaza).stream()
-					.filter(e -> e.getItem().is(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE)).mapToInt(e -> e.getItem().getCount()).sum();
 			AABB overVoid = new AABB(voidPos).inflate(4.0);
 			int voidTemplates = beginning.getEntitiesOfClass(ItemEntity.class, overVoid).stream()
 					.filter(e -> e.getItem().is(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE)).mapToInt(e -> e.getItem().getCount()).sum();
-			helper.assertTrue(safeTemplates == 1 && voidTemplates == 0,
-					"template should drop safely near plaza (got safe=" + safeTemplates + ", void=" + voidTemplates + ")");
+			int held = player.getInventory().countItem(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE);
+			helper.assertTrue(held == 1 && voidTemplates == 0,
+					"killed over the void, the template goes into the killer's inventory (held=" + held + ", over the void=" + voidTemplates + ")");
 			helper.succeed();
 		});
 	}

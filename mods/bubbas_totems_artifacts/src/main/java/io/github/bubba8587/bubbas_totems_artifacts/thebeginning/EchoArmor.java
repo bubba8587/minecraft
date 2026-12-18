@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 
-/** Echo Armor: a share of each armor-reduced hit echoes back at the attacker as true damage, and the wearer is pushed clear. */
+/** Echo Armor: a share of each hit armor answers (its damage before armor) echoes back at the attacker as true damage, and the wearer is pushed clear. */
 public final class EchoArmor {
 	/** The true damage echoed back (bypasses armor, like vanilla's sonic_boom). */
 	public static final ResourceKey<DamageType> ECHO_RETURN = ResourceKey.create(Registries.DAMAGE_TYPE, BubbasTotemsArtifacts.id("echo_return"));

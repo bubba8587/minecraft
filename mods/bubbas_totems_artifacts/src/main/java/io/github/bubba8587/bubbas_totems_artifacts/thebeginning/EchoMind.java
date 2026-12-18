@@ -32,10 +32,9 @@ public final class EchoMind {
 	}
 
 	/** One tick of what it senses (specs/totems-artifacts/echoes.md, "The mind"). */
-	public record Senses(boolean carrierValid, boolean stared, boolean hurt, boolean inReach, boolean landedHit, boolean leaving,
-			boolean far) {
+	public record Senses(boolean carrierValid, boolean stared, boolean hurt, boolean inReach, boolean landedHit, boolean leaving) {
 		public static Senses quiet() {
-			return new Senses(true, false, false, false, false, false, false);
+			return new Senses(true, false, false, false, false, false);
 		}
 	}
 
@@ -44,6 +43,7 @@ public final class EchoMind {
 	private final RandomGenerator random;
 	private int moment;
 	private int sinceContact;
+	private int vanishes;
 	private final boolean relentless;
 
 	/** A hunting Echo (it starts by stalking), or with {@code waiting} the Finality Echo (it starts by waiting). */
@@ -58,7 +58,7 @@ public final class EchoMind {
 	private Phases<State> phases(RandomGenerator random, State start) {
 		Phases.Builder<State> builder = Phases.of("echo", State.class);
 		if (start == State.WAIT) {
-			builder.openEnded(State.ATTACK, "the Finality Echo fights until slain or its carrier leaves; out of reach or far off it steps back in behind them");
+			builder.openEnded(State.ATTACK, "the Finality Echo fights until slain or its carrier leaves; out of reach it steps back in behind them (far off, the level's check does)");
 		} else {
 			builder.limit(State.ATTACK, EchoTuning.ATTACK_MIN_TICKS, EchoTuning.ATTACK_MAX_TICKS, State.FADE);
 		}
@@ -71,6 +71,7 @@ public final class EchoMind {
 				.cooldown(State.SEEN, EchoTuning.VANISH_COOLDOWN_MIN_TICKS, EchoTuning.VANISH_COOLDOWN_MAX_TICKS)
 				.limit(State.HIDDEN, EchoTuning.HIDDEN_MAX_TICKS, State.FADE)
 				.onEnter(State.HIDDEN, reason -> {
+					this.vanishes++;
 					this.moment = EchoTuning.HIDDEN_MOMENT_MIN_TICKS
 							+ this.random.nextInt(EchoTuning.HIDDEN_MOMENT_MAX_TICKS - EchoTuning.HIDDEN_MOMENT_MIN_TICKS + 1);
 					this.body.vanish();
@@ -105,6 +106,11 @@ public final class EchoMind {
 
 	public Phases<State> phases() {
 		return this.phases;
+	}
+
+	/** Times it has vanished. */
+	public int vanishes() {
+		return this.vanishes;
 	}
 
 	/** Whether it is out of sight and out of reach (no body to see, hit or push). */
@@ -153,12 +159,16 @@ public final class EchoMind {
 			case ATTACK -> {
 				this.sinceContact = senses.hurt() || senses.landedHit() ? 0 : this.sinceContact + 1;
 				if (this.relentless) {
-					// The Finality Echo never leaves the fight: far off or out of reach, it steps back in behind its carrier
-					if ((senses.far() || this.sinceContact >= EchoTuning.NO_CONTACT_TICKS) && !this.phases.settling() && this.body.reappearBehind()) {
+					// The Finality Echo never leaves the fight: out of reach, it steps back in behind its carrier
+					if (this.sinceContact >= EchoTuning.NO_CONTACT_TICKS && !this.phases.settling() && this.body.reappearBehind()) {
 						this.sinceContact = 0;
 					}
-				} else if (this.sinceContact >= EchoTuning.NO_CONTACT_TICKS && this.phases.go(State.SEEN, "can't reach the carrier")) {
-					this.sinceContact = 0;
+				} else if (this.sinceContact >= EchoTuning.NO_CONTACT_TICKS) {
+					if (this.vanishes >= EchoTuning.MAX_VANISHES) {
+						this.phases.go(State.FADE, "can't reach the carrier, and has vanished enough");
+					} else if (this.phases.go(State.SEEN, "can't reach the carrier")) {
+						this.sinceContact = 0;
+					}
 				}
 			}
 			default -> {
@@ -203,6 +213,13 @@ public final class EchoMind {
 	/** How far off its body (degrees) the carrier's look may be and still count as a stare, at {@code distance} blocks (vanilla's isLookingAtMe, distance-scaled). */
 	public static double stareHalfAngleDegrees(double distance) {
 		return Math.toDegrees(Math.acos(1.0 - EchoTuning.STARE_CONE / Math.max(distance, 1.0E-3)));
+	}
+
+	/** The Finality Echo back in a fight it was already in (it returns behind its carrier fighting). */
+	public void resumeFight(String reason) {
+		if (this.phases.is(State.WAIT)) {
+			this.phases.go(State.ATTACK, reason);
+		}
 	}
 
 	/** Banished at once: straight to fading. */

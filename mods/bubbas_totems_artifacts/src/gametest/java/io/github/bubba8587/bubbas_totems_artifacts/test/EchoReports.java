@@ -56,26 +56,38 @@ public class EchoReports {
 		DamageSource src = level.damageSources().generic();
 		LivingEntity dummy = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
 		Report report = Report.named("totems-echo-gear");
-		report.line("Echo Sword (base 7, echo 1/3 as true damage after 10 ticks) vs Diamond Sword (7) and Netherite Sword (8), full-strength unenchanted swings.");
+		report.line("Full-strength swings to kill, unenchanted unless named: Diamond Sword 7, Netherite Sword 8, Netherite Sword with Sharpness V 11,"
+				+ " Echo Sword 7 plus its echo (a third of the hit before armor, as true damage, 10 ticks later). An Echo takes "
+				+ Report.num(EchoTuning.PHYSICAL_DAMAGE_TAKEN) + " of physical damage after its armor and 3x of an echo; it copies its carrier's armor"
+				+ " without Protection-family enchantments, its gems doing nothing. Protection IV on every piece is 16 enchantment points (64% off).");
 		report.blank();
-		record Target(String name, double hp, float armor, float toughness, boolean isEcho) {}
+		record Target(String name, double hp, float armor, float toughness, float protection, boolean isEcho) {}
 		List<Target> targets = List.of(
-				new Target("Zombie", 20.0, 2.0F, 0.0F, false),
-				new Target("Vindicator (full diamond)", 24.0, 20.0F, 8.0F, false),
-				new Target("Echo (bare)", EchoTuning.HEALTH, 0.0F, 0.0F, true),
-				new Target("Echo (full diamond)", EchoTuning.HEALTH, 20.0F, 8.0F, true),
-				new Target("Echo (full netherite)", EchoTuning.HEALTH, 20.0F, 12.0F, true));
+				new Target("Zombie", 20.0, 2.0F, 0.0F, 0.0F, false),
+				new Target("Wither Skeleton", 20.0, 0.0F, 0.0F, 0.0F, false),
+				new Target("Piglin Brute", 50.0, 0.0F, 0.0F, 0.0F, false),
+				new Target("Vindicator (full diamond)", 24.0, 20.0F, 8.0F, 0.0F, false),
+				new Target("Zombie (full netherite, Protection IV)", 20.0, 20.0F, 12.0F, 16.0F, false),
+				new Target("Echo (bare)", EchoTuning.HEALTH, 0.0F, 0.0F, 0.0F, true),
+				new Target("Echo (full iron)", EchoTuning.HEALTH, 15.0F, 0.0F, 0.0F, true),
+				new Target("Echo (full diamond)", EchoTuning.HEALTH, 20.0F, 8.0F, 0.0F, true),
+				new Target("Echo (full netherite)", EchoTuning.HEALTH, 20.0F, 12.0F, 0.0F, true),
+				new Target("Finality Echo (carrier in full netherite, Protection IV: left off)", EchoTuning.HEALTH, 20.0F, 12.0F, 0.0F, true),
+				new Target("Echo (full netherite, if Protection IV were copied)", EchoTuning.HEALTH, 20.0F, 12.0F, 16.0F, true));
 		List<List<String>> swordRows = new ArrayList<>();
 		for (Target t : targets) {
-			float diaAfter = CombatRules.getDamageAfterAbsorb(dummy, 7.0F, src, t.armor(), t.toughness());
-			float nethAfter = CombatRules.getDamageAfterAbsorb(dummy, 8.0F, src, t.armor(), t.toughness());
-			int diaHits = EchoDamage.hitsToKill(t.hp(), diaAfter, 7.0F, t.isEcho(), false);
+			float diaAfter = after(dummy, src, 7.0F, t.armor(), t.toughness(), t.protection());
+			float nethAfter = after(dummy, src, 8.0F, t.armor(), t.toughness(), t.protection());
+			float sharpAfter = after(dummy, src, 11.0F, t.armor(), t.toughness(), t.protection());
 			int nethHits = EchoDamage.hitsToKill(t.hp(), nethAfter, 8.0F, t.isEcho(), false);
-			int echoHits = EchoDamage.hitsToKill(t.hp(), diaAfter, 7.0F, t.isEcho(), true);
 			swordRows.add(List.of(t.name(), Report.num(t.hp()), Report.num(t.armor()) + " / " + Report.num(t.toughness()),
-					String.valueOf(diaHits), String.valueOf(nethHits), String.valueOf(echoHits)));
+					String.valueOf(EchoDamage.hitsToKill(t.hp(), diaAfter, 7.0F, t.isEcho(), false)),
+					String.valueOf(nethHits),
+					String.format(Locale.ROOT, "%.1f", nethHits * NETHERITE_SWING_SECONDS),
+					String.valueOf(EchoDamage.hitsToKill(t.hp(), sharpAfter, 11.0F, t.isEcho(), false)),
+					String.valueOf(EchoDamage.hitsToKill(t.hp(), diaAfter, 7.0F, t.isEcho(), true))));
 		}
-		report.table(List.of("Target", "HP", "Armor / Toughness", "Diamond", "Netherite", "Echo Sword"), swordRows);
+		report.table(List.of("Target", "HP", "Armor / Toughness", "Diamond", "Netherite", "Netherite (s, every swing full)", "Netherite Sharpness V", "Echo Sword"), swordRows);
 		report.blank();
 		report.line("Echo Armor (diamond stats, 0 knockback resistance, cap " + Report.num(EchoArmorTuning.MAX_RETURN) + " player / "
 				+ Report.num(EchoArmorTuning.MAX_RETURN_NON_PLAYER) + " non-player) vs Thorns III (full set avg ~1.5 dmg/hit, costs durability) and vanilla knockback (0.4 bare, 0.7 KB I, 1.2 KB II).");
@@ -95,6 +107,14 @@ public class EchoReports {
 		report.write();
 		dummy.discard();
 		helper.succeed();
+	}
+
+	/** A sword's full swing: 1.6 swings a second (attack speed 4 - 2.4). */
+	private static final double NETHERITE_SWING_SECONDS = 1.0 / 1.6;
+
+	/** A hit after armor, then Protection's enchantment points (vanilla's two steps). */
+	private static float after(LivingEntity dummy, DamageSource src, float hit, float armor, float toughness, float protection) {
+		return CombatRules.getDamageAfterMagicAbsorb(CombatRules.getDamageAfterAbsorb(dummy, hit, src, armor, toughness), protection);
 	}
 
 	/** A carrier looks away, then stares: the Echo stalks, freezes, vanishes, comes back behind and fights. */
