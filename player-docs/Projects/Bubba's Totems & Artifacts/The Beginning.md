@@ -24,8 +24,8 @@
 
 ## Dimension travel
 
-- The sanctuary is not a natural place: a stark quartz plaza with glowing glass rays floats over the void on a stack of quartz drums ringed with light and ending in a spire, and each gate stands on a square piece of its own dimension, cut out and set in a quartz frame like a specimen in a display case.
-- Three narrow white bridges radiate from the central plaza to three standing dimension gates, each broken into pieces: the gaps between are invisible walkways you have to trust your feet to cross (a misstep only blinks you back to the plaza): **Overworld** (north, grass and stone over dirt and deepslate), **The Nether** (east, crimson and warped nylium over netherrack and basalt) and **The End** (west, end stone over obsidian).
+- The sanctuary is not a natural place: a stark quartz plaza with glowing glass rays floats over the void on a stack of quartz drums ringed with light and ending in a spire, and each gate stands on a small natural island of its own dimension's stone and ground.
+- Three narrow white bridges radiate from the central plaza to three standing dimension gates, each broken into pieces: the gaps between are invisible walkways you have to trust your feet to cross (a misstep only blinks you back to the plaza): **Overworld** (north, a grassy island of stone bricks and dirt), **The Nether** (east, blackstone over crimson and warped nylium, hung with weeping vines) and **The End** (west, end stone and purpur on an obsidian point).
 - To the south there is no gate: the plaza's edge wears away, and a broken bridge comes apart into the void, its last pieces drifting loose in the air.
 - Every carved rune inside The Beginning glows white permanently.
 - On the first visit from the Overworld, only the Overworld gate has a white portal; the other frames stand blank and dark.

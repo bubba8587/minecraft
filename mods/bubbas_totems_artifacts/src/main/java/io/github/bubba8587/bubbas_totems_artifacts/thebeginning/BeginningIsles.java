@@ -1,8 +1,11 @@
 // dte:C6,B15
 package io.github.bubba8587.bubbas_totems_artifacts.thebeginning;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,10 +16,12 @@ import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 
 /**
  * The sanctuary's isles as block maps, computed without a world: the plaza island, Heart Altar, plinths, bridges,
@@ -62,6 +67,32 @@ final class BeginningIsles {
 	}
 
 	
+	/** One band of an island's underside: blocks down to {@code depth} below the deck. */
+	private record Tier(int depth, Block main, Block alt, double altChance, Block rare, double rareChance) {
+		static Tier of(int depth, Block main) {
+			return new Tier(depth, main, main, 0, main, 0);
+		}
+
+		static Tier of(int depth, Block main, Block alt, double altChance) {
+			return new Tier(depth, main, alt, altChance, main, 0);
+		}
+	}
+
+	/** What hangs from an island's underside. */
+	private interface Hang {
+		void at(Plan plan, BlockPos below, int depth, double roll, double roll2);
+	}
+
+	private static final Map<Block, Block> STAIRS = Map.ofEntries(
+			Map.entry(Blocks.SMOOTH_QUARTZ, Blocks.SMOOTH_QUARTZ_STAIRS),
+			Map.entry(Blocks.POLISHED_TUFF, Blocks.POLISHED_TUFF_STAIRS),
+			Map.entry(Blocks.TUFF, Blocks.TUFF_STAIRS),
+			Map.entry(Blocks.STONE, Blocks.STONE_STAIRS),
+			Map.entry(Blocks.COBBLESTONE, Blocks.COBBLESTONE_STAIRS),
+			Map.entry(Blocks.COBBLED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE_STAIRS),
+			Map.entry(Blocks.BLACKSTONE, Blocks.BLACKSTONE_STAIRS),
+			Map.entry(Blocks.END_STONE_BRICKS, Blocks.END_STONE_BRICK_STAIRS));
+
 	static final Block PLINTH_BLOCK = Blocks.CHISELED_TUFF_BRICKS;
 
 	/** The canonical sanctuary (Finality excluded). */
@@ -372,7 +403,7 @@ final class BeginningIsles {
 
 	// ---------------------------------------------------------------- gate islands
 
-	/** A gate's island: a square cut of its dimension in a quartz frame, its strata showing, on a quartz stand. */
+	/** A gate's island: the 9x9 deck and gate, a ragged native rim, corner lamps, and an underside of its own stone. */
 	private static void gateIsland(Plan plan, BeginningSanctuaryBuilder.CardinalGate gate) {
 		int y = BeginningTuning.PLAZA_Y;
 		int d = BeginningTuning.GATE_DISTANCE;
@@ -382,39 +413,79 @@ final class BeginningIsles {
 		Identifier dim = gate.dimensionId();
 		boolean overworld = BeginningTuning.OVERWORLD_ID.equals(dim);
 		boolean nether = BeginningTuning.NETHER_ID.equals(dim);
+
+		Map<Long, Double> inset = new HashMap<>();
+		Set<Long> cols = new HashSet<>();
+		// Deck
+		for (int dx = -half; dx <= half; dx++) {
+			for (int dz = -half; dz <= half; dz++) {
+				boolean edge = Math.abs(dx) == half || Math.abs(dz) == half;
+				boolean corner = Math.abs(dx) == half && Math.abs(dz) == half;
+				int x = cx + dx, z = cz + dz;
+				double roll = BeginningSanctuaryBuilder.crumble(x, y, z, 11);
+				Block block;
+				if (corner) {
+					block = gate.accentBlock();
+				} else if (edge) {
+					block = trimFor(dim);
+				} else if (dx == 0 && dz == 0) {
+					block = overworld ? Blocks.SEA_LANTERN : nether ? Blocks.SHROOMLIGHT : Blocks.PURPUR_BLOCK;
+				} else if (overworld) {
+					block = roll < 0.3 ? Blocks.MOSSY_STONE_BRICKS : roll < 0.38 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS;
+				} else if (nether) {
+					block = roll < 0.12 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.POLISHED_BLACKSTONE_BRICKS;
+				} else {
+					block = roll < 0.14 ? Blocks.END_STONE : Blocks.END_STONE_BRICKS;
+				}
+				plan.put(new BlockPos(x, y, z), block);
+				cols.add(key(x, z));
+			}
+		}
+
+		// Rim: a ragged ring of the dimension's ground round the deck, open where the bridge comes in and behind
 		Direction out = gate.cardinal();
 		Direction right = out.getClockWise();
-
-		for (int u = -half; u <= half; u++) {
-			for (int v = -half; v <= half; v++) {
-				int x = cx + right.getStepX() * u + out.getStepX() * v;
-				int z = cz + right.getStepZ() * u + out.getStepZ() * v;
-				BlockPos p = new BlockPos(x, y, z);
-				boolean edgeU = Math.abs(u) == half, edgeV = Math.abs(v) == half;
-				if (edgeU && edgeV) {
-					plan.put(p, Blocks.CHISELED_QUARTZ_BLOCK);
-				} else if (edgeU || edgeV) {
-					// The frame: pillars laid along each side; the bridge comes in through a chiseled threshold
-					boolean threshold = v == -half && Math.abs(u) <= 1;
-					plan.put(p, threshold ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState()
-							: Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS,
-									(edgeV ? right : out).getAxis()));
-				} else if (u == 0 && v == 0) {
-					plan.put(p, overworld ? Blocks.SEA_LANTERN : nether ? Blocks.SHROOMLIGHT : Blocks.PURPUR_BLOCK);
-				} else if (Math.abs(u) <= 1) {
-					plan.put(p, pathFor(dim));
-				} else {
-					plan.put(p, groundFor(dim, u));
-					specimenDetail(plan, dim, p.above(), u, v);
+		for (int ring = half + 1; ring <= half + 2; ring++) {
+			for (int u = -ring; u <= ring; u++) {
+				for (int v = -ring; v <= ring; v++) {
+					if (Math.max(Math.abs(u), Math.abs(v)) != ring) {
+						continue;
+					}
+					// u across the bridge, v along it (v < 0 toward the plaza)
+					if (Math.abs(u) <= 1) {
+						continue;
+					}
+					int x = cx + right.getStepX() * u + out.getStepX() * v;
+					int z = cz + right.getStepZ() * u + out.getStepZ() * v;
+					BlockPos top = new BlockPos(x, y, z);
+					if (plan.has(top)) {
+						continue;
+					}
+					double roll = BeginningSanctuaryBuilder.crumble(x, y, z, 12);
+					boolean keep;
+					if (ring == half + 1) {
+						keep = roll < 0.8 && !(Math.abs(u) == ring && Math.abs(v) == ring && roll > 0.4);
+					} else {
+						int iu = u - Integer.signum(u) * (Math.abs(u) == ring ? 1 : 0);
+						int iv = v - Integer.signum(v) * (Math.abs(v) == ring ? 1 : 0);
+						int ix = cx + right.getStepX() * iu + out.getStepX() * iv;
+						int iz = cz + right.getStepZ() * iu + out.getStepZ() * iv;
+						keep = roll < 0.3 && Math.abs(u) != Math.abs(v) && cols.contains(key(ix, iz));
+					}
+					if (!keep) {
+						continue;
+					}
+					plan.put(top, rimFor(dim, x, z, u));
+					cols.add(key(x, z));
+					rimDetail(plan, dim, top.above(), roll, u, v);
 				}
 			}
 		}
 
-		// Corner lamps on the frame
-		for (int su : new int[] {-half, half}) {
-			for (int sv : new int[] {-half, half}) {
-				BlockPos base = new BlockPos(cx + right.getStepX() * su + out.getStepX() * sv, y + 1,
-						cz + right.getStepZ() * su + out.getStepZ() * sv);
+		// Corner lamps
+		for (int sx : new int[] {-half, half}) {
+			for (int sz : new int[] {-half, half}) {
+				BlockPos base = new BlockPos(cx + sx, y + 1, cz + sz);
 				if (overworld) {
 					plan.put(base, Blocks.MOSSY_STONE_BRICK_WALL);
 					plan.put(base.above(), Blocks.VERDANT_FROGLIGHT);
@@ -430,77 +501,102 @@ final class BeginningIsles {
 
 		putGateFrame(plan, gate);
 
-		// The cut: native strata in clean bands under the top (only the faces are built)
-		Block[] strata = overworld ? new Block[] {Blocks.DIRT, Blocks.STONE, Blocks.STONE, Blocks.DEEPSLATE}
-				: nether ? new Block[] {Blocks.NETHERRACK, Blocks.NETHERRACK, Blocks.BASALT, Blocks.BLACKSTONE}
-				: new Block[] {Blocks.END_STONE, Blocks.END_STONE, Blocks.END_STONE, Blocks.OBSIDIAN};
-		for (int k = 1; k <= strata.length; k++) {
-			for (int dx = -half; dx <= half; dx++) {
-				for (int dz = -half; dz <= half; dz++) {
-					if (Math.max(Math.abs(dx), Math.abs(dz)) == half) {
-						BlockState band = strata[k - 1].defaultBlockState();
-						if (band.getBlock() instanceof RotatedPillarBlock) {
-							band = band.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-						}
-						plan.put(new BlockPos(cx + dx, y - k, cz + dz), band);
-					}
-				}
-			}
+		// Underside
+		for (long k : cols) {
+			int x = (int) (k >> 32), z = (int) k;
+			inset.put(k, insetIn(cols, x, z));
 		}
-		// The quartz stand: a full plate under the cut, then square steps in to a spire
-		int base = y - strata.length - 1;
-		for (int h = half; h >= 1; h--) {
-			for (int dx = -h; dx <= h; dx++) {
-				for (int dz = -h; dz <= h; dz++) {
-					boolean shell = Math.max(Math.abs(dx), Math.abs(dz)) >= h - 1 || h == half;
-					if (shell) {
-						plan.put(new BlockPos(cx + dx, base - (half - h), cz + dz), h == half && Math.max(Math.abs(dx), Math.abs(dz)) == half
-								? Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Math.abs(dx) == half ? Direction.Axis.Z : Direction.Axis.X)
-								: BODY.defaultBlockState());
-					}
+		Tier[] tiers;
+		Hang hang;
+		double slope;
+		if (overworld) {
+			tiers = new Tier[] {
+					Tier.of(1, Blocks.DIRT, Blocks.COARSE_DIRT, 0.2),
+					Tier.of(2, Blocks.DIRT, Blocks.ROOTED_DIRT, 0.45),
+					new Tier(4, Blocks.STONE, Blocks.COBBLESTONE, 0.2, Blocks.COPPER_ORE, 0.07),
+					new Tier(6, Blocks.STONE, Blocks.TUFF, 0.3, Blocks.EMERALD_ORE, 0.05),
+					Tier.of(99, Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE, 0.35)};
+			slope = 1.6;
+			hang = (p, below, dd, roll, roll2) -> {
+				if (dd <= 2 && roll < 0.55) {
+					p.detail(below, Blocks.HANGING_ROOTS.defaultBlockState());
+				} else if (dd >= 3 && roll < 0.35) {
+					dripstone(p, below, 1 + (int) (roll2 * 2.0));
 				}
-			}
+			};
+		} else if (nether) {
+			tiers = new Tier[] {
+					Tier.of(1, Blocks.BLACKSTONE),
+					new Tier(3, Blocks.NETHERRACK, Blocks.BLACKSTONE, 0.35, Blocks.NETHER_GOLD_ORE, 0.06),
+					new Tier(5, Blocks.BASALT, Blocks.BLACKSTONE, 0.3, Blocks.MAGMA_BLOCK, 0.1),
+					new Tier(99, Blocks.BLACKSTONE, Blocks.BASALT, 0.3, Blocks.MAGMA_BLOCK, 0.12)};
+			slope = 1.5;
+			hang = (p, below, dd, roll, roll2) -> {
+				if (roll < 0.14) {
+					p.put(below.above(), Blocks.SHROOMLIGHT);
+				} else if (roll < 0.42) {
+					weepingVines(p, below, 1 + (int) (roll2 * 3.0));
+				}
+			};
+		} else {
+			tiers = new Tier[] {
+					Tier.of(1, Blocks.END_STONE_BRICKS),
+					Tier.of(99, Blocks.END_STONE)};
+			slope = 1.5;
+			hang = (p, below, dd, roll, roll2) -> {
+				if (dd >= 5) {
+					p.put(below.above(), Blocks.OBSIDIAN);
+				}
+				if (roll < 0.1) {
+					p.detail(below, Blocks.END_ROD.defaultBlockState().setValue(net.minecraft.world.level.block.EndRodBlock.FACING, Direction.DOWN));
+				}
+			};
 		}
-		BlockPos point = new BlockPos(cx, base - half, cz);
-		plan.put(point, Blocks.CHISELED_QUARTZ_BLOCK);
-		plan.put(point.below(), Blocks.QUARTZ_PILLAR);
-		plan.put(point.below(2), Blocks.CHISELED_QUARTZ_BLOCK);
+		underside(plan, inset, y, slope, 9, overworld || nether ? 2.0 : 0.9, tiers, 13 + gate.cardinal().ordinal(), hang);
 	}
 
-	/** A specimen's ground: its dimension's surface. */
-	private static Block groundFor(Identifier dim, int u) {
+	/** Distance from a column to the nearest column outside its island, less half a block. */
+	private static double insetIn(Set<Long> cols, int x, int z) {
+		double best = 8;
+		for (int dx = -7; dx <= 7; dx++) {
+			for (int dz = -7; dz <= 7; dz++) {
+				if (!cols.contains(key(x + dx, z + dz))) {
+					best = Math.min(best, Math.hypot(dx, dz));
+				}
+			}
+		}
+		return best - 0.5;
+	}
+
+	private static Block rimFor(Identifier dim, int x, int z, int u) {
+		double roll = BeginningSanctuaryBuilder.crumble(x, 0, z, 14);
 		if (BeginningTuning.OVERWORLD_ID.equals(dim)) {
-			return Blocks.GRASS_BLOCK;
+			return roll < 0.72 ? Blocks.GRASS_BLOCK : Blocks.MOSS_BLOCK;
 		}
 		if (BeginningTuning.NETHER_ID.equals(dim)) {
-			return u < 0 ? Blocks.CRIMSON_NYLIUM : Blocks.WARPED_NYLIUM;
+			return roll < 0.15 ? Blocks.BLACKSTONE : u < 0 ? Blocks.CRIMSON_NYLIUM : Blocks.WARPED_NYLIUM;
 		}
 		return Blocks.END_STONE;
 	}
 
-	/** A specimen's path from the bridge to the gate: its dimension's built stone. */
-	private static Block pathFor(Identifier dim) {
+	private static void rimDetail(Plan plan, Identifier dim, BlockPos above, double roll, int u, int v) {
+		double r2 = BeginningSanctuaryBuilder.crumble(above.getX(), above.getY(), above.getZ(), 15);
 		if (BeginningTuning.OVERWORLD_ID.equals(dim)) {
-			return Blocks.MOSSY_STONE_BRICKS;
-		}
-		if (BeginningTuning.NETHER_ID.equals(dim)) {
-			return Blocks.POLISHED_BLACKSTONE_BRICKS;
-		}
-		return Blocks.END_STONE_BRICKS;
-	}
-
-	/** A few plants on a specimen's ground, placed in a fixed symmetric pattern. */
-	private static void specimenDetail(Plan plan, Identifier dim, BlockPos above, int u, int v) {
-		boolean spot = Math.abs(u) == 3 && (v == -2 || v == 2);
-		if (!spot) {
-			return;
-		}
-		if (BeginningTuning.OVERWORLD_ID.equals(dim)) {
-			plan.detail(above, (v < 0 ? Blocks.LILY_OF_THE_VALLEY : Blocks.CORNFLOWER).defaultBlockState());
+			if (r2 < 0.22) {
+				plan.detail(above, Blocks.SHORT_GRASS.defaultBlockState());
+			} else if (r2 < 0.3) {
+				plan.detail(above, (r2 < 0.26 ? Blocks.LILY_OF_THE_VALLEY : Blocks.CORNFLOWER).defaultBlockState());
+			}
 		} else if (BeginningTuning.NETHER_ID.equals(dim)) {
-			plan.detail(above, (u < 0 ? Blocks.CRIMSON_FUNGUS : Blocks.WARPED_FUNGUS).defaultBlockState());
-		} else if (v > 0) {
-			chorus(plan, above, 1);
+			boolean crimson = u < 0;
+			if (r2 < 0.2) {
+				plan.detail(above, (crimson ? Blocks.CRIMSON_ROOTS : Blocks.WARPED_ROOTS).defaultBlockState());
+			} else if (r2 < 0.26) {
+				plan.detail(above, (crimson ? Blocks.CRIMSON_FUNGUS : Blocks.WARPED_FUNGUS).defaultBlockState());
+			}
+		} else if (v > 2 && r2 < 0.3) {
+			// Chorus only behind the gate, so it never hides the frame from the bridge
+			chorus(plan, above, 1 + (int) (roll * 2.0));
 		}
 	}
 
@@ -514,6 +610,17 @@ final class BeginningIsles {
 		for (BlockPos kp : BeginningPatterns.keystonePositions(gate.origin(), gate.axis())) {
 			plan.put(kp, gate.keystoneBlock());
 		}
+	}
+
+	/** A gate island's deck trim. */
+	static Block trimFor(Identifier dim) {
+		if (BeginningTuning.OVERWORLD_ID.equals(dim)) {
+			return Blocks.MOSSY_STONE_BRICKS;
+		}
+		if (BeginningTuning.NETHER_ID.equals(dim)) {
+			return Blocks.POLISHED_BLACKSTONE;
+		}
+		return Blocks.PURPUR_BLOCK;
 	}
 
 	// ---------------------------------------------------------------- Finality
@@ -624,7 +731,93 @@ final class BeginningIsles {
 
 	// ---------------------------------------------------------------- shared pieces
 
-				private static void chorus(Plan plan, BlockPos base, int height) {
+				/** An island's tapering underside through the tiers, details hung below; returns each column's depth. */
+	private static Map<Long, Integer> underside(Plan plan, Map<Long, Double> inset, int topY, double slope, int maxDepth,
+			Tier[] tiers, int salt, Hang hang) {
+		return underside(plan, inset, topY, slope, maxDepth, 2.0, tiers, salt, hang);
+	}
+
+	private static Map<Long, Integer> underside(Plan plan, Map<Long, Double> inset, int topY, double slope, int maxDepth,
+			double ragged, Tier[] tiers, int salt, Hang hang) {
+		Map<Long, Integer> depth = new HashMap<>();
+		inset.forEach((k, e) -> {
+			int x = (int) (k >> 32), z = (int) k.longValue();
+			double jitter = (BeginningSanctuaryBuilder.crumble(x, salt, z, 16) - 0.5) * ragged;
+			depth.put(k, Math.max(1, Math.min(maxDepth, (int) Math.floor(e * slope + jitter))));
+		});
+		for (Map.Entry<Long, Integer> col : depth.entrySet()) {
+			int x = (int) (col.getKey() >> 32), z = (int) (col.getKey().longValue());
+			int dd = col.getValue();
+			for (int k = 1; k <= dd; k++) {
+				Tier tier = tiers[tiers.length - 1];
+				for (Tier t : tiers) {
+					if (k <= t.depth()) {
+						tier = t;
+						break;
+					}
+				}
+				double roll = BeginningSanctuaryBuilder.crumble(x, topY - k, z, salt);
+				Block block = roll < tier.rareChance() ? tier.rare() : roll < tier.rareChance() + tier.altChance() ? tier.alt() : tier.main();
+				BlockPos pos = new BlockPos(x, topY - k, z);
+				BlockState state = block.defaultBlockState();
+				if (block instanceof RotatedPillarBlock) {
+					state = state.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
+				}
+				if (k == dd && STAIRS.containsKey(block)) {
+					Direction in = deepestNeighbour(depth, x, z, k);
+					if (in != null) {
+						state = stair(STAIRS.get(block), in, Half.TOP);
+					}
+				}
+				plan.put(pos, state);
+			}
+			BlockState bottom = plan.blocks.get(new BlockPos(x, topY - dd, z));
+			if (bottom != null && !(bottom.getBlock() instanceof StairBlock)) {
+				hang.at(plan, new BlockPos(x, topY - dd - 1, z), dd,
+						BeginningSanctuaryBuilder.crumble(x, topY - dd - 1, z, salt + 1),
+						BeginningSanctuaryBuilder.crumble(x, topY - dd - 1, z, salt + 2));
+			}
+		}
+		return depth;
+	}
+
+	/** The side toward the deepest neighbouring column, if the outline steps in here (some neighbour is shallower). */
+	private static Direction deepestNeighbour(Map<Long, Integer> depth, int x, int z, int k) {
+		Direction best = null;
+		int bestDepth = -1;
+		boolean stepsIn = false;
+		for (Direction dir : Direction.Plane.HORIZONTAL) {
+			int n = depth.getOrDefault(key(x + dir.getStepX(), z + dir.getStepZ()), 0);
+			if (n < k) {
+				stepsIn = true;
+			}
+			if (n > bestDepth) {
+				bestDepth = n;
+				best = dir;
+			}
+		}
+		return stepsIn && bestDepth >= k ? best : null;
+	}
+
+	private static void dripstone(Plan plan, BlockPos top, int length) {
+		for (int i = 0; i < length; i++) {
+			int fromTip = length - 1 - i;
+			SpeleothemThickness thickness = fromTip == 0 ? SpeleothemThickness.TIP
+					: fromTip == 1 ? SpeleothemThickness.FRUSTUM
+					: i == 0 ? SpeleothemThickness.BASE : SpeleothemThickness.MIDDLE;
+			plan.detail(top.below(i), Blocks.POINTED_DRIPSTONE.defaultBlockState()
+					.setValue(SpeleothemBlock.TIP_DIRECTION, Direction.DOWN)
+					.setValue(SpeleothemBlock.THICKNESS, thickness));
+		}
+	}
+
+	private static void weepingVines(Plan plan, BlockPos top, int length) {
+		for (int i = 0; i < length; i++) {
+			plan.detail(top.below(i), (i == length - 1 ? Blocks.WEEPING_VINES : Blocks.WEEPING_VINES_PLANT).defaultBlockState());
+		}
+	}
+
+	private static void chorus(Plan plan, BlockPos base, int height) {
 		for (int i = 0; i < height; i++) {
 			plan.detail(base.above(i), Blocks.CHORUS_PLANT.defaultBlockState()
 					.setValue(PipeBlock.DOWN, true).setValue(PipeBlock.UP, true));

@@ -126,12 +126,10 @@ class BeginningIslesTest {
 	}
 
 	@Test
-	void endIslandUsesOnlyEndBlocksInItsQuartzFrame() {
+	void endGateUsesOnlyEndBlocks() {
 		BeginningSanctuaryBuilder.CardinalGate end = BeginningSanctuaryBuilder.gateForDimension(BeginningTuning.END_ID);
 		Set<Block> endBlocks = Set.of(Blocks.END_STONE, Blocks.END_STONE_BRICKS, Blocks.PURPUR_BLOCK, Blocks.PURPUR_PILLAR,
-				Blocks.END_ROD, Blocks.CHORUS_PLANT, Blocks.CHORUS_FLOWER, Blocks.OBSIDIAN, Blocks.END_STONE_BRICK_STAIRS,
-				// the Beginning's own quartz frame and stand the specimen sits in
-				Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_PILLAR, Blocks.CHISELED_QUARTZ_BLOCK);
+				Blocks.END_ROD, Blocks.CHORUS_PLANT, Blocks.CHORUS_FLOWER, Blocks.OBSIDIAN, Blocks.END_STONE_BRICK_STAIRS);
 		int d = BeginningTuning.GATE_DISTANCE;
 		layout().forEach((p, s) -> {
 			if (p.getX() <= -d + BeginningTuning.PLATFORM_HALF && Math.abs(p.getZ()) <= 8) {
