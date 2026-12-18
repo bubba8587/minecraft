@@ -13,8 +13,8 @@
 	"monster_spawn_light_level": 0,
 	"skybox": "overworld",
 	"attributes": {
-		"minecraft:visual/sky_color": "#143548",
-		"minecraft:visual/fog_color": "#1c4d5e",
+		"minecraft:visual/sky_color": "#1a4e66",
+		"minecraft:visual/fog_color": "#1e5f74",
 		"minecraft:visual/cloud_color": "#cce4f5f8",
 		"minecraft:visual/cloud_height": 44.0,
 		"minecraft:visual/star_brightness": 0.75,

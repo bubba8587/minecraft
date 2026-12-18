@@ -41,16 +41,15 @@ public final class BeginningSelfHeal {
 	private BeginningSelfHeal() {
 	}
 
-	/** Records a player-placed block in The Beginning so it returns after SELF_HEAL_TICKS. */
+	/**
+	 * Records a player-placed block in The Beginning so it returns after SELF_HEAL_TICKS. A block placed into a
+	 * sanctuary block (a slab onto a slab) or into a spot waiting to heal also comes back to its owner.
+	 */
 	public static void onPlayerPlaced(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player, ItemStack placedCopy) {
 		if (!BeginningTuning.isBeginning(level)) {
 			return;
 		}
 		BlockPos immutable = pos.immutable();
-		// If they placed something into a spot currently waiting to heal back, let the heal overwrite it.
-		if (PENDING_RESTORE.containsKey(immutable)) {
-			return;
-		}
 		boolean creative = player != null && player.isCreative();
 		UUID id = player != null ? player.getUUID() : null;
 		PENDING_PLACED.put(immutable, new PendingPlaced(immutable, id, placedCopy.copyWithCount(1), creative,
@@ -70,9 +69,20 @@ public final class BeginningSelfHeal {
 		if (oldState.is(ModBlocks.TOTEM_STATUE)) {
 			return false;
 		}
-		// Breaking a temporary player-placed block before it auto-returns: cancel its timer and allow normal break.
-		if (PENDING_PLACED.remove(immutable) != null) {
-			return false;
+		// Breaking a temporary player-placed block before it auto-returns: cancel its timer and allow normal break,
+		// unless it was merged into a sanctuary block (a double slab): then it returns now and the sanctuary block heals.
+		PendingPlaced placed = PENDING_PLACED.remove(immutable);
+		if (placed != null) {
+			BlockState canonical = canonical(level, immutable);
+			if (canonical == null) {
+				return false;
+			}
+			if (!placed.creative()) {
+				returnItem(level, immutable, placed.playerId(), placed.returnStack().copy());
+			}
+			PENDING_RESTORE.put(immutable, new PendingRestore(immutable, canonical, List.of(),
+					level.getGameTime() + BeginningTuning.SELF_HEAL_TICKS));
+			return true;
 		}
 		// Snapshot any runes on this block before it is cleared.
 		List<Runes.Carving> savedRunes = snapshotRunes(level, immutable);
@@ -111,15 +121,7 @@ public final class BeginningSelfHeal {
 					continue;
 				}
 				it.remove();
-				BlockState current = level.getBlockState(entry.pos());
-				if (current.isAir() || current.is(ModBlocks.TOTEM_STATUE)) {
-					continue;
-				}
-				level.setBlock(entry.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-				playHealEffects(level, entry.pos());
-				if (!entry.creative() && !entry.returnStack().isEmpty()) {
-					returnItem(level, entry.pos(), entry.playerId(), entry.returnStack().copy());
-				}
+				returnPlaced(level, entry);
 			}
 		}
 
@@ -132,20 +134,17 @@ public final class BeginningSelfHeal {
 					continue;
 				}
 				it.remove();
-				level.setBlock(entry.pos(), entry.state(), Block.UPDATE_ALL);
-				if (!entry.runes().isEmpty()) {
-					Map<Runes.Cell, BlockPos> toLight = new HashMap<>();
-					for (Runes.Carving c : entry.runes()) {
-						Runes.set(level, c.pos(), c.face(), c.rune());
-						toLight.put(new Runes.Cell(c.pos(), c.face()), c.toward().orElse(null));
-					}
-					Runes.lightFaces(level, true, toLight, false);
-				}
+				restore(level, entry);
 				playHealEffects(level, entry.pos());
 			}
 		}
 
-		// 3. Void-fall rescue: gently blink falling players back to the central plaza
+		// 3. Anything else that changed a sanctuary block (explosions, fire, pistons, a Wither) ripples back too
+		if (now % BeginningTuning.SANCTUARY_SWEEP_TICKS == 0) {
+			sweep(level, now);
+		}
+
+		// 4. Void-fall rescue: gently blink falling players back to the central plaza
 		for (ServerPlayer player : level.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.getY() < BeginningTuning.VOID_RESCUE_Y)) {
 			BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
 			player.resetFallDistance();
@@ -157,6 +156,74 @@ public final class BeginningSelfHeal {
 			level.sendParticles(ParticleTypes.END_ROD, spawn.getX() + 0.5, spawn.getY() + 1.0, spawn.getZ() + 0.5,
 					16, 0.4, 0.6, 0.4, 0.04);
 			level.playSound(null, spawn, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6F, 1.35F);
+		}
+	}
+
+	/** The sanctuary's canonical block at {@code pos} in this world (Finality's bridge once it stands), or null. */
+	private static @Nullable BlockState canonical(ServerLevel level, BlockPos pos) {
+		BeginningState state = BeginningState.get(level.getServer());
+		if (!state.isSanctuaryBuilt()) {
+			return null;
+		}
+		return BeginningSanctuaryBuilder.canonical(pos, state.isFinalityUnlocked());
+	}
+
+	/** Takes a placed block back (to the sanctuary's block, or air) and gives its item back. */
+	private static void returnPlaced(ServerLevel level, PendingPlaced entry) {
+		BlockState current = level.getBlockState(entry.pos());
+		if (current.is(ModBlocks.TOTEM_STATUE)) {
+			return;
+		}
+		BlockState canonical = canonical(level, entry.pos());
+		BlockState target = canonical != null ? canonical : Blocks.AIR.defaultBlockState();
+		// A spot already waiting to heal gets its block from that heal
+		if (!PENDING_RESTORE.containsKey(entry.pos()) && !current.equals(target)) {
+			level.setBlock(entry.pos(), target, Block.UPDATE_ALL);
+			if (canonical != null) {
+				BeginningSanctuaryBuilder.reapplyRunes(level, BeginningState.get(level.getServer()), entry.pos());
+			}
+			playHealEffects(level, entry.pos());
+		}
+		if (!entry.creative() && !entry.returnStack().isEmpty()) {
+			returnItem(level, entry.pos(), entry.playerId(), entry.returnStack().copy());
+		}
+	}
+
+	private static void restore(ServerLevel level, PendingRestore entry) {
+		level.setBlock(entry.pos(), entry.state(), Block.UPDATE_ALL);
+		BeginningSanctuaryBuilder.reapplyRunes(level, BeginningState.get(level.getServer()), entry.pos());
+		if (!entry.runes().isEmpty()) {
+			Map<Runes.Cell, BlockPos> toLight = new HashMap<>();
+			for (Runes.Carving c : entry.runes()) {
+				Runes.set(level, c.pos(), c.face(), c.rune());
+				toLight.put(new Runes.Cell(c.pos(), c.face()), c.toward().orElse(null));
+			}
+			Runes.lightFaces(level, true, toLight, false);
+		}
+	}
+
+	/** Queues every loaded sanctuary block that no longer matches the canonical layout to ripple back. */
+	public static void sweep(ServerLevel level, long now) {
+		BeginningState state = BeginningState.get(level.getServer());
+		if (!state.isSanctuaryBuilt() || state.needsLayoutMigration()) {
+			return;
+		}
+		sweep(level, now, BeginningSanctuaryBuilder.sanctuaryLayout());
+		if (state.isFinalityUnlocked()) {
+			sweep(level, now, BeginningSanctuaryBuilder.finalityLayout());
+		}
+	}
+
+	private static void sweep(ServerLevel level, long now, Map<BlockPos, BlockState> layout) {
+		for (Map.Entry<BlockPos, BlockState> e : layout.entrySet()) {
+			BlockPos pos = e.getKey();
+			if (PENDING_RESTORE.containsKey(pos) || PENDING_PLACED.containsKey(pos) || !level.isLoaded(pos)) {
+				continue;
+			}
+			// Same block is enough: neighbours may reshape a stair, and a placed slab is tracked on placement
+			if (!level.getBlockState(pos).is(e.getValue().getBlock())) {
+				PENDING_RESTORE.put(pos, new PendingRestore(pos, e.getValue(), List.of(), now + BeginningTuning.SELF_HEAL_TICKS));
+			}
 		}
 	}
 
@@ -180,22 +247,25 @@ public final class BeginningSelfHeal {
 		level.playSound(null, pos, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.BLOCKS, 0.45F, 0.65F);
 	}
 
-	/** Flushes all pending restores immediately on server stop so shutdown never leaves holes. */
+	/**
+	 * Flushes everything pending on server stop: placed blocks come down and go back to their owners (still online
+	 * while the server stops), and broken sanctuary blocks are restored, so a restart never leaves either behind.
+	 */
 	public static void flushAndClear(@Nullable ServerLevel beginning) {
 		if (beginning != null) {
+			for (PendingPlaced entry : List.copyOf(PENDING_PLACED.values())) {
+				returnPlaced(beginning, entry);
+			}
 			for (PendingRestore entry : PENDING_RESTORE.values()) {
-				beginning.setBlock(entry.pos(), entry.state(), Block.UPDATE_ALL);
-				if (!entry.runes().isEmpty()) {
-					Map<Runes.Cell, BlockPos> toLight = new HashMap<>();
-					for (Runes.Carving c : entry.runes()) {
-						Runes.set(beginning, c.pos(), c.face(), c.rune());
-						toLight.put(new Runes.Cell(c.pos(), c.face()), c.toward().orElse(null));
-					}
-					Runes.lightFaces(beginning, true, toLight, false);
-				}
+				restore(beginning, entry);
 			}
 		}
 		PENDING_PLACED.clear();
 		PENDING_RESTORE.clear();
+	}
+
+	/** Whether a spot is waiting to heal or to give a placed block back (tests). */
+	public static boolean isPending(BlockPos pos) {
+		return PENDING_RESTORE.containsKey(pos) || PENDING_PLACED.containsKey(pos);
 	}
 }

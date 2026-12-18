@@ -38,8 +38,8 @@ class BeginningPatternsTest {
 		int[] target = BeginningPatterns.pattern(42L, BeginningTuning.OVERWORLD_ID);
 		assertTrue(BeginningPatterns.matches(target, target));
 
-		int[] mirrored = new int[BeginningPatterns.FRAME_SIZE];
-		for (int i = 0; i < BeginningPatterns.FRAME_SIZE; i++) {
+		int[] mirrored = new int[BeginningPatterns.RUNES];
+		for (int i = 0; i < BeginningPatterns.RUNES; i++) {
 			mirrored[i] = target[BeginningPatterns.mirrorSlot(i)];
 		}
 		assertTrue(BeginningPatterns.matches(mirrored, target));
@@ -50,17 +50,47 @@ class BeginningPatternsTest {
 	}
 
 	@Test
-	void frameHas14UniqueBlocksAnd6DisjointInteriorBlocks() {
+	void frameHas16BlocksOf14RunesAnd2KeystonesRoundA3x3Interior() {
+		assertEquals(14, BeginningPatterns.RUNES);
+		assertEquals(14, BeginningPatterns.RUNE_SLOTS.length);
+		assertEquals(2, BeginningPatterns.KEYSTONES.length);
+		assertEquals(16, BeginningPatterns.FRAME_BLOCKS);
 		for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
-			List<BlockPos> frame = BeginningPatterns.framePositions(BlockPos.ZERO, axis);
+			List<BlockPos> frame = BeginningPatterns.allFramePositions(BlockPos.ZERO, axis);
 			List<BlockPos> interior = BeginningPatterns.interiorPositions(BlockPos.ZERO, axis);
-			assertEquals(14, frame.size());
-			assertEquals(6, interior.size());
+			assertEquals(16, frame.size());
+			assertEquals(9, interior.size());
 			Set<BlockPos> all = new HashSet<>(frame);
-			assertEquals(14, all.size());
+			assertEquals(16, all.size());
 			for (BlockPos ip : interior) {
 				assertFalse(all.contains(ip));
 			}
+			// Frame plus interior fill the 5x5 square exactly
+			all.addAll(interior);
+			assertEquals(BeginningPatterns.WIDTH * BeginningPatterns.HEIGHT, all.size());
+		}
+	}
+
+	@Test
+	void keystonesAreCentredAndSelfMirrored() {
+		for (int[] k : BeginningPatterns.KEYSTONES) {
+			assertEquals(2, k[0]);
+			assertEquals(k[0], BeginningPatterns.WIDTH - 1 - k[0]);
+		}
+		assertEquals(new BlockPos(2, 2, 0), BeginningPatterns.center(BlockPos.ZERO, Direction.Axis.X));
+		assertEquals(new BlockPos(0, 2, 2), BeginningPatterns.center(BlockPos.ZERO, Direction.Axis.Z));
+	}
+
+	@Test
+	void mirrorIsAnInvolutionWithTheExpectedPairs() {
+		int[][] pairs = {{0, 3}, {1, 2}, {4, 13}, {5, 12}, {6, 11}, {7, 10}, {8, 9}};
+		for (int[] pair : pairs) {
+			assertEquals(pair[1], BeginningPatterns.mirrorSlot(pair[0]));
+			assertEquals(pair[0], BeginningPatterns.mirrorSlot(pair[1]));
+		}
+		for (int i = 0; i < BeginningPatterns.RUNES; i++) {
+			assertEquals(i, BeginningPatterns.mirrorSlot(BeginningPatterns.mirrorSlot(i)));
+			assertTrue(BeginningPatterns.mirrorSlot(i) != i, "no rune slot sits on the centre line");
 		}
 	}
 }

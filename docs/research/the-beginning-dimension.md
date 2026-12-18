@@ -14,16 +14,16 @@ Owner design brainstorm for **The Beginning**, a tiny, serene floating nexus dim
   - Even after Finality, The Beginning remains untouchable (players may take their other Totem Statues back off the plinths, but cannot permanently alter the sanctuary).
 
 ## 2. Entering The Beginning & The 14-Rune White Gates
-- **The Gate:** A **Nether-portal-sized ring of 14 blocks** (standard 4×5 frame, including all 4 corners).
+- **The Gate:** A **5×5 ring of 16 blocks**: 14 rune stones (corners included) and two plain keystones at the bottom and top centre (first sketched as a 4×5 Nether-portal ring; made 5 wide so gates centre on the sanctuary's 3-wide bridges).
   - **No explicit frame material required** in the Overworld, Nether, End, or Sift — **any carvable full blocks** (`Runes.carvable`) work, so players can blend gates into their own builds.
   - You must carve that dimension's **secret 14-rune pattern** with the **Chisel** onto all 14 blocks of the frame.
-  - When all 14 runes match, all 14 runes glow white, enchanting glyphs swirl inward, and a **pure luminous white portal** ignites inside the frame (2×3 interior).
+  - When all 14 runes match, all 14 runes glow white, enchanting glyphs swirl inward, and a **pure luminous white portal** ignites inside the frame (3×3 interior).
 - **Discovering the Overworld's 14-Rune Pattern (Early Discovery):**
-  - Rare **Weathered Ruined Gates** generate in the Overworld: half-crumbled 4×5 stone frames with a subset of blocks (5–7 of 14) still standing and their Chisel runes intact.
+  - Rare **Weathered Ruined Gates** generate in the Overworld: half-crumbled 5×5 stone frames with a subset of blocks (5–7 of 14) still standing and their Chisel runes intact.
   - Finding 2–3 weathered ruined gates lets a player piece together the world's seeded 14-rune Overworld pattern and enter The Beginning early — just like reaching TUNIC's Far Shore early, before most of it is awake.
 
 ## 3. Dimension-Changing Nexus & The Double-Back Loop
-- **Open-air layout:** From the central open-air circular plaza, **four narrow floating bridges** radiate in the four cardinal directions to four small open-air square platforms, each holding a **standing 4×5 Rune Gate** built from dimension-themed blocks (visual landmarks only):
+- **Open-air layout:** From the central open-air circular plaza, **four narrow floating bridges** radiate in the four cardinal directions to four small open-air square platforms, each holding a **standing 5×5 Rune Gate** built from dimension-themed blocks (visual landmarks only):
   1. **North — Overworld:** Mossy Stone Bricks + Emerald accents.
   2. **East — The Nether:** Polished Blackstone + Gilded Blackstone accents.
   3. **West — The End:** Purpur + End Stone Brick + Amethyst accents.
@@ -31,7 +31,7 @@ Owner design brainstorm for **The Beginning**, a tiny, serene floating nexus dim
 - **The Double-Back Progression (Zero Skipping):**
   1. **First visit from Overworld:** Only the **Overworld Gate** glows with a pure white portal. The Nether, End, and Sift gate frames stand **blank and dark** (no runes, no portal).
   2. **After visiting another dimension the normal way** (e.g., entering the Nether or The End for the first time): that dimension's **full 14-rune pattern appears carved and glowing white** on its standing gate frame inside The Beginning — still **no white portal** yet.
-  3. **Double back:** The player reads/copies the revealed 14-rune pattern in The Beginning, returns to the Overworld, travels to the Nether (or End / Sift) the normal way, and **builds & carves a copy 4×5 gate** there.
+  3. **Double back:** The player reads/copies the revealed 14-rune pattern in The Beginning, returns to the Overworld, travels to the Nether (or End / Sift) the normal way, and **builds & carves a copy 5×5 gate** there.
   4. **Link complete:** The copy ignites with a pure white portal; stepping through into The Beginning **ignites that dimension's white portal inside The Beginning permanently**, unlocking fast nexus travel between all linked dimensions (each gate returns you to the last Beginning Gate you entered from in that dimension).
 
 ## 4. The Totem Sanctuary & Finality (Post-Ender-Dragon Capstone)

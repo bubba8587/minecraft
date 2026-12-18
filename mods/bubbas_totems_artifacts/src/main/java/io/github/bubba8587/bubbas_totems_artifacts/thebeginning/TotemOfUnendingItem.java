@@ -4,6 +4,7 @@ package io.github.bubba8587.bubbas_totems_artifacts.thebeginning;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.StatueTotemItem;
@@ -12,12 +13,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +32,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Totem of Unending: temporary gate on use and fatal-blow Far Shore rescue (specs/totems-artifacts/the-beginning.md). */
+/** Totem of Unending: temporary pocket gate on use and fatal-blow rescue to The Beginning (specs/totems-artifacts/the-beginning.md). */
 public class TotemOfUnendingItem extends StatueTotemItem {
 	public TotemOfUnendingItem(Properties properties) {
 		super(properties);
@@ -55,22 +59,14 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 			return InteractionResult.FAIL;
 		}
 
-		// Open a temporary 2x3 pure-white Beginning Gate 3 blocks ahead of the player
+		// Open a temporary 3x3 pure-white pocket gate centred 3 blocks ahead of the player
 		Direction facing = player.getDirection();
 		Direction.Axis portalAxis = facing.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z;
 		BlockPos base = player.blockPosition().relative(facing, 3);
 		BlockState portalState = ModBlocks.BEGINNING_PORTAL.defaultBlockState().setValue(BeginningPortalBlock.AXIS, portalAxis);
 
-		List<BlockPos> placed = new ArrayList<>(6);
-		for (int u = 0; u <= 1; u++) {
-			for (int v = 0; v <= 2; v++) {
-				BlockPos p = portalAxis == Direction.Axis.X ? base.offset(u, v, 0) : base.offset(0, v, u);
-				if (serverLevel.getBlockState(p).isAir()) {
-					placed.add(p.immutable());
-				}
-			}
-		}
-		if (placed.size() < 2) {
+		List<BlockPos> placed = pocketGateBlocks(serverLevel, base, portalAxis);
+		if (placed.size() < BeginningTuning.UNENDING_POCKET_MIN_BLOCKS) {
 			if (player instanceof ServerPlayer sp) {
 				sp.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.unending_no_room"));
 			}
@@ -81,13 +77,27 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 			serverLevel.setBlock(p, portalState, Block.UPDATE_ALL);
 		}
 		state.addTempPortal(dimId, placed, serverLevel.getGameTime() + BeginningTuning.TEMP_GATE_DURATION_TICKS);
-		state.setReturnGate(dimId, player.blockPosition());
+		state.setReturnGate(player.getUUID(), dimId, player.blockPosition());
 		player.getCooldowns().addCooldown(stack, BeginningTuning.UNENDING_PORTAL_COOLDOWN_TICKS);
 
 		serverLevel.sendParticles(ParticleTypes.END_ROD, base.getX() + 0.5, base.getY() + 1.5, base.getZ() + 0.5,
 				36, 0.8, 1.2, 0.8, 0.05);
 		serverLevel.playSound(null, base, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.35F);
 		return InteractionResult.SUCCESS;
+	}
+
+	/** The open-air spots of a 3x3 pocket gate centred on {@code base} (u -1..1, v 0..2) along {@code axis}. */
+	public static List<BlockPos> pocketGateBlocks(ServerLevel level, BlockPos base, Direction.Axis axis) {
+		List<BlockPos> out = new ArrayList<>(9);
+		for (int u = -1; u <= 1; u++) {
+			for (int v = 0; v <= 2; v++) {
+				BlockPos p = axis == Direction.Axis.X ? base.offset(u, v, 0) : base.offset(0, v, u);
+				if (level.getBlockState(p).isAir()) {
+					out.add(p.immutable());
+				}
+			}
+		}
+		return out;
 	}
 
 	/** Finds a Totem of Unending anywhere in the player's inventory (main, offhand, hotbar), or null. */
@@ -105,20 +115,18 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		return null;
 	}
 
-	/**
-	 * Passive "Unending": intercepts a fatal blow without consuming the totem,
-	 * puts it on a visible cooldown sweep, and whisks the player to The Beginning.
-	 */
-	public static boolean trySaveFromDeath(ServerPlayer player) {
-		if (BeginningTuning.isBeginning(player.level())) {
+	/** Passive "Unending": a fatal blow sends the player to The Beginning instead (not the void or /kill; Overworld linked). */
+	public static boolean trySaveFromDeath(ServerPlayer player, DamageSource killingDamage) {
+		if (BeginningTuning.isBeginning(player.level()) || killingDamage.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return false;
 		}
 		ItemStack totem = findInInventory(player);
-		if (totem == null || player.getCooldowns().isOnCooldown(totem)) {
+		if (totem == null || player.getCooldowns().isOnCooldown(totem) || saveCooldownLeft(player) > 0) {
 			return false;
 		}
-		ServerLevel beginning = BeginningSanctuary.level(player.level().getServer());
-		if (beginning == null) {
+		MinecraftServer server = player.level().getServer();
+		ServerLevel beginning = BeginningSanctuary.level(server);
+		if (beginning == null || !BeginningState.get(server).isLinked(BeginningTuning.OVERWORLD_ID)) {
 			return false;
 		}
 		BeginningSanctuary.ensureReady(beginning);
@@ -134,6 +142,7 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 			}
 		}
 		player.getCooldowns().addCooldown(totem, BeginningTuning.UNENDING_SAVE_COOLDOWN_TICKS);
+		player.setAttached(ModAttachments.UNENDING_READY_AT, server.overworld().getGameTime() + BeginningTuning.UNENDING_SAVE_COOLDOWN_TICKS);
 
 		// Flash of white light at departure
 		ServerLevel from = (ServerLevel) player.level();
@@ -150,5 +159,22 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.unending_saved"));
 		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "unending_saved");
 		return true;
+	}
+
+	/** Ticks until a player's Totem of Unending can save them again (0 when ready). */
+	public static long saveCooldownLeft(ServerPlayer player) {
+		Long readyAt = player.getAttached(ModAttachments.UNENDING_READY_AT);
+		if (readyAt == null) {
+			return 0L;
+		}
+		return Math.max(0L, readyAt - player.level().getServer().overworld().getGameTime());
+	}
+
+	/** On join: shows the save cooldown that is still running as the item's cooldown sweep. */
+	public static void restoreCooldownSweep(ServerPlayer player) {
+		long left = saveCooldownLeft(player);
+		if (left > 0) {
+			player.getCooldowns().addCooldown(new ItemStack(ModItems.TOTEM_OF_UNENDING), (int) Math.min(left, Integer.MAX_VALUE));
+		}
 	}
 }

@@ -20,9 +20,10 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Constructs the open-air floating sanctuary, bridges, 4 cardinal gates, clouds,
+ * Constructs the open-air floating sanctuary, bridges, 4 cardinal 5x5 gates, clouds,
  * and post-Finality 5th bridge & Finality Island in The Beginning
  * (specs/totems-artifacts/the-beginning.md).
  */
@@ -33,7 +34,7 @@ public final class BeginningSanctuaryBuilder {
 
 	/** One of the 4 standing cardinal dimension gates in The Beginning. */
 	public record CardinalGate(Identifier dimensionId, Direction cardinal, BlockPos origin, Direction.Axis axis,
-			Direction frontFace, Block frameBlock, Block accentBlock, BlockPos landingPos) {
+			Direction frontFace, Block frameBlock, Block accentBlock, Block keystoneBlock, BlockPos landingPos) {
 	}
 
 	public static final BlockPos PLAZA_SPAWN = new BlockPos(0, BeginningTuning.PLAZA_Y + 1, 4);
@@ -75,18 +76,59 @@ public final class BeginningSanctuaryBuilder {
 		int d = BeginningTuning.GATE_DISTANCE;
 		return List.of(
 				new CardinalGate(BeginningTuning.OVERWORLD_ID, Direction.NORTH, new BlockPos(-2, y + 1, -d - 1), Direction.Axis.X,
-						Direction.SOUTH, Blocks.MOSSY_STONE_BRICKS, Blocks.EMERALD_BLOCK, new BlockPos(0, y + 1, -d + 2)),
+						Direction.SOUTH, Blocks.MOSSY_STONE_BRICKS, Blocks.EMERALD_BLOCK, Blocks.CHISELED_STONE_BRICKS, new BlockPos(0, y + 1, -d + 2)),
 				new CardinalGate(BeginningTuning.NETHER_ID, Direction.EAST, new BlockPos(d + 1, y + 1, -2), Direction.Axis.Z,
-						Direction.WEST, Blocks.POLISHED_BLACKSTONE, Blocks.GILDED_BLACKSTONE, new BlockPos(d - 2, y + 1, 0)),
+						Direction.WEST, Blocks.POLISHED_BLACKSTONE, Blocks.GILDED_BLACKSTONE, Blocks.CHISELED_POLISHED_BLACKSTONE, new BlockPos(d - 2, y + 1, 0)),
 				new CardinalGate(BeginningTuning.END_ID, Direction.WEST, new BlockPos(-d - 1, y + 1, -2), Direction.Axis.Z,
-						Direction.EAST, Blocks.PURPUR_BLOCK, Blocks.AMETHYST_BLOCK, new BlockPos(-d + 2, y + 1, 0)),
+						Direction.EAST, Blocks.PURPUR_BLOCK, Blocks.AMETHYST_BLOCK, Blocks.END_STONE_BRICKS, new BlockPos(-d + 2, y + 1, 0)),
 				new CardinalGate(BeginningTuning.SIFT_ID, Direction.SOUTH, new BlockPos(-2, y + 1, d + 1), Direction.Axis.X,
-						Direction.NORTH, Blocks.PRISMARINE_BRICKS, Blocks.BRAIN_CORAL_BLOCK, new BlockPos(0, y + 1, d - 2))
+						Direction.NORTH, Blocks.PRISMARINE_BRICKS, Blocks.BRAIN_CORAL_BLOCK, Blocks.DARK_PRISMARINE, new BlockPos(0, y + 1, d - 2))
 		);
 	}
 
 	/** Builds the entire initial sanctuary and returns the canonical block map for self-healing. */
 	public static Map<BlockPos, BlockState> buildSanctuary(ServerLevel level) {
+		Map<BlockPos, BlockState> layout = sanctuaryLayout();
+		apply(level, layout);
+		for (Plinth p : PLINTHS) {
+			reapplyPlinthRune(level, p);
+		}
+		return layout;
+	}
+
+	private static @Nullable Map<BlockPos, BlockState> sanctuaryLayout;
+	private static @Nullable Map<BlockPos, BlockState> finalityLayout;
+
+	/** The sanctuary's canonical blocks (plaza, altar, plinths, bridges, platforms, gate frames, clouds). */
+	public static synchronized Map<BlockPos, BlockState> sanctuaryLayout() {
+		if (sanctuaryLayout == null) {
+			sanctuaryLayout = java.util.Collections.unmodifiableMap(computeSanctuaryLayout());
+		}
+		return sanctuaryLayout;
+	}
+
+	/** The Finality bridge and island's canonical blocks (the statue excluded). */
+	public static synchronized Map<BlockPos, BlockState> finalityLayout() {
+		if (finalityLayout == null) {
+			finalityLayout = java.util.Collections.unmodifiableMap(computeFinalityLayout());
+		}
+		return finalityLayout;
+	}
+
+	/** The canonical block at {@code pos}, or null if the sanctuary holds nothing there. */
+	public static @Nullable BlockState canonical(BlockPos pos, boolean finality) {
+		BlockState s = sanctuaryLayout().get(pos);
+		if (s == null && finality) {
+			s = finalityLayout().get(pos);
+		}
+		return s;
+	}
+
+	private static void apply(ServerLevel level, Map<BlockPos, BlockState> layout) {
+		layout.forEach((pos, state) -> level.setBlock(pos, state, Block.UPDATE_ALL));
+	}
+
+	private static Map<BlockPos, BlockState> computeSanctuaryLayout() {
 		Map<BlockPos, BlockState> layout = new LinkedHashMap<>();
 		int y = BeginningTuning.PLAZA_Y;
 
@@ -112,18 +154,18 @@ public final class BeginningSanctuaryBuilder {
 							? Blocks.SMOOTH_QUARTZ.defaultBlockState()
 							: Blocks.QUARTZ_BLOCK.defaultBlockState();
 				}
-				put(level, layout, new BlockPos(dx, y, dz), floor);
+				put(layout, new BlockPos(dx, y, dz), floor);
 				if (dist <= r - 1.5) {
-					put(level, layout, new BlockPos(dx, y - 1, dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+					put(layout, new BlockPos(dx, y - 1, dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
 				}
 				if (dist <= 5.2) {
-					put(level, layout, new BlockPos(dx, y - 2, dz), Blocks.DEEPSLATE_TILES.defaultBlockState());
+					put(layout, new BlockPos(dx, y - 2, dz), Blocks.DEEPSLATE_TILES.defaultBlockState());
 				}
 			}
 		}
 		// Underside crystal lantern core
-		put(level, layout, new BlockPos(0, y - 3, 0), Blocks.AMETHYST_BLOCK.defaultBlockState());
-		put(level, layout, new BlockPos(0, y - 4, 0), Blocks.SEA_LANTERN.defaultBlockState());
+		put(layout, new BlockPos(0, y - 3, 0), Blocks.AMETHYST_BLOCK.defaultBlockState());
+		put(layout, new BlockPos(0, y - 4, 0), Blocks.SEA_LANTERN.defaultBlockState());
 
 		// Central Heart Altar (emerald, amethyst, quartz)
 		for (int dx = -1; dx <= 1; dx++) {
@@ -134,22 +176,20 @@ public final class BeginningSanctuaryBuilder {
 						: (dx == 0 && dz == 0
 								? Blocks.EMERALD_BLOCK.defaultBlockState()
 								: Blocks.QUARTZ_BRICKS.defaultBlockState());
-				put(level, layout, new BlockPos(dx, y + 1, dz), dais);
+				put(layout, new BlockPos(dx, y + 1, dz), dais);
 			}
 		}
-		put(level, layout, HEART_ALTAR_BASE, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+		put(layout, HEART_ALTAR_BASE, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
 		// Four decorative glowing amethyst accents around the dais
-		put(level, layout, new BlockPos(2, y, 0), Blocks.EMERALD_BLOCK.defaultBlockState());
-		put(level, layout, new BlockPos(-2, y, 0), Blocks.EMERALD_BLOCK.defaultBlockState());
-		put(level, layout, new BlockPos(0, y, 2), Blocks.EMERALD_BLOCK.defaultBlockState());
-		put(level, layout, new BlockPos(0, y, -2), Blocks.EMERALD_BLOCK.defaultBlockState());
+		put(layout, new BlockPos(2, y, 0), Blocks.EMERALD_BLOCK.defaultBlockState());
+		put(layout, new BlockPos(-2, y, 0), Blocks.EMERALD_BLOCK.defaultBlockState());
+		put(layout, new BlockPos(0, y, 2), Blocks.EMERALD_BLOCK.defaultBlockState());
+		put(layout, new BlockPos(0, y, -2), Blocks.EMERALD_BLOCK.defaultBlockState());
 
 		// 11 Outer Ring Plinths
 		for (Plinth p : PLINTHS) {
-			put(level, layout, p.plinthPos().below(), p.accentBlock().defaultBlockState());
-			put(level, layout, p.plinthPos(), Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
-			Runes.set(level, p.plinthPos(), p.runeFace(), p.runeId());
-			Runes.light(level, p.plinthPos(), p.runeFace(), true, null, false);
+			put(layout, p.plinthPos().below(), p.accentBlock().defaultBlockState());
+			put(layout, p.plinthPos(), Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
 		}
 
 		// Four narrow floating cardinal bridges (3 wide)
@@ -157,24 +197,24 @@ public final class BeginningSanctuaryBuilder {
 		int bridgeEnd = BeginningTuning.GATE_DISTANCE - BeginningTuning.PLATFORM_HALF;
 		for (int step = bridgeStart; step <= bridgeEnd; step++) {
 			boolean lamp = (step - bridgeStart) % 7 == 3;
-			buildBridgeSlice(level, layout, 0, y, -step, Direction.Axis.Z, lamp);
-			buildBridgeSlice(level, layout, 0, y, step, Direction.Axis.Z, lamp);
-			buildBridgeSlice(level, layout, step, y, 0, Direction.Axis.X, lamp);
-			buildBridgeSlice(level, layout, -step, y, 0, Direction.Axis.X, lamp);
+			buildBridgeSlice(layout, 0, y, -step, Direction.Axis.Z, lamp);
+			buildBridgeSlice(layout, 0, y, step, Direction.Axis.Z, lamp);
+			buildBridgeSlice(layout, step, y, 0, Direction.Axis.X, lamp);
+			buildBridgeSlice(layout, -step, y, 0, Direction.Axis.X, lamp);
 		}
 
-		// Four open-air square platforms + standing 4x5 Rune Gates
+		// Four open-air square platforms + standing 5x5 Rune Gates
 		for (CardinalGate gate : GATES) {
-			buildGatePlatform(level, layout, gate);
+			buildGatePlatform(layout, gate);
 		}
 
 		// Soft blocky clouds floating around the bottom of the void
-		buildClouds(level, layout);
+		buildClouds(layout);
 
 		return layout;
 	}
 
-	private static void buildBridgeSlice(ServerLevel level, Map<BlockPos, BlockState> layout,
+	private static void buildBridgeSlice(Map<BlockPos, BlockState> layout,
 			int cx, int y, int cz, Direction.Axis along, boolean lamp) {
 		for (int side = -1; side <= 1; side++) {
 			BlockPos pos = along == Direction.Axis.Z ? new BlockPos(cx + side, y, cz) : new BlockPos(cx, y, cz + side);
@@ -184,14 +224,14 @@ public final class BeginningSanctuaryBuilder {
 			} else {
 				state = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
 			}
-			put(level, layout, pos, state);
+			put(layout, pos, state);
 			if (side == 0) {
-				put(level, layout, pos.below(), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+				put(layout, pos.below(), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
 			}
 		}
 	}
 
-	private static void buildGatePlatform(ServerLevel level, Map<BlockPos, BlockState> layout, CardinalGate gate) {
+	private static void buildGatePlatform(Map<BlockPos, BlockState> layout, CardinalGate gate) {
 		int y = BeginningTuning.PLAZA_Y;
 		int d = BeginningTuning.GATE_DISTANCE;
 		int cx = gate.cardinal().getStepX() * d;
@@ -215,19 +255,26 @@ public final class BeginningSanctuaryBuilder {
 				} else {
 					state = deck.defaultBlockState();
 				}
-				put(level, layout, new BlockPos(cx + dx, y, cz + dz), state);
+				put(layout, new BlockPos(cx + dx, y, cz + dz), state);
 				if (Math.abs(dx) <= half - 1 && Math.abs(dz) <= half - 1) {
-					put(level, layout, new BlockPos(cx + dx, y - 1, cz + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+					put(layout, new BlockPos(cx + dx, y - 1, cz + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
 				}
 			}
 		}
 
-		// Standing 4x5 Rune Gate frame (14 blocks including corners)
-		List<BlockPos> frame = BeginningPatterns.framePositions(gate.origin(), gate.axis());
-		for (int i = 0; i < frame.size(); i++) {
-			boolean corner = (i == 0 || i == 3 || i == 7 || i == 10);
-			BlockState state = corner ? gate.accentBlock().defaultBlockState() : gate.frameBlock().defaultBlockState();
-			put(level, layout, frame.get(i), state);
+		putGateFrame(layout, gate);
+	}
+
+	/** Standing 5x5 Rune Gate frame: accent corners, plain keystones, frame blocks between. */
+	private static void putGateFrame(Map<BlockPos, BlockState> layout, CardinalGate gate) {
+		int last = BeginningPatterns.WIDTH - 1;
+		for (int[] uv : BeginningPatterns.RUNE_SLOTS) {
+			boolean corner = (uv[0] == 0 || uv[0] == last) && (uv[1] == 0 || uv[1] == BeginningPatterns.HEIGHT - 1);
+			Block block = corner ? gate.accentBlock() : gate.frameBlock();
+			put(layout, BeginningPatterns.at(gate.origin(), gate.axis(), uv[0], uv[1]), block.defaultBlockState());
+		}
+		for (BlockPos kp : BeginningPatterns.keystonePositions(gate.origin(), gate.axis())) {
+			put(layout, kp, gate.keystoneBlock().defaultBlockState());
 		}
 	}
 
@@ -257,7 +304,7 @@ public final class BeginningSanctuaryBuilder {
 		return Blocks.PRISMARINE_BRICKS;
 	}
 
-	private static void buildClouds(ServerLevel level, Map<BlockPos, BlockState> layout) {
+	private static void buildClouds(Map<BlockPos, BlockState> layout) {
 		int cy = BeginningTuning.CLOUD_Y;
 		int[][] clusters = {
 				{-22, cy, -18, 5, 3}, {20, cy - 1, -22, 6, 3}, {-24, cy + 1, 16, 5, 4},
@@ -273,9 +320,9 @@ public final class BeginningSanctuaryBuilder {
 				for (int dz = -rz; dz <= rz; dz++) {
 					double n = (dx * dx) / (double) (rx * rx) + (dz * dz) / (double) (rz * rz);
 					if (n <= 1.0) {
-						put(level, layout, new BlockPos(cx + dx, y, cz + dz), n <= 0.45 ? cloudCore : cloudShell);
+						put(layout, new BlockPos(cx + dx, y, cz + dz), n <= 0.45 ? cloudCore : cloudShell);
 						if (n <= 0.35) {
-							put(level, layout, new BlockPos(cx + dx, y + 1, cz + dz), cloudShell);
+							put(layout, new BlockPos(cx + dx, y + 1, cz + dz), cloudShell);
 						}
 					}
 				}
@@ -285,6 +332,13 @@ public final class BeginningSanctuaryBuilder {
 
 	/** Builds the 5th ascending bridge behind the Overworld Gate and the elevated Finality Island. */
 	public static Map<BlockPos, BlockState> buildFinalityBridgeAndIsland(ServerLevel level) {
+		Map<BlockPos, BlockState> added = finalityLayout();
+		apply(level, added);
+		level.setBlock(FINALITY_STATUE, TotemStatueBlock.stateFor(TotemType.UNENDING).setValue(TotemStatueBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
+		return added;
+	}
+
+	private static Map<BlockPos, BlockState> computeFinalityLayout() {
 		Map<BlockPos, BlockState> added = new LinkedHashMap<>();
 		int startZ = BeginningTuning.FINALITY_BRIDGE_START_Z;
 		int startY = BeginningTuning.PLAZA_Y;
@@ -308,12 +362,12 @@ public final class BeginningSanctuaryBuilder {
 				} else {
 					state = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
 				}
-				put(level, added, pos, state);
+				put(added, pos, state);
 				if (rises && side == 0) {
-					put(level, added, pos.above(), Blocks.SMOOTH_QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+					put(added, pos.above(), Blocks.SMOOTH_QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
 				}
 				if (side == 0) {
-					put(level, added, pos.below(), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+					put(added, pos.below(), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
 				}
 			}
 		}
@@ -335,9 +389,9 @@ public final class BeginningSanctuaryBuilder {
 				} else {
 					floor = ((dx + dz) & 1) == 0 ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : Blocks.CALCITE.defaultBlockState();
 				}
-				put(level, added, new BlockPos(dx, targetY, islandZ + dz), floor);
+				put(added, new BlockPos(dx, targetY, islandZ + dz), floor);
 				if (dist <= islandR - 1.5) {
-					put(level, added, new BlockPos(dx, targetY - 1, islandZ + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+					put(added, new BlockPos(dx, targetY - 1, islandZ + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
 				}
 			}
 		}
@@ -345,22 +399,53 @@ public final class BeginningSanctuaryBuilder {
 		// Four slender glowing corner obelisks on Finality Island
 		int[][] obelisks = {{-4, -4}, {4, -4}, {-4, 4}, {4, 4}};
 		for (int[] o : obelisks) {
-			put(level, added, new BlockPos(o[0], targetY + 1, islandZ + o[1]), Blocks.QUARTZ_PILLAR.defaultBlockState());
-			put(level, added, new BlockPos(o[0], targetY + 2, islandZ + o[1]), Blocks.QUARTZ_PILLAR.defaultBlockState());
-			put(level, added, new BlockPos(o[0], targetY + 3, islandZ + o[1]), Blocks.END_ROD.defaultBlockState());
+			put(added, new BlockPos(o[0], targetY + 1, islandZ + o[1]), Blocks.QUARTZ_PILLAR.defaultBlockState());
+			put(added, new BlockPos(o[0], targetY + 2, islandZ + o[1]), Blocks.QUARTZ_PILLAR.defaultBlockState());
+			put(added, new BlockPos(o[0], targetY + 3, islandZ + o[1]), Blocks.END_ROD.defaultBlockState());
 		}
 
-		// Central Finality Pedestal + Totem of Unending statue waiting on top
-		put(level, added, FINALITY_PEDESTAL, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
-		level.setBlock(FINALITY_STATUE, TotemStatueBlock.stateFor(TotemType.UNENDING).setValue(TotemStatueBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
+		// Central Finality Pedestal (the Totem of Unending statue is set on top by buildFinalityBridgeAndIsland)
+		put(added, FINALITY_PEDESTAL, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
 
 		return added;
 	}
 
-	private static void put(ServerLevel level, Map<BlockPos, BlockState> map, BlockPos pos, BlockState state) {
-		BlockPos immutable = pos.immutable();
-		level.setBlock(immutable, state, Block.UPDATE_ALL);
-		map.put(immutable, state);
+	private static void put(Map<BlockPos, BlockState> map, BlockPos pos, BlockState state) {
+		map.put(pos.immutable(), state);
+	}
+
+	private static void reapplyPlinthRune(ServerLevel level, Plinth p) {
+		Runes.set(level, p.plinthPos(), p.runeFace(), p.runeId());
+		BlockState statue = level.getBlockState(p.statuePos());
+		boolean filled = statue.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(statue) == p.type();
+		Runes.light(level, p.plinthPos(), p.runeFace(), true, filled ? HEART_ALTAR_BASE : null, filled);
+	}
+
+	/** Puts back the runes a restored sanctuary block carries: a plinth's rune, or a whole gate's pattern. */
+	public static void reapplyRunes(ServerLevel level, BeginningState state, BlockPos pos) {
+		Plinth plinth = plinthForBlock(pos);
+		if (plinth != null) {
+			reapplyPlinthRune(level, plinth);
+			return;
+		}
+		for (CardinalGate gate : GATES) {
+			if (BeginningPatterns.allFramePositions(gate.origin(), gate.axis()).contains(pos)) {
+				syncGate(level, state, gate);
+				return;
+			}
+		}
+	}
+
+	/** Puts every gate frame back as the current layout has it and re-syncs its runes and portal (old-world migration). */
+	public static void rebuildGates(ServerLevel level, BeginningState state) {
+		Map<BlockPos, BlockState> frames = new LinkedHashMap<>();
+		for (CardinalGate gate : GATES) {
+			putGateFrame(frames, gate);
+		}
+		apply(level, frames);
+		for (CardinalGate gate : GATES) {
+			syncGate(level, state, gate);
+		}
 	}
 
 	/** Finds the plinth whose statue spot is at {@code pos}, or null. */
@@ -411,10 +496,16 @@ public final class BeginningSanctuaryBuilder {
 
 		List<BlockPos> frame = BeginningPatterns.framePositions(gate.origin(), gate.axis());
 		Direction[] faces = BeginningPatterns.facesFor(gate.axis());
-		BlockPos center = gate.origin().offset(
-				gate.axis() == Direction.Axis.X ? 1 : 0,
-				2,
-				gate.axis() == Direction.Axis.Z ? 1 : 0);
+		BlockPos center = BeginningPatterns.center(gate.origin(), gate.axis());
+
+		// Keystones stay plain
+		List<Runes.Cell> keystoneFaces = new ArrayList<>();
+		for (BlockPos kp : BeginningPatterns.keystonePositions(gate.origin(), gate.axis())) {
+			for (Direction face : faces) {
+				keystoneFaces.add(new Runes.Cell(kp, face));
+			}
+		}
+		Runes.clearFaces(beginning, keystoneFaces);
 
 		if (revealed) {
 			int[] pattern = BeginningPatterns.pattern(worldSeed, gate.dimensionId());

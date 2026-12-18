@@ -55,7 +55,7 @@ side: client and server
 
 *Main article: [[The Beginning]]*
 
-- A quiet, open-air floating nexus dimension entered through a 4×5 frame carved with 14 secret runes discovered on weathered Ruined Beginning Gates.
+- A quiet, open-air floating nexus dimension entered through a 5×5 frame carved with 14 secret runes discovered on weathered Ruined Beginning Gates.
 - Connects every dimension through standing pure-white rune gates once visited and doubled back to, and holds plinths for every [[Totem Statue]] plus the central Heart Altar for the [[Totem of the Beginning]].
 
 ## Totem statues

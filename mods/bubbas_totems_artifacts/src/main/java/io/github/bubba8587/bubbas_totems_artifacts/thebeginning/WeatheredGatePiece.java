@@ -23,8 +23,8 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
- * Builds a half-crumbled 4x5 weathered gate frame with 5-7 surviving blocks and their exact
- * seeded Overworld Chisel runes intact (specs/totems-artifacts/the-beginning.md).
+ * Builds a half-crumbled 5x5 weathered gate frame with 5-7 of its 14 rune stones surviving, their exact
+ * seeded Overworld Chisel runes intact, and its plain keystones standing or fallen (specs/totems-artifacts/the-beginning.md).
  */
 public class WeatheredGatePiece extends StructurePiece {
 	private final BlockPos origin;
@@ -46,8 +46,8 @@ public class WeatheredGatePiece extends StructurePiece {
 	}
 
 	private static BoundingBox box(BlockPos origin, Direction.Axis axis) {
-		int maxX = origin.getX() + (axis == Direction.Axis.X ? 5 : 2);
-		int maxZ = origin.getZ() + (axis == Direction.Axis.Z ? 5 : 2);
+		int maxX = origin.getX() + (axis == Direction.Axis.X ? 6 : 2);
+		int maxZ = origin.getZ() + (axis == Direction.Axis.Z ? 6 : 2);
 		return new BoundingBox(origin.getX() - 2, origin.getY() - 2, origin.getZ() - 2, maxX, origin.getY() + 6, maxZ);
 	}
 
@@ -67,18 +67,18 @@ public class WeatheredGatePiece extends StructurePiece {
 		long worldSeed = level.getSeed();
 		int[] pattern = BeginningPatterns.pattern(worldSeed, BeginningTuning.OVERWORLD_ID);
 
-		// Contiguous band plus 1-2 scattered stones so 2-3 ruined gates look naturally crumbled and cover all 14 slots
+		// Contiguous band of rune stones plus 1-2 scattered ones, so the ruin looks naturally crumbled
 		int keepCount = BeginningTuning.WEATHERED_GATE_MIN_RUNES
 				+ rng.nextInt(BeginningTuning.WEATHERED_GATE_MAX_RUNES - BeginningTuning.WEATHERED_GATE_MIN_RUNES + 1);
-		int start = rng.nextInt(BeginningPatterns.FRAME_SIZE);
-		boolean[] keep = new boolean[BeginningPatterns.FRAME_SIZE];
+		int start = rng.nextInt(BeginningPatterns.RUNES);
+		boolean[] keep = new boolean[BeginningPatterns.RUNES];
 		int band = Math.max(3, keepCount - 2);
 		for (int i = 0; i < band; i++) {
-			keep[(start + i) % BeginningPatterns.FRAME_SIZE] = true;
+			keep[(start + i) % BeginningPatterns.RUNES] = true;
 		}
 		int placed = band;
 		while (placed < keepCount) {
-			int idx = rng.nextInt(BeginningPatterns.FRAME_SIZE);
+			int idx = rng.nextInt(BeginningPatterns.RUNES);
 			if (!keep[idx]) {
 				keep[idx] = true;
 				placed++;
@@ -86,7 +86,7 @@ public class WeatheredGatePiece extends StructurePiece {
 		}
 
 		// Mossy foundation pad beneath the frame
-		for (int u = -1; u <= 4; u++) {
+		for (int u = -1; u <= BeginningPatterns.WIDTH; u++) {
 			for (int s = -1; s <= 1; s++) {
 				BlockPos base = axis == Direction.Axis.X
 						? origin.offset(u, -1, s)
@@ -94,7 +94,7 @@ public class WeatheredGatePiece extends StructurePiece {
 				if (!chunkBox.isInside(base)) {
 					continue;
 				}
-				if (u >= 0 && u <= 3 && s == 0) {
+				if (u >= 0 && u < BeginningPatterns.WIDTH && s == 0) {
 					level.setBlock(base, rng.nextBoolean() ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
 					// Support column down to solid ground
 					for (int dy = 1; dy <= 4; dy++) {
@@ -115,7 +115,7 @@ public class WeatheredGatePiece extends StructurePiece {
 			}
 		}
 
-		// Clear interior air and place the 5-7 surviving frame blocks with their intact Overworld Chisel runes
+		// Clear interior air and place the 5-7 surviving rune stones with their intact Overworld Chisel runes
 		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, axis)) {
 			if (chunkBox.isInside(ip)) {
 				level.setBlock(ip, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -123,7 +123,7 @@ public class WeatheredGatePiece extends StructurePiece {
 		}
 		List<BlockPos> frame = BeginningPatterns.framePositions(origin, axis);
 		Direction[] faces = BeginningPatterns.facesFor(axis);
-		for (int i = 0; i < BeginningPatterns.FRAME_SIZE; i++) {
+		for (int i = 0; i < BeginningPatterns.RUNES; i++) {
 			BlockPos fp = frame.get(i);
 			if (!chunkBox.isInside(fp)) {
 				continue;
@@ -141,6 +141,14 @@ public class WeatheredGatePiece extends StructurePiece {
 				}
 			} else {
 				level.setBlock(fp, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+		}
+
+		// Plain keystones: each standing (uncarved) or fallen
+		for (BlockPos kp : BeginningPatterns.keystonePositions(origin, axis)) {
+			if (chunkBox.isInside(kp)) {
+				level.setBlock(kp, rng.nextBoolean() ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState(),
+						Block.UPDATE_CLIENTS);
 			}
 		}
 	}

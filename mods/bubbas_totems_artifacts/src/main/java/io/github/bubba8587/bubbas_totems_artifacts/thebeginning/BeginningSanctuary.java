@@ -37,6 +37,10 @@ public final class BeginningSanctuary {
 		if (!state.isSanctuaryBuilt()) {
 			BeginningSanctuaryBuilder.buildSanctuary(beginning);
 			state.markSanctuaryBuilt();
+		} else if (state.needsLayoutMigration()) {
+			// Old world: 4x5 gates become 5x5 (same origins); runes on the old frame column go with their blocks
+			BeginningSanctuaryBuilder.rebuildGates(beginning, state);
+			state.markLayoutCurrent();
 		}
 		syncAllGates(beginning, state);
 	}
@@ -67,8 +71,22 @@ public final class BeginningSanctuary {
 
 	/** Called when a player steps through a carved 14-rune gate from {@code sourceDim} into The Beginning. */
 	public static void onDimensionLinked(MinecraftServer server, Identifier sourceDim, BlockPos returnPos) {
+		onDimensionLinked(server, sourceDim, returnPos, null, false);
+	}
+
+	/**
+	 * As above, for one player: their own exit is where they came from; a carved gate (not a pocket gate) is also the
+	 * world-wide fallback exit.
+	 */
+	public static void onDimensionLinked(MinecraftServer server, Identifier sourceDim, BlockPos returnPos,
+			java.util.@Nullable UUID player, boolean pocketGate) {
 		BeginningState state = BeginningState.get(server);
-		state.setReturnGate(sourceDim, returnPos);
+		if (player != null) {
+			state.setReturnGate(player, sourceDim, returnPos);
+		}
+		if (!pocketGate) {
+			state.setReturnGate(sourceDim, returnPos);
+		}
 		boolean newlyLinked = state.link(sourceDim);
 		ServerLevel beginning = level(server);
 		if (beginning != null) {

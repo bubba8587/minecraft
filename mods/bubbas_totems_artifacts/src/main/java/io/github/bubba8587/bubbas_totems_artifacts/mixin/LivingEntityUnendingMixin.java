@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LivingEntityUnendingMixin {
 	@Inject(method = "checkTotemDeathProtection", at = @At("RETURN"), cancellable = true)
 	private void bta$unendingSave(DamageSource killingDamage, CallbackInfoReturnable<Boolean> cir) {
-		if (!cir.getReturnValue() && (Object) this instanceof ServerPlayer player && TotemOfUnendingItem.trySaveFromDeath(player)) {
+		if (!cir.getReturnValue() && (Object) this instanceof ServerPlayer player && TotemOfUnendingItem.trySaveFromDeath(player, killingDamage)) {
 			cir.setReturnValue(true);
 		}
 	}

@@ -11,25 +11,33 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.RandomSupport;
 
-/** Seeded 14-rune patterns and 4x5 gate coordinates per dimension (specs/totems-artifacts/the-beginning.md). */
+/** Seeded 14-rune patterns and 5x5 gate coordinates per dimension (specs/totems-artifacts/the-beginning.md). */
 public final class BeginningPatterns {
-	public static final int FRAME_SIZE = 14;
-	public static final int WIDTH = 4;
+	/** Runes in a pattern. */
+	public static final int RUNES = 14;
+	/** Frame blocks: 14 rune slots and 2 plain keystones. */
+	public static final int FRAME_BLOCKS = 16;
+	public static final int WIDTH = 5;
 	public static final int HEIGHT = 5;
 
-	/** Canonical (u, v) coordinates of the 14 frame blocks around a 4x5 portal. */
-	public static final int[][] SLOTS = {
-			{0, 0}, {1, 0}, {2, 0}, {3, 0},
-			{3, 1}, {3, 2}, {3, 3},
-			{3, 4}, {2, 4}, {1, 4}, {0, 4},
+	/** Rune slots (u, v) in pattern order, round the frame from the bottom-left corner. */
+	public static final int[][] RUNE_SLOTS = {
+			{0, 0}, {1, 0}, {3, 0}, {4, 0},
+			{4, 1}, {4, 2}, {4, 3},
+			{4, 4}, {3, 4}, {1, 4}, {0, 4},
 			{0, 3}, {0, 2}, {0, 1}
 	};
 
-	/** Interior (u, v) coordinates (2x3 = 6 blocks). */
+	/** Plain keystones (u, v): bottom and top centre, carvable and uncarved. */
+	public static final int[][] KEYSTONES = {
+			{2, 0}, {2, 4}
+	};
+
+	/** Interior (u, v) coordinates (3x3 = 9 blocks). */
 	public static final int[][] INTERIOR = {
-			{1, 1}, {2, 1},
-			{1, 2}, {2, 2},
-			{1, 3}, {2, 3}
+			{1, 1}, {2, 1}, {3, 1},
+			{1, 2}, {2, 2}, {3, 2},
+			{1, 3}, {2, 3}, {3, 3}
 	};
 
 	private BeginningPatterns() {
@@ -39,8 +47,8 @@ public final class BeginningPatterns {
 	public static int[] pattern(long worldSeed, Identifier dimensionId) {
 		long salt = dimensionSalt(dimensionId);
 		RandomSource random = RandomSource.create(RandomSupport.mixStafford13(worldSeed ^ salt));
-		int[] out = new int[FRAME_SIZE];
-		for (int i = 0; i < FRAME_SIZE; i++) {
+		int[] out = new int[RUNES];
+		for (int i = 0; i < RUNES; i++) {
 			out[i] = random.nextInt(ChiselTuning.RUNES);
 		}
 		return out;
@@ -55,16 +63,38 @@ public final class BeginningPatterns {
 		return h;
 	}
 
-	/** World positions of the 14 frame blocks given bottom-left corner origin and horizontal axis. */
+	/** World positions of the 14 rune slots (pattern order) given bottom-left corner origin and horizontal axis. */
 	public static List<BlockPos> framePositions(BlockPos origin, Direction.Axis axis) {
-		List<BlockPos> out = new ArrayList<>(FRAME_SIZE);
-		for (int[] uv : SLOTS) {
+		return positions(origin, axis, RUNE_SLOTS);
+	}
+
+	/** World positions of the 2 keystones. */
+	public static List<BlockPos> keystonePositions(BlockPos origin, Direction.Axis axis) {
+		return positions(origin, axis, KEYSTONES);
+	}
+
+	/** World positions of all 16 frame blocks (rune slots then keystones). */
+	public static List<BlockPos> allFramePositions(BlockPos origin, Direction.Axis axis) {
+		List<BlockPos> out = new ArrayList<>(FRAME_BLOCKS);
+		out.addAll(framePositions(origin, axis));
+		out.addAll(keystonePositions(origin, axis));
+		return out;
+	}
+
+	private static List<BlockPos> positions(BlockPos origin, Direction.Axis axis, int[][] uvs) {
+		List<BlockPos> out = new ArrayList<>(uvs.length);
+		for (int[] uv : uvs) {
 			out.add(at(origin, axis, uv[0], uv[1]));
 		}
 		return out;
 	}
 
-	/** World positions of the 6 interior portal blocks given bottom-left corner origin and horizontal axis. */
+	/** World position of the interior's centre block. */
+	public static BlockPos center(BlockPos origin, Direction.Axis axis) {
+		return at(origin, axis, WIDTH / 2, HEIGHT / 2);
+	}
+
+	/** World positions of the 9 interior portal blocks given bottom-left corner origin and horizontal axis. */
 	public static List<BlockPos> interiorPositions(BlockPos origin, Direction.Axis axis) {
 		List<BlockPos> out = new ArrayList<>(INTERIOR.length);
 		for (int[] uv : INTERIOR) {
@@ -81,15 +111,15 @@ public final class BeginningPatterns {
 	}
 
 	/**
-	 * Checks whether 14 carved runes (in canonical SLOTS order) match the target pattern,
-	 * either directly or horizontally mirrored (u -> 3 - u), so gates work regardless of which side the player builds on.
+	 * Checks whether 14 carved runes (in RUNE_SLOTS order) match the target pattern,
+	 * either directly or horizontally mirrored (u -> 4 - u), so gates work regardless of which side the player builds on.
 	 */
 	public static boolean matches(int[] actual, int[] target) {
-		if (actual.length != FRAME_SIZE || target.length != FRAME_SIZE) {
+		if (actual.length != RUNES || target.length != RUNES) {
 			return false;
 		}
 		boolean direct = true;
-		for (int i = 0; i < FRAME_SIZE; i++) {
+		for (int i = 0; i < RUNES; i++) {
 			if (actual[i] != target[i]) {
 				direct = false;
 				break;
@@ -98,7 +128,7 @@ public final class BeginningPatterns {
 		if (direct) {
 			return true;
 		}
-		for (int i = 0; i < FRAME_SIZE; i++) {
+		for (int i = 0; i < RUNES; i++) {
 			int mirrored = mirrorSlot(i);
 			if (actual[i] != target[mirrored]) {
 				return false;
@@ -107,12 +137,12 @@ public final class BeginningPatterns {
 		return true;
 	}
 
-	/** Horizontal mirror (u -> 3 - u) of slot index i. */
+	/** Horizontal mirror (u -> 4 - u) of rune slot index i. */
 	public static int mirrorSlot(int i) {
-		int u = 3 - SLOTS[i][0];
-		int v = SLOTS[i][1];
-		for (int j = 0; j < FRAME_SIZE; j++) {
-			if (SLOTS[j][0] == u && SLOTS[j][1] == v) {
+		int u = WIDTH - 1 - RUNE_SLOTS[i][0];
+		int v = RUNE_SLOTS[i][1];
+		for (int j = 0; j < RUNES; j++) {
+			if (RUNE_SLOTS[j][0] == u && RUNE_SLOTS[j][1] == v) {
 				return j;
 			}
 		}

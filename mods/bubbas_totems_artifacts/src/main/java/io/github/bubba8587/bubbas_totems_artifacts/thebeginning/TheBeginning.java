@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -17,7 +19,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ArmorStandItem;
+import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.EndCrystalItem;
+import net.minecraft.world.item.FireChargeItem;
+import net.minecraft.world.item.FlintAndSteelItem;
+import net.minecraft.world.item.HangingEntityItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MinecartItem;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -32,6 +45,17 @@ public final class TheBeginning {
 			(StructurePieceType.ContextlessType) WeatheredGatePiece::new);
 
 	private TheBeginning() {
+	}
+
+	/** Items that would leave something in the sanctuary that self-healing can't take back. */
+	public static boolean refusedInBeginning(Level level, ItemStack stack) {
+		if (!BeginningTuning.isBeginning(level)) {
+			return false;
+		}
+		Item item = stack.getItem();
+		return item instanceof BucketItem || item instanceof SpawnEggItem || item instanceof BoatItem
+				|| item instanceof MinecartItem || item instanceof ArmorStandItem || item instanceof EndCrystalItem
+				|| item instanceof HangingEntityItem || item instanceof FlintAndSteelItem || item instanceof FireChargeItem;
 	}
 
 	public static void initialize() {
@@ -77,6 +101,15 @@ public final class TheBeginning {
 				BeginningGates.collapseBrokenPortalsNear(serverLevel, pos);
 			}
 		});
+
+		// The sanctuary takes no fluids, fire, vehicles, mobs or decorations: those items do nothing there
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> refusedInBeginning(level, player.getItemInHand(hand))
+				? InteractionResult.FAIL : InteractionResult.PASS);
+		UseItemCallback.EVENT.register((player, level, hand) -> refusedInBeginning(level, player.getItemInHand(hand))
+				? InteractionResult.FAIL : InteractionResult.PASS);
+
+		// A save cooldown still running when a player logs back in shows as the item's sweep again
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> TotemOfUnendingItem.restoreCooldownSweep(handler.player));
 
 		// Right-clicking a plinth in The Beginning without sneaking tells the player which totem belongs there
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {

@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Detects, ignites, and collapses 14-rune white Beginning Gates when players carve runes
- * or break frame blocks (specs/totems-artifacts/the-beginning.md).
+ * Detects, ignites, and collapses 14-rune white Beginning Gates (5x5 frame, two plain keystones) when runes are
+ * carved or frame blocks change (specs/totems-artifacts/the-beginning.md).
  */
 public final class BeginningGates {
 	private BeginningGates() {
@@ -49,11 +49,11 @@ public final class BeginningGates {
 		long worldSeed = level.getServer().overworld().getSeed();
 		int[] target = BeginningPatterns.pattern(worldSeed, dimId);
 
-		// Try every slot index where `pos` could sit in a 4x5 frame along `frameAxis`
+		// Every rune slot `pos` could fill in a 5x5 frame along `frameAxis`
 		boolean ignitedAny = false;
-		for (int slot = 0; slot < BeginningPatterns.FRAME_SIZE; slot++) {
-			int u = BeginningPatterns.SLOTS[slot][0];
-			int v = BeginningPatterns.SLOTS[slot][1];
+		for (int[] uv : BeginningPatterns.RUNE_SLOTS) {
+			int u = uv[0];
+			int v = uv[1];
 			BlockPos origin = frameAxis == Direction.Axis.X
 					? pos.offset(-u, -v, 0)
 					: pos.offset(0, -v, -u);
@@ -68,23 +68,11 @@ public final class BeginningGates {
 		}
 	}
 
-	/** Attempts to ignite a 4x5 gate anchored at {@code origin} along {@code axis} if all 14 runes match. */
+	/** Attempts to ignite a 5x5 gate anchored at {@code origin} along {@code axis} if all 14 runes match. */
 	public static boolean tryIgnite(ServerLevel level, BlockPos origin, Direction.Axis axis, Direction face, int[] target) {
 		List<BlockPos> frame = BeginningPatterns.framePositions(origin, axis);
-		int[] actual = new int[BeginningPatterns.FRAME_SIZE];
-		for (int i = 0; i < BeginningPatterns.FRAME_SIZE; i++) {
-			BlockPos fp = frame.get(i);
-			BlockState state = level.getBlockState(fp);
-			if (!Runes.carvable(level, fp, state)) {
-				return false;
-			}
-			int r = Runes.at(level, fp, face);
-			if (r == Runes.BLANK) {
-				return false;
-			}
-			actual[i] = r;
-		}
-		if (!BeginningPatterns.matches(actual, target)) {
+		int[] actual = readRunes(level, frame, face);
+		if (actual == null || !BeginningPatterns.matches(actual, target) || !keystonesPlain(level, origin, axis)) {
 			return false;
 		}
 
@@ -98,14 +86,14 @@ public final class BeginningGates {
 		}
 
 		// Light all 14 frame runes white, swirling enchanting glyphs inward toward the portal center
-		BlockPos center = BeginningPatterns.at(origin, axis, 1, 2);
+		BlockPos center = BeginningPatterns.center(origin, axis);
 		Map<BlockPos, BlockPos> toward = new LinkedHashMap<>();
 		for (BlockPos fp : frame) {
 			toward.put(fp, center);
 		}
 		Runes.lightAll(level, face, true, toward, false);
 
-		// Fill the 2x3 interior with pure luminous white portal blocks
+		// Fill the 3x3 interior with pure luminous white portal blocks
 		BlockState portalState = ModBlocks.BEGINNING_PORTAL.defaultBlockState().setValue(BeginningPortalBlock.AXIS, axis);
 		boolean changed = false;
 		for (BlockPos ip : interior) {
@@ -116,9 +104,9 @@ public final class BeginningGates {
 		}
 
 		if (changed) {
-			double cx = center.getX() + (axis == Direction.Axis.X ? 1.0 : 0.5);
+			double cx = center.getX() + 0.5;
 			double cy = center.getY() + 0.5;
-			double cz = center.getZ() + (axis == Direction.Axis.Z ? 1.0 : 0.5);
+			double cz = center.getZ() + 0.5;
 			level.sendParticles(ParticleTypes.END_ROD, cx, cy, cz, 45, 0.9, 1.2, 0.9, 0.06);
 			level.sendParticles(ParticleTypes.ENCHANT, cx, cy, cz, 60, 1.2, 1.4, 1.2, 0.4);
 			level.playSound(null, center, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, 1.25F);
@@ -128,28 +116,67 @@ public final class BeginningGates {
 
 	/** Collapses any non-temporary Beginning Portal adjacent to {@code pos} whose 14-rune frame is no longer valid. */
 	public static void collapseBrokenPortalsNear(ServerLevel level, BlockPos pos) {
-		if (BeginningTuning.isBeginning(level)) {
-			return;
-		}
-		BeginningState state = BeginningState.get(level.getServer());
-		Identifier dimId = level.dimension().identifier();
-		long worldSeed = level.getServer().overworld().getSeed();
-		int[] target = BeginningPatterns.pattern(worldSeed, dimId);
-
 		for (BlockPos check : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
-			BlockState bs = level.getBlockState(check);
-			if (!bs.is(ModBlocks.BEGINNING_PORTAL)) {
-				continue;
+			checkPortal(level, check.immutable());
+		}
+	}
+
+	/**
+	 * Collapses the portal at {@code pos} if it is a non-temporary Beginning Portal outside The Beginning whose frame no
+	 * longer holds a matching pattern; returns whether it still stands.
+	 */
+	public static boolean checkPortal(ServerLevel level, BlockPos pos) {
+		BlockState bs = level.getBlockState(pos);
+		if (!bs.is(ModBlocks.BEGINNING_PORTAL)) {
+			return false;
+		}
+		if (BeginningTuning.isBeginning(level)) {
+			return true;
+		}
+		Identifier dimId = level.dimension().identifier();
+		if (BeginningState.get(level.getServer()).isTempPortalBlock(dimId, pos)) {
+			return true;
+		}
+		int[] target = BeginningPatterns.pattern(level.getServer().overworld().getSeed(), dimId);
+		Direction.Axis axis = bs.getValue(BeginningPortalBlock.AXIS);
+		BlockPos origin = findOriginFromInterior(level, pos, axis);
+		if (origin != null && isFrameValid(level, origin, axis, target)) {
+			return true;
+		}
+		collapsePortalCluster(level, pos, origin, axis);
+		return false;
+	}
+
+	/** The 14 runes on one face in pattern order, or null if a slot is not carvable or blank. */
+	private static int @Nullable [] readRunes(ServerLevel level, List<BlockPos> frame, Direction face) {
+		int[] actual = new int[BeginningPatterns.RUNES];
+		for (int i = 0; i < BeginningPatterns.RUNES; i++) {
+			BlockPos fp = frame.get(i);
+			if (!Runes.carvable(level, fp, level.getBlockState(fp))) {
+				return null;
 			}
-			if (state.isTempPortalBlock(dimId, check)) {
-				continue;
+			int r = Runes.at(level, fp, face);
+			if (r == Runes.BLANK) {
+				return null;
 			}
-			Direction.Axis axis = bs.getValue(BeginningPortalBlock.AXIS);
-			BlockPos origin = findOriginFromInterior(level, check, axis);
-			if (origin == null || !isFrameValid(level, origin, axis, target)) {
-				collapsePortalCluster(level, check, origin, axis);
+			actual[i] = r;
+		}
+		return actual;
+	}
+
+	/** Whether both keystones are carvable and uncarved on both faces. */
+	public static boolean keystonesPlain(ServerLevel level, BlockPos origin, Direction.Axis axis) {
+		for (BlockPos kp : BeginningPatterns.keystonePositions(origin, axis)) {
+			if (!Runes.carvable(level, kp, level.getBlockState(kp))) {
+				return false;
+			}
+			for (Direction face : BeginningPatterns.facesFor(axis)) {
+				if (Runes.at(level, kp, face) != Runes.BLANK) {
+					return false;
+				}
 			}
 		}
+		return true;
 	}
 
 	private static @Nullable BlockPos findOriginFromInterior(ServerLevel level, BlockPos portalPos, Direction.Axis axis) {
@@ -172,24 +199,13 @@ public final class BeginningGates {
 	}
 
 	private static boolean isFrameValid(ServerLevel level, BlockPos origin, Direction.Axis axis, int[] target) {
+		if (!keystonesPlain(level, origin, axis)) {
+			return false;
+		}
 		List<BlockPos> frame = BeginningPatterns.framePositions(origin, axis);
 		for (Direction face : BeginningPatterns.facesFor(axis)) {
-			int[] actual = new int[BeginningPatterns.FRAME_SIZE];
-			boolean ok = true;
-			for (int i = 0; i < BeginningPatterns.FRAME_SIZE; i++) {
-				BlockPos fp = frame.get(i);
-				if (!Runes.carvable(level, fp, level.getBlockState(fp))) {
-					ok = false;
-					break;
-				}
-				int r = Runes.at(level, fp, face);
-				if (r == Runes.BLANK) {
-					ok = false;
-					break;
-				}
-				actual[i] = r;
-			}
-			if (ok && BeginningPatterns.matches(actual, target)) {
+			int[] actual = readRunes(level, frame, face);
+			if (actual != null && BeginningPatterns.matches(actual, target)) {
 				return true;
 			}
 		}
@@ -217,7 +233,7 @@ public final class BeginningGates {
 			queue.add(seed.immutable());
 			BeginningState state = BeginningState.get(level.getServer());
 			Identifier dimId = level.dimension().identifier();
-			for (int i = 0; i < queue.size() && i < 16; i++) {
+			for (int i = 0; i < queue.size() && i < BeginningPatterns.INTERIOR.length; i++) {
 				BlockPos cur = queue.get(i);
 				if (!level.getBlockState(cur).is(ModBlocks.BEGINNING_PORTAL) || state.isTempPortalBlock(dimId, cur)) {
 					continue;

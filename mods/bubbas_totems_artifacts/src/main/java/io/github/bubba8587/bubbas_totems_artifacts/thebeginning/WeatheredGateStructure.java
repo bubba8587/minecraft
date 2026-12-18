@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 /**
- * Rare Overworld surface structure: a half-crumbled 4x5 stone gate frame with 5-7 intact blocks
+ * Rare Overworld surface structure: a half-crumbled 5x5 stone gate frame, centred in its chunk, with 5-7 intact rune stones
  * bearing their seeded Overworld Chisel runes (specs/totems-artifacts/the-beginning.md).
  */
 public class WeatheredGateStructure extends Structure {

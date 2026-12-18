@@ -35,6 +35,8 @@ public final class BeginningTuning {
 
 	/** Self-healing delay for player-placed and player-broken blocks (3 s). */
 	public static final int SELF_HEAL_TICKS = 60;
+	/** How often the sanctuary is checked against its canonical layout (1 s). */
+	public static final int SANCTUARY_SWEEP_TICKS = 20;
 
 	/** Portal transition ticks standing inside a white Beginning Gate (1 s; 0 in creative). */
 	public static final int PORTAL_TRANSITION_TICKS = 20;
@@ -44,6 +46,8 @@ public final class BeginningTuning {
 	public static final int UNENDING_PORTAL_COOLDOWN_TICKS = 600;
 	public static final int UNENDING_SAVE_COOLDOWN_TICKS = 6000;
 	public static final float UNENDING_SAVE_HEALTH = 4.0F;
+	/** Open-air spots a pocket gate needs out of its 3x3. */
+	public static final int UNENDING_POCKET_MIN_BLOCKS = 6;
 
 	/** Gem-armored Apparitions spawning around Totem of Unending holders. */
 	public static final int APPARITION_INTERVAL_MIN_TICKS = 900;

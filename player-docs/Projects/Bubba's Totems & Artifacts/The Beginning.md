@@ -6,7 +6,7 @@
 > | | |
 > |---|---|
 > | **Type** | Dimension |
-> | **Entry** | 4×5 frame carved with 14 secret runes |
+> | **Entry** | 5×5 frame carved with 14 secret runes |
 > | **Hostile mobs** | None |
 > | **Buildable** | No (self-healing; Totem Statues on plinths endure) |
 > | **Reward** | [[Totem of Unending]] (Finality) |
@@ -15,9 +15,11 @@
 
 ## Reaching The Beginning
 
-- Rare **Ruined Beginning Gates** generate on the Overworld surface as half-crumbled 4×5 stone frames, each keeping 5 to 7 of its 14 carved runes intact.
-- Visiting two or three ruined gates reveals the world's secret 14-rune Overworld pattern.
-- Building a 4×5 frame out of any full carvable blocks and carving all 14 runes with a [[Chisel]] lights every rune white and opens a pure-white **Beginning Portal** inside the frame.
+- Rare **Ruined Beginning Gates** generate on the Overworld surface as half-crumbled 5×5 stone frames, each keeping 5 to 7 of its 14 carved runes intact.
+- Piecing together a handful of ruined gates reveals the world's secret 14-rune Overworld pattern.
+- A gate is a 5×5 ring of 16 full carvable blocks round a 3×3 opening: 14 rune stones and two plain keystones, at the middle of the bottom and the top, which must stay uncarved.
+- Carving all 14 runes with a [[Chisel]] lights every rune white and opens a pure-white **Beginning Portal** inside the frame. Breaking or blowing up a frame block, recarving a rune, or carving a keystone puts it out.
+- Only players can pass through a Beginning Portal; mobs stay on their side.
 - Stepping through the white portal brings the player into The Beginning.
 
 ## Dimension travel
@@ -26,12 +28,13 @@
 - Every carved rune inside The Beginning glows white permanently.
 - On the first visit from the Overworld, only the Overworld gate has a white portal; the other frames stand blank and dark.
 - After the player visits the Nether or The End the normal way for the first time, that dimension's full 14-rune pattern appears carved and glowing on its gate frame inside The Beginning (without a portal yet).
-- Doubling back to that dimension and building a copy 4×5 gate with those 14 runes ignites a white portal on that side; stepping through permanently ignites that dimension's white portal inside The Beginning, linking both sides.
+- Doubling back to that dimension and building a copy 5×5 gate with those 14 runes ignites a white portal on that side; stepping through permanently ignites that dimension's white portal inside The Beginning, linking both sides.
 
 ## Self-healing sanctuary
 
 - Any block placed in The Beginning (other than valid Totem Statues on their plinths) breaks after 3 seconds and returns to the player's inventory (or drops nearby if full).
-- Any sanctuary block destroyed drops nothing and ripples back into place after 3 seconds.
+- Any sanctuary block destroyed, by a player, an explosion or anything else, drops nothing and ripples back into place after 3 seconds.
+- Buckets, fire, boats, minecarts, armour stands, end crystals, item frames, paintings and spawn eggs do nothing in The Beginning.
 - Falling off a platform blinks the player safely back to the central plaza without fall damage.
 
 ## Finality

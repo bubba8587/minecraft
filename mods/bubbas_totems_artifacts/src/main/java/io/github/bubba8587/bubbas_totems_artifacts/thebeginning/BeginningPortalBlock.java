@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.Rotation;
@@ -76,9 +77,23 @@ public class BeginningPortalBlock extends Block implements Portal {
 	@Override
 	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
 			InsideBlockEffectApplier effectApplier, boolean isPrecise) {
-		if (entity.canUsePortal(false)) {
+		// Players only: mobs, Apparitions and vehicles stay on their side
+		if (entity instanceof Player && entity.canUsePortal(false)) {
 			entity.setAsInsidePortal(this, pos);
 		}
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+			Direction directionToNeighbour, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+		// A changed neighbour (explosion, piston, fire) re-checks the frame next tick
+		ticks.scheduleTick(pos, this, 1);
+		return state;
+	}
+
+	@Override
+	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		BeginningGates.checkPortal(level, pos);
 	}
 
 	@Override
@@ -108,7 +123,11 @@ public class BeginningPortalBlock extends Block implements Portal {
 			return null;
 		}
 		Identifier sourceDim = currentLevel.dimension().identifier();
-		BeginningSanctuary.onDimensionLinked(currentLevel.getServer(), sourceDim, portalEntryPos);
+		boolean pocket = BeginningState.get(currentLevel.getServer()).isTempPortalBlock(sourceDim, portalEntryPos);
+		if (!pocket && !BeginningGates.checkPortal(currentLevel, portalEntryPos)) {
+			return null;
+		}
+		BeginningSanctuary.onDimensionLinked(currentLevel.getServer(), sourceDim, portalEntryPos, entity.getUUID(), pocket);
 
 		BeginningSanctuaryBuilder.CardinalGate gate = BeginningSanctuaryBuilder.gateForDimension(sourceDim);
 		BlockPos landing = gate != null ? gate.landingPos() : BeginningSanctuaryBuilder.PLAZA_SPAWN;
@@ -136,7 +155,7 @@ public class BeginningPortalBlock extends Block implements Portal {
 			return null;
 		}
 		BeginningState state = BeginningState.get(beginning.getServer());
-		BlockPos saved = state.getReturnGate(gate.dimensionId());
+		BlockPos saved = state.getReturnGate(entity.getUUID(), gate.dimensionId());
 		BlockPos destPos = saved != null ? findSafeExit(targetLevel, saved) : targetLevel.getRespawnData().pos();
 		Vec3 dest = new Vec3(destPos.getX() + 0.5, destPos.getY() + 0.1, destPos.getZ() + 0.5);
 		return new TeleportTransition(targetLevel, dest, Vec3.ZERO, entity.getYRot(), entity.getXRot(),

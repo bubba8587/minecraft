@@ -32,6 +32,10 @@ public final class ModAttachments {
 	public static final AttachmentType<Boolean> APPARITION = AttachmentRegistry.createPersistent(BubbasTotemsArtifacts.id("apparition"),
 			com.mojang.serialization.Codec.BOOL);
 
+	/** On a player: the overworld game tick when their Totem of Unending can save them again (survives relogs and death). */
+	public static final AttachmentType<Long> UNENDING_READY_AT = AttachmentRegistry.create(BubbasTotemsArtifacts.id("unending_ready_at"),
+			builder -> builder.persistent(com.mojang.serialization.Codec.LONG).copyOnDeath());
+
 	private ModAttachments() {
 	}
 

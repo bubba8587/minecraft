@@ -15,7 +15,8 @@
 		"TickCostMixin",
 		"BlockEntityTickCostMixin",
 		"ServerTickCostMixin",
-		"RelativePosMixin"
+		"RelativePosMixin",
+		"DatapackDimensionsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

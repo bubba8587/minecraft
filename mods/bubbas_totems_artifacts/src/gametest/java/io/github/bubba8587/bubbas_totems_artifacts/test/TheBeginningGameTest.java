@@ -4,6 +4,7 @@ package io.github.bubba8587.bubbas_totems_artifacts.test;
 import io.github.bubba8587.bubbas_infused_gems.station.Sockets;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks;
+import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.TotemType;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.ApparitionSpawner;
@@ -12,7 +13,21 @@ import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningPattern
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningState;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSelfHeal;
 import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.TheBeginning;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.TotemOfUnendingItem;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,45 +43,274 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Server game tests for The Beginning dimension, 14-rune gates, progression state, and Apparitions. */
 public class TheBeginningGameTest {
-	/** Core smoke test (wired in BubbasTotemsArtifactsCoreGameTest): 14-rune gate ignites and collapses. */
+	/** Core smoke test (wired in BubbasTotemsArtifactsCoreGameTest): a 5x5, 14-rune gate ignites and collapses. */
 	public void fourteenRuneGateIgnitesAndCollapses(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 4));
-		int[] pattern = BeginningPatterns.pattern(level.getServer().overworld().getSeed(), level.dimension().identifier());
+		List<BlockPos> frame = buildAndCarve(level, origin, Direction.Axis.X, Direction.SOUTH, false);
+		if (!portalLit(helper, level, origin, Direction.Axis.X)) {
+			return;
+		}
 
-		// Build 4x5 stone frame (any carvable full blocks work)
-		var frame = BeginningPatterns.framePositions(origin, Direction.Axis.X);
-		for (BlockPos fp : frame) {
+		// Breaking one rune stone must collapse the portal
+		level.setBlock(frame.getFirst(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		BeginningGates.collapseBrokenPortalsNear(level, frame.getFirst());
+		if (!portalGone(helper, level, origin, Direction.Axis.X)) {
+			return;
+		}
+		helper.succeed();
+	}
+
+	/** Builds a 16-block frame (keystones plain) at origin and carves the pattern, mirrored if asked, on one face. */
+	static List<BlockPos> buildAndCarve(ServerLevel level, BlockPos origin, Direction.Axis axis, Direction face, boolean mirrored) {
+		int[] pattern = BeginningPatterns.pattern(level.getServer().overworld().getSeed(), level.dimension().identifier());
+		for (BlockPos fp : BeginningPatterns.allFramePositions(origin, axis)) {
 			level.setBlock(fp, Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
 		}
-		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, Direction.Axis.X)) {
+		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, axis)) {
 			level.setBlock(ip, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		}
-
-		// Carve all 14 runes on the south face
+		List<BlockPos> frame = BeginningPatterns.framePositions(origin, axis);
 		for (int i = 0; i < frame.size(); i++) {
-			Runes.set(level, frame.get(i), Direction.SOUTH, pattern[i]);
-			BeginningGates.onRuneCarved(level, null, frame.get(i), Direction.SOUTH);
+			Runes.set(level, frame.get(i), face, pattern[mirrored ? BeginningPatterns.mirrorSlot(i) : i]);
+			BeginningGates.onRuneCarved(level, null, frame.get(i), face);
 		}
+		return frame;
+	}
 
-		// All 6 interior blocks must be lit Beginning Portal blocks
-		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, Direction.Axis.X)) {
+	static boolean portalLit(GameTestHelper helper, ServerLevel level, BlockPos origin, Direction.Axis axis) {
+		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, axis)) {
 			BlockState s = level.getBlockState(ip);
 			if (!s.is(ModBlocks.BEGINNING_PORTAL)) {
 				helper.fail(Component.literal("Expected Beginning Portal at " + ip + ", found " + s));
-				return;
+				return false;
 			}
 		}
+		return true;
+	}
 
-		// Breaking one frame block must collapse the portal
-		level.setBlock(frame.getFirst(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-		BeginningGates.collapseBrokenPortalsNear(level, frame.getFirst());
-		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, Direction.Axis.X)) {
+	static boolean portalGone(GameTestHelper helper, ServerLevel level, BlockPos origin, Direction.Axis axis) {
+		for (BlockPos ip : BeginningPatterns.interiorPositions(origin, axis)) {
 			if (!level.getBlockState(ip).isAir()) {
 				helper.fail(Component.literal("Expected portal to collapse at " + ip));
-				return;
+				return false;
 			}
 		}
+		return true;
+	}
+
+	/** A Z-axis gate carved mirrored on its east face lights; carving a keystone then puts it out. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void mirroredZGateLightsAndACarvedKeystoneCollapsesIt(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos origin = helper.absolutePos(new BlockPos(10, 2, 3));
+		buildAndCarve(level, origin, Direction.Axis.Z, Direction.EAST, true);
+		if (!portalLit(helper, level, origin, Direction.Axis.Z)) {
+			return;
+		}
+		BlockPos keystone = BeginningPatterns.keystonePositions(origin, Direction.Axis.Z).getFirst();
+		Runes.set(level, keystone, Direction.WEST, 3);
+		BeginningGates.onRuneCarved(level, null, keystone, Direction.WEST);
+		if (!portalGone(helper, level, origin, Direction.Axis.Z)) {
+			return;
+		}
+		helper.succeed();
+	}
+
+	/** Bug: only player breaks collapsed a gate. A keystone removed with no player (explosion, piston) puts it out. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void gateCollapsesWhenAFrameBlockGoesWithoutAPlayer(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos origin = helper.absolutePos(new BlockPos(16, 2, 4));
+		buildAndCarve(level, origin, Direction.Axis.X, Direction.SOUTH, false);
+		if (!portalLit(helper, level, origin, Direction.Axis.X)) {
+			return;
+		}
+		level.setBlock(BeginningPatterns.keystonePositions(origin, Direction.Axis.X).getFirst(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		helper.succeedWhen(() -> {
+			for (BlockPos ip : BeginningPatterns.interiorPositions(origin, Direction.Axis.X)) {
+				helper.assertTrue(level.getBlockState(ip).isAir(), "portal still stands at " + ip);
+			}
+		});
+	}
+
+	/** Bug: mobs followed players through gates. A zombie standing in a lit gate stays in its world. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 100)
+	public void mobsDoNotUseGates(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 10));
+		buildAndCarve(level, origin, Direction.Axis.X, Direction.SOUTH, false);
+		if (!portalLit(helper, level, origin, Direction.Axis.X)) {
+			return;
+		}
+		BlockPos c = BeginningPatterns.center(origin, Direction.Axis.X).below();
+		Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.EVENT);
+		zombie.snapTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0.0F, 0.0F);
+		zombie.setNoAi(true);
+		level.addFreshEntity(zombie);
+		helper.runAfterDelay(BeginningTuning.PORTAL_TRANSITION_TICKS * 3, () -> {
+			helper.assertTrue(!zombie.isRemoved() && zombie.level() == level, "the zombie went through the gate");
+			zombie.discard();
+			helper.succeed();
+		});
+	}
+
+	/** Bugs: Unending saved from the void and /kill, without an Overworld link, and its cooldown reset on relog. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void unendingSaveRules(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerLevel beginning = BeginningSanctuary.level(level.getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		BeginningState state = BeginningState.get(level.getServer());
+		BeginningSanctuary.onDimensionLinked(level.getServer(), BeginningTuning.OVERWORLD_ID, helper.absolutePos(BlockPos.ZERO));
+
+		helper.assertFalse(TotemOfUnendingItem.trySaveFromDeath(player, level.damageSources().fellOutOfWorld()), "saved from the void");
+		helper.assertFalse(TotemOfUnendingItem.trySaveFromDeath(player, level.damageSources().genericKill()), "saved from /kill");
+		state.unlink(BeginningTuning.OVERWORLD_ID);
+		boolean savedUnlinked = TotemOfUnendingItem.trySaveFromDeath(player, level.damageSources().generic());
+		state.link(BeginningTuning.OVERWORLD_ID);
+		helper.assertFalse(savedUnlinked, "saved with no Overworld link to walk home through");
+
+		helper.assertTrue(TotemOfUnendingItem.trySaveFromDeath(player, level.damageSources().generic()), "a plain fatal blow was not saved");
+		helper.assertTrue(player.level() == beginning, "the save did not carry the player to The Beginning");
+		// A relog loses vanilla's cooldowns; the save stays spent and its sweep comes back
+		ItemStack totem = TotemOfUnendingItem.findInInventory(player);
+		player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(totem));
+		helper.assertTrue(TotemOfUnendingItem.saveCooldownLeft(player) > BeginningTuning.UNENDING_SAVE_COOLDOWN_TICKS - 20, "save cooldown not stored");
+		player.teleportTo(level, player.getX(), 200, player.getZ(), java.util.Set.of(), 0.0F, 0.0F, false);
+		helper.assertFalse(TotemOfUnendingItem.trySaveFromDeath(player, level.damageSources().generic()), "saved again after a relog");
+		TotemOfUnendingItem.restoreCooldownSweep(player);
+		helper.assertTrue(player.getCooldowns().isOnCooldown(totem), "the cooldown sweep did not come back on join");
+		helper.succeed();
+	}
+
+	/** Bug: return spots were world-wide, so one player's pocket gate moved everyone's exit. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void returnGatesArePerPlayer(GameTestHelper helper) {
+		BeginningState state = BeginningState.get(helper.getLevel().getServer());
+		// A dimension of its own, so the shared progression state other tests read stays as they expect
+		Identifier dim = Identifier.fromNamespaceAndPath("bubbas_totems_artifacts-test", "return_gates");
+		UUID a = UUID.randomUUID();
+		UUID b = UUID.randomUUID();
+		BlockPos world = new BlockPos(1, 70, 1);
+		BeginningSanctuary.onDimensionLinked(helper.getLevel().getServer(), dim, world, a, false);
+		BeginningSanctuary.onDimensionLinked(helper.getLevel().getServer(), dim, new BlockPos(500, 70, 500), b, true);
+		helper.assertTrue(world.equals(state.getReturnGate(a, dim)), "player A's exit moved");
+		helper.assertTrue(new BlockPos(500, 70, 500).equals(state.getReturnGate(b, dim)), "player B's pocket gate exit lost");
+		helper.assertTrue(world.equals(state.getReturnGate(UUID.randomUUID(), dim)), "a pocket gate became everyone's fallback");
+		helper.succeed();
+	}
+
+	/** The pocket gate is a centred 3x3 in open air ahead of the player. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void pocketGateIsACentred3x3(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos base = helper.absolutePos(new BlockPos(12, 1, 8));
+		List<BlockPos> spots = TotemOfUnendingItem.pocketGateBlocks(level, base, Direction.Axis.X);
+		helper.assertTrue(spots.size() == 9, "expected 9 open spots, got " + spots.size());
+		helper.assertTrue(spots.contains(base.west()) && spots.contains(base.east().above(2)), "the 3x3 is not centred on its base");
+		helper.assertTrue(BeginningTuning.UNENDING_POCKET_MIN_BLOCKS > 2, "pocket gate minimum is too low");
+		helper.succeed();
+	}
+
+	/** Bugs: only player breaks healed; slab-on-slab and spots waiting to heal ate the placed block; restart kept placed blocks. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = BeginningTuning.SELF_HEAL_TICKS + BeginningTuning.SANCTUARY_SWEEP_TICKS + 80)
+	public void sanctuaryHealsEverything(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerLevel beginning = BeginningSanctuary.level(level.getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		BeginningSanctuary.ensureReady(beginning);
+		// Keep the plaza loaded with nobody there, as a player standing in it would
+		for (int cx = -1; cx <= 0; cx++) {
+			for (int cz = -1; cz <= 0; cz++) {
+				beginning.setChunkForced(cx, cz, true);
+			}
+		}
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
+			for (int cx = -1; cx <= 0; cx++) {
+				for (int cz = -1; cz <= 0; cz++) {
+					beginning.setChunkForced(cx, cz, false);
+				}
+			}
+		});
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		helper.assertTrue(TheBeginning.refusedInBeginning(beginning, new ItemStack(Items.WATER_BUCKET)), "water bucket allowed in The Beginning");
+		helper.assertTrue(TheBeginning.refusedInBeginning(beginning, new ItemStack(Items.ARMOR_STAND)), "armour stand allowed in The Beginning");
+		helper.assertFalse(TheBeginning.refusedInBeginning(level, new ItemStack(Items.WATER_BUCKET)), "water bucket refused outside The Beginning");
+
+		// A placed block still pending when the server stops comes down and goes back
+		BlockPos loose = new BlockPos(5, BeginningTuning.PLAZA_Y + 3, 5);
+		beginning.setBlock(loose, Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
+		BeginningSelfHeal.onPlayerPlaced(beginning, loose, player, new ItemStack(Items.DIRT));
+		BeginningSelfHeal.flushAndClear(beginning);
+		helper.assertTrue(beginning.getBlockState(loose).isAir(), "a placed block outlived the server stop");
+		helper.assertTrue(player.getInventory().countItem(Items.DIRT) == 1, "the stopped server kept the placed dirt");
+
+		// Blown away with no player: a plaza block and a plinth (its rune comes back too)
+		BlockPos plaza = new BlockPos(3, BeginningTuning.PLAZA_Y, 1);
+		BlockState plazaState = BeginningSanctuaryBuilder.canonical(plaza, false);
+		BeginningSanctuaryBuilder.Plinth plinth = BeginningSanctuaryBuilder.PLINTHS.getFirst();
+		beginning.setBlock(plaza, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		beginning.setBlock(plinth.plinthPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+		// A slab placed onto a sanctuary slab (a double slab) comes back and the sanctuary slab stays
+		BlockPos slab = new BlockPos(0, BeginningTuning.PLAZA_Y - 1, -BeginningTuning.PLAZA_RADIUS - 2);
+		BlockState slabState = BeginningSanctuaryBuilder.canonical(slab, false);
+		helper.assertTrue(slabState != null && slabState.is(Blocks.POLISHED_DEEPSLATE_SLAB), "no sanctuary slab under the bridge");
+		beginning.setBlock(slab, slabState.setValue(SlabBlock.TYPE, SlabType.DOUBLE), Block.UPDATE_ALL);
+		BeginningSelfHeal.onPlayerPlaced(beginning, slab, player, new ItemStack(Items.POLISHED_DEEPSLATE_SLAB));
+
+		// A block placed into a spot waiting to heal comes back
+		BlockPos broken = new BlockPos(-3, BeginningTuning.PLAZA_Y, 1);
+		BlockState brokenState = beginning.getBlockState(broken);
+		helper.assertTrue(BeginningSelfHeal.onPlayerBreaking(beginning, broken, brokenState), "a sanctuary break was not intercepted");
+		beginning.setBlock(broken, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
+		BeginningSelfHeal.onPlayerPlaced(beginning, broken, player, new ItemStack(Items.COBBLESTONE));
+
+		helper.succeedWhen(() -> {
+			helper.assertTrue(beginning.getBlockState(plaza).equals(plazaState), "the plaza block did not heal");
+			helper.assertTrue(beginning.getBlockState(plinth.plinthPos()).is(Blocks.CHISELED_STONE_BRICKS), "the plinth did not heal");
+			helper.assertTrue(Runes.at(beginning, plinth.plinthPos(), plinth.runeFace()) == plinth.runeId(), "the plinth's rune did not come back");
+			helper.assertTrue(beginning.getBlockState(slab).equals(slabState), "the sanctuary slab was not put back as it was");
+			helper.assertTrue(player.getInventory().countItem(Items.POLISHED_DEEPSLATE_SLAB) == 1, "the placed slab did not come back");
+			helper.assertTrue(beginning.getBlockState(broken).equals(brokenState), "the broken block did not heal");
+			helper.assertTrue(player.getInventory().countItem(Items.COBBLESTONE) == 1, "the block placed into a healing spot was lost");
+		});
+	}
+
+	/** Old worlds: a 4x5 sanctuary gate is rebuilt as 5x5 with plain keystones on load. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void oldWorldGatesBecome5Wide(GameTestHelper helper) {
+		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		BeginningState state = BeginningState.get(helper.getLevel().getServer());
+		BeginningSanctuary.ensureReady(beginning);
+		BeginningSanctuaryBuilder.CardinalGate gate = BeginningSanctuaryBuilder.gateForDimension(BeginningTuning.NETHER_ID);
+		// The old frame's right column (u = 3) stood where the new interior is
+		BlockPos oldColumn = BeginningPatterns.at(gate.origin(), gate.axis(), 3, 2);
+		beginning.setBlock(oldColumn, gate.frameBlock().defaultBlockState(), Block.UPDATE_ALL);
+		Runes.set(beginning, oldColumn, gate.frontFace(), 5);
+		state.markLayoutVersion(0);
+		BeginningSanctuary.ensureReady(beginning);
+		helper.assertFalse(state.needsLayoutMigration(), "migration did not finish");
+		BlockState inside = beginning.getBlockState(oldColumn);
+		helper.assertTrue(inside.isAir() || inside.is(ModBlocks.BEGINNING_PORTAL), "the old frame column still stands: " + inside);
+		helper.assertTrue(Runes.at(beginning, oldColumn, gate.frontFace()) == Runes.BLANK, "the old column kept its rune");
+		for (BlockPos kp : BeginningPatterns.keystonePositions(gate.origin(), gate.axis())) {
+			helper.assertTrue(beginning.getBlockState(kp).is(gate.keystoneBlock()), "no keystone at " + kp);
+		}
+		helper.assertTrue(beginning.getBlockState(BeginningPatterns.at(gate.origin(), gate.axis(), 4, 2)).is(gate.frameBlock()), "no new right column");
 		helper.succeed();
 	}
 
