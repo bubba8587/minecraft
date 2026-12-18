@@ -1139,4 +1139,24 @@ public class BossPiglinGameTest {
 		boss.discard();
 		helper.succeed();
 	}
+
+	/** A boss alive when his outpost turns haunted stays flesh and blood; one seated after a boss was slain comes back ghostly. */
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
+	public void hauntedOutpostBossIsGhostlyOnlyAfterHeWasSlain(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampPiece piece = outpost(helper, CampPiece.Portal.UNLIT);
+		CampSite site = site(helper, piece);
+		roster(helper, site);
+		BossPiglin first = boss(helper, site);
+		CampSites.haunt(level, site);
+		helper.assertTrue(!io.github.bubba8587.bubbas_reworked_mobs.camp.CampHaunting.isHaunted(first), "the living boss stays flesh and blood");
+		first.discard();
+		helper.runAfterDelay(1, () -> {
+			helper.assertTrue(site.bossSlain(), "the outpost remembers its boss was slain");
+			BossPiglin second = BossPiglins.seat(level, site);
+			helper.assertTrue(second != null && second != first, "a new boss is seated");
+			helper.assertTrue(io.github.bubba8587.bubbas_reworked_mobs.camp.CampHaunting.isHaunted(second), "the new boss comes back ghostly");
+			helper.succeed();
+		});
+	}
 }

@@ -70,6 +70,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: Frostbite camps: half the camps in cold biomes, ice masonry floors, cyan banners ([§](monster-camps/camp-basics.md))
 - built: Nether outposts, the piglin kind: crimson forest and Nether wastes, gilded gate, hoglin pen, portal room ([§](monster-camps/nether-outposts.md))
 - built: trader posts; the wandering trader and its three specialist visitors arrive at nearby posts with their llamas penned ([§](monster-camps/trader-posts.md)); the visitors come from Bubba's Wander through the `TraderPostArrivals` hook
+- built: haunted camps after Finality: every camp and outpost turns once, white banners, a ghostly, tougher roster that drops nothing but what it picked up; a Nether outpost's boss comes back ghostly only if he was slain before ([§](monster-camps/haunted.md))
 - dropped: overworld piglin outposts (owner: vanilla zombification) ([§](monster-camps/nether-outposts.md))
 
 **Spiders** ([spec](spiders/README.md))
@@ -194,10 +195,10 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 - built: datapack 1.1.0 with 16 recipes ([§](extra-recipes.md))
 - built: renewable gunpowder from calcite, coal or charcoal, and sulfur spikes ([§](extra-recipes.md#gunpowder))
 - built: companion mod bundling the datapack and 16x/32x packs ([§](extra-recipes-mod.md#bundled-packs))
-- built: the Glider ([§](extra-recipes-mod.md#glider))
+- built: the Glider, with a broken icon at 1 durability like the elytra ([§](extra-recipes-mod.md#glider))
 - built: Quartz Shards from blasting andesite, diorite, granite, and netherrack ([§](extra-recipes-mod.md#quartz-shard))
 - built: Synthetic Diamond Ore ([§](extra-recipes-mod.md#synthetic-diamond-ore))
-- parked: person-made Glider art and mod icon ([§](extra-recipes-mod.md#open))
+- parked: a person-made mod icon ([§](extra-recipes-mod.md#open))
 
 ## Bubba's World Tweaks ([spec](world-tweaks/README.md))
 - built: lava bubbles over magma ([§](world-tweaks/lava.md#lava-bubbles))
@@ -238,7 +239,7 @@ Nothing is released yet: every mod is 0.1.0 in `develop` (the Extra Recipes data
 ## Repo
 - built: every project is on Minecraft 26.4 ([§](build.md))
 - designed (low priority, owner): settings for every mod: game rules in a per-mod category, structure datapacks at world creation, optional Mod Menu button ([§](settings.md))
-- built: advancements for every mod, 163 in all, from one source file per mod ([§](advancements.md))
+- built: advancements for every mod, 162 in all (149 shown, 13 hidden Field Guide unlocks), from one source file per mod ([§](advancements.md))
 - built: test world with stations for most features (the New Wing adds golems, ropes, the Glimmer, the wandering traders, lava fishing and Reworked Mining), and a natural world with examples of the rest; gaps listed in [testworld/stations.md](testworld/stations.md)
 - built: the whole set's tick budget: a busy scene report and a milestone check ([§](quality/tick-budget.md))
 - built: the playtest mirror, `tools/probe.py`: the owner's world rebuilt from a seed and position, with a screenshot ([§](quality.md))

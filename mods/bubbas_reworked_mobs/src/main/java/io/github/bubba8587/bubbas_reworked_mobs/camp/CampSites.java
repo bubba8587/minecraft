@@ -425,6 +425,9 @@ public final class CampSites {
 			return;
 		}
 		site.boss = destroyed ? null : new CampSite.Boss(boss.getUUID(), boss.blockPosition());
+		if (destroyed) {
+			site.bossSlain = true;
+		}
 		save(level);
 	}
 

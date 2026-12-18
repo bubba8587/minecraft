@@ -67,6 +67,7 @@ His mind (`BossPiglin.Mind` on `Phases`, `boss piglin`). Numbers in `BossPiglinT
 ## Drops *(default)*
 
 - Its trimmed gold armour pieces (each about 1 in 2, like a leader's gear but more generous), gold ingots and nuggets, a gold block sometimes, and the **snout armor trim template** (about 1 in 3). The netherite upgrade template stays in the outpost room chest.
+- After Finality (`specs/monster-camps/haunted.md`): a boss slain before his outpost turned haunted is reseated ghostly and drops nothing; one never beaten stays flesh and blood with these drops.
 
 ## Milestone test objectives
 

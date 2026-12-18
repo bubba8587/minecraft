@@ -141,7 +141,7 @@ Large camps can have bigger landmarks, so a camp often reads as a plan from a di
 
 *Main article: [[Haunted Camps]]*
 
-- After the world reaches Finality in The Beginning, every camp turns haunted: white banners with a ring and four spokes, and a ghostly, tougher roster that drops nothing (anything they picked up, like your gear after a death there, still comes back when they die).
+- After the world reaches Finality in The Beginning, every camp turns haunted: white banners with a ring and four spokes, and a ghostly, tougher roster that drops nothing (anything they picked up, like your gear after a death there, still comes back when they die). A Nether outpost's Boss Piglin is still flesh and blood if you never beat him there; if you did, the one who takes his throne is a ghost too.
 - Break the white banners to clear it for good; a lit campfire no longer quiets it.
 
 ## Pillager outposts

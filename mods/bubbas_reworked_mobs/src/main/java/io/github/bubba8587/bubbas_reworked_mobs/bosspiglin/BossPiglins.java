@@ -73,6 +73,9 @@ public final class BossPiglins {
 		boss.link(site.id(), throne.portal().orElse(null));
 		boss.setHomeTo(site.centre(), homeRadius(site));
 		boss.seatAt(seat, yaw);
+		if (site.haunted() && site.bossSlain()) {
+			io.github.bubba8587.bubbas_reworked_mobs.camp.CampHaunting.mark(boss);
+		}
 		if (!level.addFreshEntity(boss)) {
 			return null;
 		}

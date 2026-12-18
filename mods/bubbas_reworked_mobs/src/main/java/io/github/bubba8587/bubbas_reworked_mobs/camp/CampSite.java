@@ -58,7 +58,7 @@ public final class CampSite {
 
 	/** The fields past the first fifteen (a record codec holds sixteen), saved at the same level. */
 	private record Extras(Optional<Throne> throne, List<Floor> floors, int planned, Optional<BlockPos> leader, boolean tidied, Optional<Patrol> patrol,
-			List<List<BlockPos>> shelters, Optional<Boss> boss, Optional<BoundingBox> tower, boolean haunted, List<Key> keys) {
+			List<List<BlockPos>> shelters, Optional<Boss> boss, Optional<BoundingBox> tower, boolean haunted, List<Key> keys, boolean bossSlain) {
 		static final com.mojang.serialization.MapCodec<Extras> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 				Throne.CODEC.optionalFieldOf("throne").forGetter(Extras::throne),
 				Floor.CODEC.listOf().optionalFieldOf("floors", List.of()).forGetter(Extras::floors),
@@ -70,11 +70,12 @@ public final class CampSite {
 				Boss.CODEC.optionalFieldOf("boss").forGetter(Extras::boss),
 				BoundingBox.CODEC.optionalFieldOf("tower").forGetter(Extras::tower),
 				Codec.BOOL.optionalFieldOf("haunted", false).forGetter(Extras::haunted),
-				Key.CODEC.listOf().optionalFieldOf("keys", List.of()).forGetter(Extras::keys)).apply(i, Extras::new));
+				Key.CODEC.listOf().optionalFieldOf("keys", List.of()).forGetter(Extras::keys),
+				Codec.BOOL.optionalFieldOf("boss_slain", false).forGetter(Extras::bossSlain)).apply(i, Extras::new));
 
 		static Extras of(CampSite s) {
 			return new Extras(Optional.ofNullable(s.throne), s.floors, s.planned, Optional.ofNullable(s.leader), s.tidied, Optional.ofNullable(s.patrol), s.shelters,
-					Optional.ofNullable(s.boss), Optional.ofNullable(s.tower), s.haunted, s.keys);
+					Optional.ofNullable(s.boss), Optional.ofNullable(s.tower), s.haunted, s.keys, s.bossSlain);
 		}
 	}
 
@@ -147,6 +148,8 @@ public final class CampSite {
 	@Nullable BoundingBox tower;
 	/** It has turned haunted (after Finality; for good). */
 	boolean haunted;
+	/** Its boss has been slain (or lost) at least once: a boss seated after it turned haunted comes back ghostly. */
+	boolean bossSlain;
 	/** Where its key banners have stood, as seen while a player was near (haunting puts banners back there). */
 	final List<Key> keys;
 
@@ -179,6 +182,7 @@ public final class CampSite {
 		this.tower = extras.tower().orElse(null);
 		this.haunted = extras.haunted();
 		this.keys = new ArrayList<>(extras.keys());
+		this.bossSlain = extras.bossSlain();
 	}
 
 	/** A camp, from its piece. */
@@ -187,7 +191,7 @@ public final class CampSite {
 				piece.shadeSpots(), piece.tetherPosts(), piece.hasStable(), false, true,
 				false, false, List.of(), new Extras(Optional.ofNullable(piece.throne()), floorsOf(piece), piece.layout() >= 2 && !piece.kind().nether() ? piece.floorsPlanned() : 0,
 						piece.floors().isEmpty() ? Optional.empty() : Optional.of(piece.floors().getLast().leaderSpot()), false, Optional.empty(),
-						piece.shelters(), Optional.empty(), Optional.empty(), false, List.of()));
+						piece.shelters(), Optional.empty(), Optional.empty(), false, List.of(), false));
 	}
 
 	private static List<Floor> floorsOf(CampPiece piece) {
@@ -202,7 +206,7 @@ public final class CampSite {
 	static CampSite outpost(long id, BoundingBox box, @Nullable BoundingBox tower) {
 		return new CampSite(id, Optional.empty(), box, box.getCenter(), 0, List.of(), List.of(), List.of(), List.of(), false, false, true, false, false, List.of(),
 				new Extras(Optional.empty(), List.of(), 0, Optional.empty(), false, Optional.empty(), List.of(), Optional.empty(), Optional.ofNullable(tower), false,
-						List.of()));
+						List.of(), false));
 	}
 
 	public long id() {
@@ -246,6 +250,11 @@ public final class CampSite {
 	}
 
 	/** Whether it has turned haunted. */
+	/** Whether its boss has been slain (or lost) at least once. */
+	public boolean bossSlain() {
+		return bossSlain;
+	}
+
 	public boolean haunted() {
 		return haunted;
 	}
