@@ -19,7 +19,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
   - **Depth is designed, in whole pixels** (owner, 2026-12-03): each statue has a hand-made depth plan (`DEPTH_PLANS` in `make_statue_textures.py`): named parts (head, brow, arms, chest, emblem...) each on one flat plane, so a face is flat and its eyes sit on it. Depths and steps are whole 16x pixels, like vanilla's solid models (fractions there are only for glow halos and thin redstone bits). **Everything sits on a voxel grid** (owner, 2026-12-03): every element coordinate of the 16x model is a whole pixel, and of the 32x model a whole 32x pixel (0.5); `_check_voxel_grid` stops the script otherwise. The 32x model may carry a little more detail than the 16x (owner), on its own grid, from the same depth plan. Every statue has a plan; each part keeps the swatch and light the older per-cell rules gave it (`_classify_cell`, still in the script). The common frame: head and torso 5..11, neck and hem 6..10, emblems and crown bands 1 px proud (4), held objects 2 px (Keeping's chest, Seeking's map, 3), hooded faces 1 px recessed (6), thin arms, wings and branches 2 px deep, North Wind's pinions set back (8..10), Undying's wings sweeping back a pixel per column (7..9, 8..10, 9..11).
   - **Surface details are hosted** (brows, bands, brims, eyes, visors, emblems, Undying's nose): the part names a host, its cells take the host's depth and side/top swatches, and if it sits proud of the host only the difference is a relief layer with edge-pixel walls. So a brow never paints the whole head top, and eyes never stripe the head's sides. Glow lights only front faces and the relief's edges; back faces and outer walls never glow.
   - Crowns wrap round (End, Clear Skies, North Wind): front spires 1 px deep on the band's front (4..5), a back centre and two back corner spires on its back edge (11..12), and a side spire mid-side (7..9). The plinth is a 10x8x1 slab (x 3..13, z 4..12); at 32x two half-pixel tiers.
-  - **Texture atlas** (`compose_atlas`): 64x64 at 16x, 128x128 at 32x. Front elevation at (0,0), back at (16,0), and every swatch in its own 16-pixel slot tiled full with its own pattern, so each mip level of a slot averages only that swatch's colours. Packed edge to edge (the old 32x32 layout), faces seen nearly edge-on sampled blended mip levels and showed brown-grey specks along edges. The script writes only models unless given `--textures` (swatch grain is random per run); `--relayout` moved the committed old-layout atlases into slots pixel for pixel.
+  - **Texture atlas** (`compose_atlas`): 64x64 at 16x, 128x128 at 32x. Front elevation at (0,0), back at (16,0), and every swatch in its own 16-pixel slot tiled full with its own pattern, so each mip level of a slot averages only that swatch's colours. Packed edge to edge (the old 32x32 layout), faces seen nearly edge-on sampled blended mip levels and showed brown-grey specks along edges. The script writes only models unless given `--textures` (redrawing every atlas changes their swatch grain; `--only <name>` redraws just one statue's); `--relayout` moved the committed old-layout atlases into slots pixel for pixel.
   - Body walls are built only where they show (`_body_walls`): a side or top with nothing next to it tiles the material swatch at 1:1 texel density, anchored to its position so neighbouring pieces continue one pattern (a wall bigger than the tile is split at tile edges, never stretched: a squeezed swatch reads as smeared, oddly coloured pixels), each crop inset 0.02 UV so its edges never pick up the next swatch in the atlas (brown-grey dotted seams); where a column steps in front of or behind its neighbour, the step wall extrudes the edge pixel of the front (or back) it belongs to, its UV inset 0.1 texel like vanilla's `ItemModelGenerator.UV_SHRINK` so it never picks up the next pixel's colour. Crown spires and Warding's flame planes also take their swatches 1:1. Client part `statues` shoots every statue from both front corners (`statues-angle-<n>a/b`).
   - Emblems stand 1 px proud of the chest; Keeping's chest box is 2 px deep so it still stands out.
   - Topper faces sample a UV the same size as the face (1 texel = 1 px), not one patch squeezed onto every face.
@@ -35,6 +35,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
   - Herding: 2 px horns and curls on whole pixels with a ridged texture; wool. The item's horn curls are solid.
   - Clear Skies: crown band 1 px, gold in bands; rays on whole pixels, none overhanging the band: 2 px broad at the front (tallest), back and sides, 1 px at the corners.
   - North Wind: crown band 1 px, four icicles lit at the tip, two 1 x 1 px gust bars, cheeks 2 px wide.
+  - Sifting: frosted canopy 12 wide and 8 deep over a recessed face; glowing soul 2 px proud; red sculk mound (see [Totem of Sifting](#totem-of-sifting-owner-2026-12-18-a-pretty-statue-for-now)).
   - *Builder's design calls, not yet confirmed by the owner:* North Wind's four icicles and two gust bars, and Clear Skies' regrouped rays (broad front/back/side rays, narrow corners).
 
 ## Statues give their totem's effect
@@ -89,8 +90,16 @@ September 2026; due in Java 2027): no held, statue, beacon or other effect (`Sta
 falls through to its default). Not obtainable in survival for now: no loot table, recipe or trade; creative tab and
 commands only; relic vaults never pick it (`RelicVaultPiece.primeStatue` drops it, so vault seeds keep their picks).
 Its statue stands pre-placed on its plinth in The Beginning ([The Beginning](the-beginning.md)), where it drops nothing
-(its loot entry has an inverted `location_check` for the dimension). Art adapted from the Dungeons II Sift: Growth's
-geometry and figure in rose red sculk with frosted teal fronds, soul-blue bloom and eyes (`docs/art-todo.md`).
+(its loot entry has an inverted `location_check` for the dimension).
+
+Art (agent-made, adapted from the Dungeons II Sift, `docs/art-todo.md`): the Singer of the Sift. The item icons
+(`SIFTING`, `SIFTING_32` in `tools/totems-textures.py`) are its own figure, not a humanoid idol: a broad frosted teal
+canopy hood like the Sift's snow-capped trees (white top dripping into teal leaves), a pale face beneath it with eyes
+closed and mouth open in song, a soul (the Dungeons II soul: pale blue, two eyes, an open mouth) held in cupped hands,
+and a mound of the Sift's red sculk with teal sprouts. The statue is compiled from those icons like every other
+(`DEPTH_PLANS["sifting"]`), so it reads as a spool: widest at the top and the base, narrow between. Its depth plan:
+frost and canopy 4..12 (8 deep, the frost rows' sides white, the canopy's teal), hood 5..11 with the face recessed to 6,
+cloak 6..10, the soul held 2 px proud (4..10, glowing, light 12), hands 5..10, mound 5..11. No arms, no crown.
 
 ## Totem of Undying statue (owner: "give Totem of Undying a statue")
 
@@ -117,4 +126,4 @@ Tests:
   floor places nothing and keeps the totem. Sneak-using it through `ServerPlayerGameMode.useItemOn` places the undying
   statue facing the player and uses the totem up. The statue drops the vanilla Totem of Undying.
 - Client part `totems` also takes `totems-hotbar2` / `totems-hotbar2-32x`: Warding, Seeking and North Wind beside
-  vanilla's Totem of Undying. Part `statues` fits 12 statues.
+  vanilla's Totem of Undying. Part `statues` shows every statue (close-ups two at a time, `statues-close-0..6`).

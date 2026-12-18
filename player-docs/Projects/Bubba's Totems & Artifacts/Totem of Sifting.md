@@ -10,7 +10,7 @@
 > | **Stackable** | No |
 > | **Obtained** | Not yet (creative only) |
 
-The **Totem of Sifting** is a rose-red idol crowned with frosted teal fronds and soft soul-blue eyes, carved after the Sift, the strange pastel dimension of red sculk and teal growth.
+The **Totem of Sifting** is carved as a Singer of the Sift: a small figure under a broad, frost-capped teal hood like the Sift's snowy trees, eyes closed and mouth open in song, cradling a glowing soul above a mound of red sculk. The Sift is the strange pastel dimension of red sculk and teal growth.
 
 ## For now
 

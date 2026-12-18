@@ -13,6 +13,7 @@ Outputs per statue:
   - 32x: 64x64 texture atlas (exact 32 px/block) + 32x compiled 0.5-unit sculpted block model JSON
 
   python3 mods/bubbas_totems_artifacts/tools-local/make_statue_textures.py [--vanilla <jar-dir-or-png>] [--faithful32 <zip-dir-or-png>]
+      [--textures [--only NAME ...]]
 """
 import argparse
 import importlib.util
@@ -280,6 +281,7 @@ def _make_back_quad(grid, mask, pal, back_cfg, scale, seed):
 	keep_chars = set(back_cfg.get("keep_chars", ""))
 	back_replace = back_cfg.get("back_replace", {})
 	keep_y_max = back_cfg.get("keep_y_max", 0)
+	keep_y_min = back_cfg.get("keep_y_min", 99)
 	keep_wings = back_cfg.get("keep_wings", False)
 	belt_y0, belt_y1 = back_cfg.get("belt_rows", (99, 99))
 	belt_ch = back_cfg.get("belt_ch", "1")
@@ -292,7 +294,7 @@ def _make_back_quad(grid, mask, pal, back_cfg, scale, seed):
 				continue
 			gx = x // scale
 			ch = back_replace.get(grid[y][x], grid[y][x])
-			in_keep_zone = (gy < keep_y_max) or (keep_wings and (gx < 5 or gx >= 11))
+			in_keep_zone = (gy < keep_y_max) or (gy >= keep_y_min) or (keep_wings and (gx < 5 or gx >= 11))
 			if ch in keep_chars and in_keep_zone:
 				col = pal[ch]
 			elif belt_y0 * scale <= y < belt_y1 * scale:
@@ -1127,6 +1129,27 @@ DEPTH_PLANS = {
 			("gust_rim", (7.8, 12.51), (5.21, 10.79), "bm"),
 		],
 	},
+	"sifting": {
+		"parts": {
+			"body":   (6, 10, "body", "body", 0),
+			"frost":  (4, 12, "head_top", "crown_top", 0),
+			"canopy": (4, 12, "trim", "crown_top", 0),
+			"hood":   (5, 11, "body", "body", 0),
+			"face":   (6, 11, "accent", "accent", 0),
+			"soul":   (4, 10, "bright", "bright", 12),
+			"hands":  (5, 10, "accent", "accent", 0),
+			"mound":  (5, 11, "extra", "extra", 0),
+		},
+		"regions": [
+			("frost", (0, 3), (0, 16), None),
+			("canopy", (3, 6), (0, 16), None),
+			("hood", (6, 9), (3, 13), None),
+			("face", (6, 9), (5, 11), "FGkp"),
+			("soul", (10, 13), (5, 11), "STUV"),
+			("hands", (12, 13), (3, 13), "FG"),
+			("mound", (13, 16), (0, 16), None),
+		],
+	},
 	"undying": {
 		"parts": {
 			"body":  (5, 11, "trim", "trim", 0),
@@ -1407,6 +1430,13 @@ STATUE_SPECS = {
 		{"body_ramp": "12345", "keep_chars": "iI", "keep_y_max": 5, "keep_wings": True, "belt_rows": (12, 13), "belt_ch": "1"},
 		None,
 	),
+	"sifting": (
+		TT.SIFTING, TT.SIFTING_32, TT.SIFT_PAL, "o",
+		{"body": "1234", "dark": "o12", "trim": "345", "accent": "GF", "bright": "UST", "extra": "RqQ", "head_top": "6ww",
+			"crown_top": "6ww"},
+		{"body_ramp": "1234", "keep_chars": "w6543rRqQ", "keep_y_max": 6, "keep_y_min": 13},
+		None,
+	),
 	"undying": (
 		UNDYING_FALLBACK_16, None, UNDYING_PAL, "o",
 		{"body": "12345", "dark": "o12", "trim": "23456", "accent": "hg", "bright": "456", "head_top": "23456"},
@@ -1416,18 +1446,20 @@ STATUE_SPECS = {
 }
 
 ORDER = ["warding", "keeping", "gathering", "fortification", "growth", "seeking", "beginning", "end", "herding", "clear_skies", "north_wind",
-	"undying"]
+	"undying", "sifting"]
 ITEMS = {"warding": "totem_of_warding", "keeping": "totem_of_keeping", "gathering": "totem_of_gathering",
 	"fortification": "totem_of_fortification", "growth": "totem_of_growth", "seeking": "totem_of_seeking",
 	"beginning": "totem_of_the_beginning", "end": "totem_of_the_end", "herding": "totem_of_herding",
-	"clear_skies": "totem_of_clear_skies", "north_wind": "totem_of_north_wind", "undying": "minecraft:totem_of_undying"}
+	"clear_skies": "totem_of_clear_skies", "north_wind": "totem_of_north_wind", "undying": "minecraft:totem_of_undying",
+	"sifting": "totem_of_sifting"}
 
 
 def main():
-	ap = argparse.ArgumentParser(description="Generate all 12 totem statues (16x & 32x).")
+	ap = argparse.ArgumentParser(description="Generate the totem statues (16x & 32x).")
 	ap.add_argument("--vanilla", help="Path to vanilla Minecraft jar, extracted vanilla dir, or 16x totem_of_undying.png")
 	ap.add_argument("--faithful32", help="Faithful 32x zip, dir, or 32x totem_of_undying.png (default: tools/faithful32.py)")
 	ap.add_argument("--textures", action="store_true", help="also redraw the textures (their swatch grain changes); default: models only")
+	ap.add_argument("--only", nargs="+", metavar="NAME", help="with --textures: redraw only these statues' atlases")
 	ap.add_argument("--relayout", action="store_true", help="move committed 32x32 / 64x64 statue atlases into the slotted layout, then stop")
 	args = ap.parse_args()
 
@@ -1442,7 +1474,7 @@ def main():
 		return
 
 	# 1. Plinth texture (16x & 32x).
-	for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")) if args.textures else ():
+	for s, base in ((1, RES / f"assets/{MOD}"), (2, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")) if args.textures and not args.only else ():
 		out = base / "textures/block"
 		out.mkdir(parents=True, exist_ok=True)
 		img = render(PLINTH, DEEP) if s == 1 else render32(PLINTH, DEEP, DEEP_MAT, smooth=False, bevel=1, grain=("deep",), seed=3, cf=True, grain_p=0.05)
@@ -1453,7 +1485,7 @@ def main():
 	v16_undying = _load_vanilla_undying(args.vanilla)
 	f32_undying = _load_faithful32_undying(args.faithful32)
 
-	# 3. Compile all 12 totem statues.
+	# 3. Compile the totem statues.
 	for name in ORDER:
 		g16, g32, pal, oc, tiles_cfg, back_cfg, extra_draw = STATUE_SPECS[name]
 		exact16 = exact32 = None
@@ -1475,7 +1507,8 @@ def main():
 				if g32 is None:
 					g32 = ["".join(ch * 2 for ch in r) for r in g16 for _ in range(2)]
 
-		for s, exact, base in ((1, exact16, RES / f"assets/{MOD}"), (2, exact32, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")) if args.textures else ():
+		redraw = args.textures and (not args.only or name in args.only)
+		for s, exact, base in ((1, exact16, RES / f"assets/{MOD}"), (2, exact32, RES / f"resourcepacks/{MOD}_32x/assets/{MOD}")) if redraw else ():
 			out = base / "textures/block"
 			out.mkdir(parents=True, exist_ok=True)
 			if name == "undying" and s == 2 and f32_undying is None and (out / "totem_statue_undying.png").is_file():
@@ -1494,25 +1527,32 @@ def main():
 			(mdir / f"totem_statue_{name}.json").write_text(json.dumps(m, indent="\t") + "\n", encoding="utf-8")
 		print(f"compiled statue {name:14s} (16x: {counts[0]:3d} boxes, 32x: {counts[1]:3d} boxes)")
 
-	# 4. Blockstate & loot table.
-	variants = {}
+	# 4. Blockstate & loot table: existing entries kept, missing statues added.
+	bs_path = RES / f"assets/{MOD}/blockstates/totem_statue.json"
+	variants = json.loads(bs_path.read_text(encoding="utf-8"))["variants"] if bs_path.is_file() else {}
 	for name in ORDER:
 		for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
 			v = {"model": f"{MOD}:block/totem_statue_{name}"}
 			if y:
 				v["y"] = y
-			variants[f"facing={facing},totem={name}"] = v
-	(RES / f"assets/{MOD}/blockstates/totem_statue.json").write_text(json.dumps({"variants": variants}, indent="\t") + "\n", encoding="utf-8")
+			variants.setdefault(f"facing={facing},totem={name}", v)
+	bs_path.write_text(json.dumps({"variants": variants}, indent="\t") + "\n", encoding="utf-8")
 
+	loot_path = RES / f"data/{MOD}/loot_table/blocks/totem_statue.json"
 	entries = []
+	if loot_path.is_file():
+		entries = json.loads(loot_path.read_text(encoding="utf-8"))["pools"][0]["entries"][0]["children"]
+	have = {t["state"]["totem"] for e in entries for t in e["condition"]["terms"] if t["type"] == "minecraft:match_block"}
 	for name in ORDER:
+		if name in have:
+			continue
 		item = ITEMS[name] if ":" in ITEMS[name] else f"{MOD}:{ITEMS[name]}"
 		entries.append({"type": "minecraft:item", "name": item,
 			"condition": {"type": "minecraft:all_of", "terms": [{"type": "minecraft:survives_explosion"},
 				{"type": "minecraft:match_block", "blocks": f"{MOD}:totem_statue", "state": {"totem": name}}]}})
 	loot = {"type": "minecraft:block", "pools": [{"entries": [{"type": "minecraft:alternatives", "children": entries}], "rolls": 1}],
 		"random_sequence": f"{MOD}:blocks/totem_statue"}
-	(RES / f"data/{MOD}/loot_table/blocks/totem_statue.json").write_text(json.dumps(loot, indent="\t") + "\n", encoding="utf-8")
+	loot_path.write_text(json.dumps(loot, indent="\t") + "\n", encoding="utf-8")
 	print("wrote blockstate and loot")
 
 
