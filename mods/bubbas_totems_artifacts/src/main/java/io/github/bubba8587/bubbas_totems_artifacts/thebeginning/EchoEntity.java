@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -35,7 +34,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -116,13 +114,9 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		this.setPersistenceRequired();
 	}
 
-	/** A copy of a worn armor piece without its Protection-family enchantments (its gems stay for the look and do nothing on an Echo). */
+	/** An exact copy of a worn armor piece: enchantments, trims and gems all work on the Echo as on its carrier. */
 	public static ItemStack mirroredArmor(ItemStack worn) {
-		ItemStack copy = worn.copy();
-		if (!copy.isEmpty()) {
-			EnchantmentHelper.updateEnchantments(copy, enchantments -> enchantments.removeIf(e -> e.is(EnchantmentTags.ARMOR_EXCLUSIVE)));
-		}
-		return copy;
+		return worn.copy();
 	}
 
 	/** The Echo Sword, for the look: without its attack modifiers, so the Echo's damage stays its own. */

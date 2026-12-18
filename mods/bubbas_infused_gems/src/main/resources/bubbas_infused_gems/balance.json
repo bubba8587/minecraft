@@ -79,7 +79,7 @@
 		"diamond": 0.93,
 		"netherite": 1.0,
 		"quartz": 0.87,
-		"echo": 0.93
+		"echo": 1.0
 	},
 	"helmet_only": [],
 	"gear_materials": {
@@ -100,7 +100,7 @@
 		"diamond": 0.93,
 		"netherite": 1.0,
 		"quartz": 0.87,
-		"echo": 0.93,
+		"echo": 1.0,
 		"bow": 0.93,
 		"crossbow": 0.93,
 		"trident": 0.93,

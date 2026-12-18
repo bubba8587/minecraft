@@ -59,7 +59,7 @@ public class EchoReports {
 		report.line("Full-strength swings to kill, unenchanted unless named: Diamond Sword 7, Netherite Sword 8, Netherite Sword with Sharpness V 11,"
 				+ " Echo Sword 7 plus its echo (a third of the hit before armor, as true damage, 10 ticks later). An Echo takes "
 				+ Report.num(EchoTuning.PHYSICAL_DAMAGE_TAKEN) + " of physical damage after its armor and 3x of an echo; it copies its carrier's armor"
-				+ " without Protection-family enchantments, its gems doing nothing. Protection IV on every piece is 16 enchantment points (64% off).");
+				+ " exactly, enchantments and gems included. Protection IV on every piece is 16 enchantment points (64% off).");
 		report.blank();
 		record Target(String name, double hp, float armor, float toughness, float protection, boolean isEcho) {}
 		List<Target> targets = List.of(
@@ -72,8 +72,7 @@ public class EchoReports {
 				new Target("Echo (full iron)", EchoTuning.HEALTH, 15.0F, 0.0F, 0.0F, true),
 				new Target("Echo (full diamond)", EchoTuning.HEALTH, 20.0F, 8.0F, 0.0F, true),
 				new Target("Echo (full netherite)", EchoTuning.HEALTH, 20.0F, 12.0F, 0.0F, true),
-				new Target("Finality Echo (carrier in full netherite, Protection IV: left off)", EchoTuning.HEALTH, 20.0F, 12.0F, 0.0F, true),
-				new Target("Echo (full netherite, if Protection IV were copied)", EchoTuning.HEALTH, 20.0F, 12.0F, 16.0F, true));
+				new Target("Echo (full netherite, Protection IV)", EchoTuning.HEALTH, 20.0F, 12.0F, 16.0F, true));
 		List<List<String>> swordRows = new ArrayList<>();
 		for (Target t : targets) {
 			float diaAfter = after(dummy, src, 7.0F, t.armor(), t.toughness(), t.protection());

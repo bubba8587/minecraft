@@ -54,7 +54,7 @@ public class EchoGameTest {
 	}
 
 	/**
-	 * The carrier's armour (glint and gems kept for the look, the gems doing nothing; Protection left off, so its toughness is its own) and their skin are copied;
+	 * The carrier's armour, copied exactly (glint, gems that work, Protection and every other enchantment) and their skin;
 	 * it holds the Echo Sword and glows, and nothing makes it invisible (core).
 	 */
 	public void echoMirrorsItsCarrier(GameTestHelper helper) {
@@ -74,13 +74,12 @@ public class EchoGameTest {
 		ItemStack echoChest = echo.getItemBySlot(EquipmentSlot.CHEST);
 		helper.assertTrue(echoChest.is(Items.DIAMOND_CHESTPLATE) && Boolean.TRUE.equals(echoChest.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE)),
 				"the chestplate (glint) wasn't copied: " + echoChest);
-		helper.assertTrue(Sockets.gems(echoChest).size() > 0, "its gems weren't copied (the look)");
-		helper.assertTrue(io.github.bubba8587.bubbas_infused_gems.effect.GemTotals.ofArmor(echo).isEmpty(), "its gems should do nothing on an Echo");
-		helper.assertTrue(!io.github.bubba8587.bubbas_infused_gems.effect.GemTotals.ofArmor(player).isEmpty(), "the carrier's gems still work");
+		helper.assertTrue(Sockets.gems(echoChest).size() > 0, "its gems weren't copied");
+		helper.assertTrue(!io.github.bubba8587.bubbas_infused_gems.effect.GemTotals.ofArmor(echo).isEmpty(), "its gems should work on the Echo as on its carrier");
 		ItemStack echoHelmet = echo.getItemBySlot(EquipmentSlot.HEAD);
 		helper.assertTrue(echoHelmet.is(Items.NETHERITE_HELMET), "the helmet wasn't copied");
 		helper.assertTrue(net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
-				enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION), echoHelmet) == 0, "Protection should be left off");
+				enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION), echoHelmet) == 4, "Protection should be copied");
 		helper.assertTrue(net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
 				enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING), echoHelmet) == 3, "other enchantments stay");
 		echo.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 200));

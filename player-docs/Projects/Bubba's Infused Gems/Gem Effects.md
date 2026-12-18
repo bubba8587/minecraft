@@ -30,7 +30,7 @@ What else sets a gem's strength:
 
 - **Stacking:** gems of the same effect add up, each extra one counting a little less than the one before.
 - **Base gem:** the gem's Base Power level (its base gem) matters most: a full iron set of amethyst gems reaches about a third of the best, diamond-base gems in diamond armor about 70%, and prismarine-base gems in netherite 88%.
-- **Material:** the same gem is stronger in better armor or weapons, from leather and wood up to netherite. Gold counts like diamond, for its strong enchanting. Bows, crossbows, tridents and maces count like diamond. Quartz armor and tools (Bubba's Reworked Mining) count like iron, and a matching quartz set gets the full-set bonus. Echo Armor and the Echo Sword (Bubba's Totems & Artifacts) count like diamond, so upgrading a gemmed diamond set keeps its gems as strong.
+- **Material:** the same gem is stronger in better armor or weapons, from leather and wood up to netherite. Gold counts like diamond, for its strong enchanting. Bows, crossbows, tridents and maces count like diamond. Quartz armor and tools (Bubba's Reworked Mining) count like iron, and a matching quartz set gets the full-set bonus. Echo Armor and the Echo Sword (Bubba's Totems & Artifacts) count like netherite.
 - **Matching set:** armor pieces of the same material next to each other (helmet, chestplate, leggings, boots) add strength. A matching helmet and chestplate beat a matching helmet and boots; a full matching set is best.
 - **Drawbacks** are small and fixed, about a tenth of the effect's strongest potion level. Several of the same drawback add up a little, but stay weaker than the weakest real potion.
 

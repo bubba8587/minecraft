@@ -8,7 +8,6 @@ Part of the [Bubba's Infused Gems spec](README.md).
 What the perfect armor set (12 perfect gems in netherite) reaches, as a share of the strongest vanilla level.
 
 - Model: `WORN_CAP`, grouped as `WORN_COMBAT_CAP`, `WORN_FULL_CAP`, `WORN_DEFAULT_CAP` and the mobility constants; exported as each effect's `worn_cap`.
-- **Mobs whose worn gems do nothing:** `GemTotals.ofArmor` returns no totals for an entity in `#bubbas_infused_gems:ignores_worn_gems` (empty here; Totems & Artifacts adds its Echo, which wears a copy of its carrier's socketed armor for the look). No worn effect, attribute or kept-on vanilla effect reaches it.
 - `GemTotals.ofArmor` scales each armor total by worn_cap / 0.90, so every build keeps its share. It snaps a total within 1e-6 of its cap onto it, so "full" effects never miss by rounding.
 - **Harmful effects in armor stay at 0.90** (they hurt the wearer). An undead wearer's swapped Healing reads at Harming's scale.
 - **Effects measured as a share of their own best keep 0.90**, where the perfect set is already 100 %: Wind Burst, Weaving, Oozing, Silence, Saturation, Ender and Breeze, Hero of the Village (30 % cheaper at the cap).

@@ -95,7 +95,7 @@ public final class EchoTuning {
 	public static final float BOOM_VOLUME = 0.45F;
 	public static final float BOOM_PITCH = 1.7F;
 	/** What an Echo takes of normal physical damage (melee, projectiles, explosions, falling blocks), after its copied armor. */
-	public static final float PHYSICAL_DAMAGE_TAKEN = 2.0F / 3.0F;
+	public static final float PHYSICAL_DAMAGE_TAKEN = 1.0F / 3.0F;
 	/** What an Echo takes of an echo strike. */
 	public static final float STRIKE_DAMAGE_TAKEN = 3.0F;
 

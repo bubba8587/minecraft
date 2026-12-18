@@ -132,7 +132,7 @@ MATERIALS = {
 	"diamond":   (0.93, "durability x33, chest 8, toughness 2"),
 	"netherite": (1.00, "durability x37, chest 8, toughness 3, knockback resistance 0.1"),
 	"quartz":    (0.87, "Reworked Mining's quartz set: durability x13, chest 6, enchantability 9, an iron-tier set, so iron's factor"),
-	"echo":      (0.93, "Totems & Artifacts' Echo Armor: diamond's defense and toughness, so diamond's factor (netherite alone reaches the cap)"),
+	"echo":      (1.00, "Totems & Artifacts' Echo Armor: endgame gear past Finality, as strong as netherite for gems (owner, 2026-12-18)"),
 }
 MAIN_LADDER = ["leather", "copper", "chainmail", "iron", "diamond", "netherite"]
 # The turtle helmet takes no gems for now (owner, question 3): the mod's not_socketable tag refuses it.
@@ -151,10 +151,12 @@ WEAPON_MATERIALS = {
 	"diamond":   (0.93, "durability 1561, enchantability 10"),
 	"netherite": (1.00, "durability 2031, enchantability 15"),
 	"quartz":    (0.87, "Reworked Mining's quartz tools: durability 220, enchantability 14, iron tier, so iron's factor"),
-	"echo":      (0.93, "Totems & Artifacts' Echo Sword: diamond's tool material, so diamond's factor"),
+	"echo":      (1.00, "Totems & Artifacts' Echo Sword: endgame gear past Finality, as strong as netherite for gems (owner, 2026-12-18)"),
 }
 # Materials from our other mods (B22 oneModSet): not in vanilla's source, read from the mod's code by check_mod_gear
 MODDED_MATERIALS = {"quartz", "echo"}
+# The materials at the cap: netherite, and Echo gear (owner, 2026-12-18: "echo gear should count as strong as netherite for gems")
+TOP_MATERIALS = {"netherite", "echo"}
 # Socketable gear from our mods that matches no material on purpose: it counts as a lone iron piece
 UNMATCHED_GEAR = {}
 # Gear from our mods whose name carries no material, given the material whose numbers it copies: (item id, material, why).
@@ -1163,10 +1165,10 @@ def run_checks():
 		errors.append("base gem order must be amethyst, quartz, ender pearl, diamond, prismarine, nether star (owner)")
 	if max(BASE.values()) != BASE[BEST_BASE] or sum(1 for f in BASE.values() if f >= 1.0) != 1:
 		errors.append("nether star must be the only best base gem (owner)")
-	if max(MATERIALS.values())[0] != MATERIALS["netherite"][0] or sum(1 for v in MATERIALS.values() if v[0] >= 1.0) != 1:
-		errors.append("netherite must be the only best armor material")
-	if sum(1 for f in WEAPON_ALL.values() if f >= 1.0) != 1 or WEAPON_ALL["netherite"] != 1.0:
-		errors.append("netherite must be the only best weapon")
+	if max(MATERIALS.values())[0] != MATERIALS["netherite"][0] or {m for m, v in MATERIALS.items() if v[0] >= 1.0} != TOP_MATERIALS:
+		errors.append(f"the best armor materials must be exactly {sorted(TOP_MATERIALS)}")
+	if {w for w, f in WEAPON_ALL.items() if f >= 1.0} != TOP_MATERIALS or WEAPON_ALL["netherite"] != 1.0:
+		errors.append(f"the best weapons must be exactly {sorted(TOP_MATERIALS)}")
 	for t, outs in TIERS.items():
 		if abs(sum(o[3] for o in outs) - 1) > 1e-9:
 			errors.append(f"tier {t} outcome odds don't add up to 100%")
@@ -1178,7 +1180,7 @@ def run_checks():
 	for g in {g for outs in TIERS.values() for _, _, extra, _ in outs for kind, g in extra if kind == "drawback"}:
 		if not drawback_size(g) < DRAWBACK_CAP or drawback_sum([drawback_size(g)] * 12) >= DRAWBACK_CAP:
 			errors.append(f"a {g} drawback reaches the drawback cap")
-	notes.append("every ladder step (Gem Power level, armor, weapon material, run, grade, potion variant) is at least +4% on the one below; Gem Power VI (nether star) and netherite are the only bests; each tier's odds add up to 100%")
+	notes.append("every ladder step (Gem Power level, armor, weapon material, run, grade, potion variant) is at least +4% on the one below; Gem Power VI (nether star) and netherite (with Echo gear) are the only bests; each tier's odds add up to 100%")
 
 	# 2. Gem quality: 1.0 only for strongest potion + lingering + tier 3 + nether star, for every gem effect.
 	for k in GEM_EFFECTS:
@@ -1251,11 +1253,11 @@ def run_checks():
 				second = max(second, t)
 			if t >= 1.0:
 				errors.append(f"layout {layout} {gems} reaches {t} >= 1.0")
-	if best_layouts != [(("netherite",) * 4, (3, 3, 3, 3))]:
-		errors.append(f"the armor cap is reached by {best_layouts}, expected only full netherite with 12 gems")
+	if sorted(best_layouts) != sorted(((m,) * 4, (3, 3, 3, 3)) for m in TOP_MATERIALS):
+		errors.append(f"the armor cap is reached by {best_layouts}, expected only a full set of {sorted(TOP_MATERIALS)} with 12 gems")
 	if CAP - second < MIN_ABS_DROP:
 		errors.append(f"second-best armor setup {second:.3f} is too close to the best {CAP}")
-	notes.append(f"{count:,} armor layouts x gem counts enumerated: only full contiguous netherite with 12 gems reaches {CAP}; next best {second:.3f}")
+	notes.append(f"{count:,} armor layouts x gem counts enumerated: only a full set of netherite or Echo with 12 gems reaches {CAP}; next best {second:.3f}")
 
 	# 3w. Every weapon x every pair of gem qualities: the cap only with netherite + 2 perfect gems.
 	qualities = sorted({gem_quality(k, v, b, g) for k in GEM_EFFECTS for v in E[k]["variants"] for b in BASE for g in GRADES})
@@ -1271,11 +1273,11 @@ def run_checks():
 					wbest.add((weapon, qs))
 				elif all(q == 1.0 for q in qs):  # like armor: the gap is measured over gear and gem count
 					wsecond = max(wsecond, t)
-	if wbest != {("netherite", (1.0, 1.0))}:
-		errors.append(f"the weapon cap is reached by {sorted(wbest)}, expected only netherite with 2 perfect gems")
+	if wbest != {(m, (1.0, 1.0)) for m in TOP_MATERIALS}:
+		errors.append(f"the weapon cap is reached by {sorted(wbest)}, expected only {sorted(TOP_MATERIALS)} with 2 perfect gems")
 	if CAP - wsecond < MIN_ABS_DROP:
 		errors.append(f"second-best weapon {wsecond:.3f} is too close to the best {CAP}")
-	notes.append(f"{wcount:,} weapons x gem combinations enumerated: only a netherite weapon with 2 perfect gems reaches {CAP}; next best weapon or gem count with perfect gems {wsecond:.3f}")
+	notes.append(f"{wcount:,} weapons x gem combinations enumerated: only a netherite or Echo weapon with 2 perfect gems reaches {CAP}; next best weapon or gem count with perfect gems {wsecond:.3f}")
 
 	# 4. One step down from the best build loses a visible amount, for every gem in either slot.
 	for k in GEM_EFFECTS:

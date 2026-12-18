@@ -27,7 +27,7 @@
 - Half a second after each main-target player hit, an **echo strike** lands for a third of the original hit's damage before armor.
 - The echo strike ignores armor, enchantments, and hurt cooldowns, and pulls the target toward the attacker, with a small Warden-style sonic boom rippling back to you.
 - Works with sword enchantments such as Sharpness and Smite, and repairs with echo shards in an anvil.
-- Echoes resist ordinary physical hits (taking two thirds), while taking triple damage from an Echo Sword's echo strike. An Echo in full netherite armor takes about 22 swings of a netherite sword, but only 4 of an Echo Sword.
+- Echoes resist ordinary physical hits (taking a third), while taking triple damage from an Echo Sword's echo strike. An Echo wears your gear exactly: in full netherite with Protection IV it takes about 119 swings of a netherite sword, but only 5 of an Echo Sword.
 - Its echo counts as magic: slimes that shrug off plain weapons are hurt by even an unenchanted Echo Sword.
 
 ## Echo Armor
