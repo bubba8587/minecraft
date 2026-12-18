@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pixelart import check, render, render32, rgba  # noqa: E402
+from pixelart import check, render, rgba  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "mods" / "bubbas_totems_artifacts" / "src" / "main" / "resources"
@@ -826,8 +826,7 @@ def main():
 		("totem_of_unending", UNENDING, UNENDING_32, UNEND_PAL, UNEND_MAT, "o", {"o": "1"}, 22),
 	]
 	for name, grid, grid32, pal, mat, outline, inner, seed in plain:
-		img32 = render(grid32, pal) if grid32 is not None else render32(grid, pal, mat, outline=outline, inner=inner, bevel=1, seed=seed, cf=True)
-		write(name, render(grid, pal), img32)
+		write(name, render(grid, pal), render(grid32, pal))
 	base16 = render(SEEKING, SEEK_PAL)
 	base32 = render(SEEKING_32, SEEK_PAL)
 	centre = dial_centre(SEEKING)
