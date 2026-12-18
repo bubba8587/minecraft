@@ -156,14 +156,17 @@ def entry(icon: str, name: str, does: str, found: str, aside: str = "", height: 
             f'<div style="opacity:.75;">{gk.cipher([found], (150, 112, 46))}</div></div>{aside}</div>')
 
 
+SIFTING_TEAL = "#2E9C98"   # the Sift's frosted teal (totem_statue_sifting fronds): the one dot already standing
+
+
 def ring_miniature(size: int = 44) -> str:
     """The sanctuary's ring in miniature: a dot per plinth at its real spot round the altar's dot, a "?", a tab to the
     Beginning (positions from poses_beginning.PLINTHS, the builder's own list, so the count follows the ring)."""
-    from poses_beginning import PLINTHS
-    spots = [(p[1], p[2]) for p in PLINTHS]
-    r = max(max(abs(x), abs(z)) for x, z in spots) * 1.12
+    from poses_beginning import PLINTHS, SIFTING_STANDS
+    spots = [(p[1], p[2], SIFTING_TEAL if p[0] == SIFTING_STANDS else T.ink) for p in PLINTHS]
+    r = max(max(abs(x), abs(z)) for x, z, _ in spots) * 1.12
     c = size / 2
-    dots = "".join(f'<circle cx="{c + x / r * (c - 3):.1f}" cy="{c + z / r * (c - 3):.1f}" r="2.6" fill="{T.ink}"/>' for x, z in spots)
+    dots = "".join(f'<circle cx="{c + x / r * (c - 3):.1f}" cy="{c + z / r * (c - 3):.1f}" r="2.6" fill="{f}"/>' for x, z, f in spots)
     return (f'<div style="position:relative; display:flex; align-items:flex-end; gap:18px;">'
             f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}">{dots}'
             f'<circle cx="{c}" cy="{c}" r="3.6" fill="none" stroke="{T.ink}" stroke-width="1.8"/></svg>'

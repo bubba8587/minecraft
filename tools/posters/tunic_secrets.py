@@ -78,7 +78,7 @@ SECRETS = [
     ("???", [
         ("FEW RUNES SURVIVE ON EACH RUIN", "??"),
         ("EVERY DOOR HAS TWO SIDES", "??"),
-        ("ELEVEN AND ONE", "??"),
+        ("TWELVE AND ONE", "??"),
         ("THE NORTH DOOR IS NOT THE LAST", "??"),
         ("IT NEVER RUNS OUT BUT IT IS FOLLOWED", "??"),
     ]),

@@ -5,14 +5,15 @@ pages from book.pages("beginning"), a corner title on the left page only, the ri
 
 Seen first on the front old-book page (p.3), understood here. Not lore: it ties the dimensions together and is the
 reason to gather every totem. True to BeginningSanctuaryBuilder, BeginningPatterns, BeginningTuning, ApparitionSpawner:
-  left (unlocks on the first Beginning Gate entered): the sanctuary's plan from above (plaza radius 11, the 11 plinths
-             at their real spots with gaps towards the bridges, the Heart Altar, 3-wide bridges out to four gates),
-             each plinth tagged with the page of the totem it waits for (the book is the ring; vanilla's Undying on
-             Soulfire's page), a numbered key in cipher, edge signs to the three linked worlds and a "?" south
-             (the Sift gate is dormant); the gates 5 wide, 14 runes and two plain keystones round a 3x3 opening;
+  left (unlocks on the first Beginning Gate entered): the sanctuary's plan from above (plaza radius 11, the 12 plinths
+             three to a quadrant, the Heart Altar, 3-wide bridges out to three gates, the south quadrant crumbling
+             into the void with no sign), each plinth the player fills tagged with the page of the totem it waits
+             for (the book is the ring; vanilla's Undying on Soulfire's page), the Sifting statue already standing
+             untagged with the spread's one note on it, a numbered key in cipher, edge signs to the three linked
+             worlds; the gates 5 wide, 14 runes and two plain keystones round a 3x3 opening;
              the double-back as pictures only: a world's dark gate, the world visited, its runes glowing at home, a
              copy carved there from its own stone; placed blocks come back (3 s), a fall lands you in the middle.
-  right (unlocks at Finality): the ring filled, the Beginning on the Heart Altar; behind the north gate, steps
+  right (unlocks at Finality): the ring filled (twelve and the Beginning on the Heart Altar), the stub fading out; behind the north gate, steps
              climbing into fog (the fifth bridge, faint); the Totem of Unending whole; its two uses as pictures
              (a pocket gate for 30 s; a killing blow leaves 2 hearts, then 5 minutes of cooldown); its price drawn
              plainly: gem-armoured Apparitions, 2 at most within 32 blocks, dropping nothing.
@@ -28,7 +29,7 @@ import io
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -46,9 +47,9 @@ LINKS = {"sanctuary_seen_first": "front", "ring_plinths": "totems", "undying_pli
          "heart_offering": "endermen", "grand_pedestal_plinth": "relic_vaults"}
 PROPOSED_LINKS: dict = {}
 NOTES = [
-    Note("why won't this one open?", 500, 846,
-         'specs/totems-artifacts/the-beginning.md "Sanctuary layout": South, the Sift, dormant until the Sift exists',
-         size=27, rotate=-3),
+    Note("who put this one here?", 172, 680,
+         'specs/totems-artifacts/the-beginning.md "Sanctuary layout": the Sifting statue stands from the start',
+         size=26, rotate=-9),
 ]
 
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"
@@ -101,7 +102,7 @@ def map_crop() -> tuple[str, float]:
     im = Image.open(gk.RENDERS / "bg_sanctuary_top.png").convert("RGBA")
     l, t, r, b = im.getbbox()
     ppb = (r - l) / 81.0
-    cx, cy = (l + r) / 2, (t + b) / 2
+    cx, cy = (l + r) / 2, t + (r - l) / 2   # north and west reach 40 blocks; the south crumbles short
     h = MAP_HALF * ppb
     return _uri(im.crop((round(cx - h), round(cy - h), round(cx + h), round(cy + h)))), ppb
 
@@ -156,6 +157,8 @@ def left_page() -> str:
         px, py = at(x * 1.55, z * 1.55)
         page = book.page("soulfire") if name == "undying" else book.page("totems")
         tabs.append(f'<div class="abs" style="left:{px - 18:.0f}px; top:{py - 11:.0f}px; z-index:8;">{page_tab(page, bg="#FFF8E6")}</div>')
+    sx, sy = at(-3, 8)   # the Sifting statue, standing from the start: its own colours, no tab
+    tabs.append(f'<div class="abs" style="left:{sx - 15:.0f}px; top:{sy - 19:.0f}px; z-index:8;">{sprite(ta("totem_of_sifting"), 30)}</div>')
     ax, ay = at(0, 0)
     key = gk.cipher(["ELEVEN FIRST"], T.deep)
     return f"""
@@ -179,7 +182,6 @@ def left_page() -> str:
     <div class="abs" style="left:{mx + size / 2 + 96}px; top:{my - 31}px; z-index:9;">{page_tab(book.page("wander"))}</div>
     <div class="edge" style="left:{mx + size - 30}px; top:{my + size / 2 + 26}px;">NETHER ▶</div>
     <div class="edge" style="left:{mx - 40}px; top:{my + size / 2 + 26}px;">◀ THE END</div>
-    <div class="edge" style="left:{mx + size / 2 - 16}px; top:{my + size + 14}px; background:#6A7A7E;">▼ ?</div>
     <div class="abs" style="left:{mx + size - 250}px; top:{my + 18}px; z-index:9; background:{T.card}; border:2.4px solid {T.border};
       border-radius:8px; padding:6px 12px;">
       <div style="display:flex; align-items:center; gap:10px;"><span class="keyn">1</span>{key}{page_tab(book.pages("endermen")[1])}{page_tab(book.pages("relic_vaults")[1])}</div>
@@ -193,8 +195,13 @@ def left_page() -> str:
 
 def right_page() -> str:
     ring = Image.open(gk.RENDERS / "bg_ring_full.png").convert("RGBA")
-    ring = ring.crop((0, 0, ring.width, int(ring.height * 0.70)))
-    rw = 760
+    ring = ring.crop((0, 0, ring.width, int(ring.height * 0.74)))
+    fade = Image.linear_gradient("L").resize((ring.width, ring.height // 5)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    alpha = ring.getchannel("A")
+    box = (0, ring.height - fade.height, ring.width, ring.height)
+    alpha.paste(ImageChops.multiply(alpha.crop(box), fade), box[:2])
+    ring.putalpha(alpha)   # the dissolving south stub fades out at the crop
+    rw = 720
     rh = round(ring.height * rw / ring.width)
     appar = gk.render("bg_apparition")
     statue = gk.render("bg_statue_unending")
@@ -208,7 +215,7 @@ def right_page() -> str:
     <svg class="abs" style="left:66px; top:16px; z-index:6;" width="800" height="200" viewBox="0 0 800 200">{steps}
       </svg>
     <img class="abs" src="{_uri(ring)}" style="left:{459 - rw / 2:.0f}px; top:170px; width:{rw}px; z-index:4;" />
-    <div class="abs" style="left:60px; top:186px; z-index:7;">{gk.cipher(["ELEVEN AND ONE"], T.deep)}</div>
+    <div class="abs" style="left:60px; top:186px; z-index:7;">{gk.cipher(["TWELVE AND ONE"], T.deep)}</div>
 
     {gk.card(56, 170 + rh + 20, 806, 1110 - (170 + rh + 20), "UNENDING", f'<img class="px" src="{ta("totem_of_unending")}" style="width:22px;" />', alt=True, body=f'''
       {gk.img(statue[0], 30, 52, 96)}

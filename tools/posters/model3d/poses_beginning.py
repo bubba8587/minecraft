@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # dte:A3
 """Renders for the Beginning's field-guide pages and the front old-book page (specs/posters.md "Field guides"): the
-sanctuary as BeginningSanctuaryBuilder lays it (plaza, the 11 plinths at their real spots, the Heart Altar, bridges,
-platforms, gates), Rune Gates 5 wide (14 rune slots, two plain keystones, a 3x3 opening) with the Chisel's real rune
+sanctuary as BeginningSanctuaryBuilder lays it (plaza, the 12 plinths at their real spots, the Heart Altar, bridges,
+platforms, three gates, the dissolving south), Rune Gates 5 wide (14 rune slots, two plain keystones, a 3x3 opening) with the Chisel's real rune
 faces (poses_treasures.rune_face) and the portal pane's own texture, statues from their block models, an Apparition
 on the vanilla skeleton mesh in armour.
 
@@ -225,9 +225,10 @@ def dissolving_south() -> tuple[set, list[tuple[int, int, int, str, str]]]:
     return removed, out
 
 
-def sanctuary(name: str, gates: dict[str, str], statues: bool, beginning: bool = False, south: str = "gate") -> BScene:
-    """BeginningSanctuaryBuilder.buildSanctuary, top layer: plaza, altar, plinths, bridges, platforms, gates; south "gate"
-    (the Sift gate on its platform) or "stub" (no gate: the south quadrant dissolving into the void, dissolving_south)."""
+def sanctuary(name: str, gates: dict[str, str], statues: bool, beginning: bool = False, south: str = "stub") -> BScene:
+    """BeginningSanctuaryBuilder.buildSanctuary, top layer: plaza, altar, plinths (the Sifting statue always standing),
+    bridges, platforms, gates; south "stub" (no gate: the south quadrant dissolving into the void, dissolving_south) or
+    "gate" (the old layout-1 Sift gate on its platform)."""
     s = BScene(name)
     r = 11
     for dx in range(-r, r + 1):
@@ -257,7 +258,9 @@ def sanctuary(name: str, gates: dict[str, str], statues: bool, beginning: bool =
     for statue, x, z, face, accent, rid in PLINTHS:
         s.put((x, Y, z), accent)
         s.rune_block((x, Y + 1, z), "chiseled_stone_bricks", {face: (chr(97 + rid), "lit")})
-        if statues:
+        if statue == SIFTING_STANDS:
+            s.statue_of((x, Y + 2, z), statue, "south")
+        elif statues:
             s.statue_of((x, Y + 2, z), statue, "north")
     for step in range(11, 33):
         lamp = (step - 11) % 7 == 3

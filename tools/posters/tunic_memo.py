@@ -4,7 +4,7 @@
 
 Ruled pages, as TUNIC's p.52-54, with a few pencil marks in the previous owner's hand (Reenie Beanie, guidebook.py).
 Nothing new is claimed: each mark repeats something a page already shows, and carries the spec line that makes it
-true (MARKS). A ring of eleven round one, a "38?" beside two of them; a crossed-out "dig" and "carve?".
+true (MARKS). A ring of twelve round one, a "38?" beside two of them; a crossed-out "dig" and "carve?".
 """
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ SLATE = "#6E8296"
 
 # (what, why it's true)
 MARKS = [
-    ("a ring of eleven round one, \"38?\" beside two",
-     'specs/field-guide.md "The book is the ring": 11 plinths round the Heart Altar; the totems on Totems & Artifacts p.38'),
+    ("a ring of twelve round one, \"38?\" beside two",
+     'specs/field-guide.md "The book is the ring": 12 plinths round the Heart Altar; the totems on Totems & Artifacts p.38'),
     ("\"dig\" crossed out, \"carve?\"", 'specs/wanderings/sites.md rune patterns: solved by carving with the Chisel (Wander p.4)'),
 ]
 
@@ -64,11 +64,11 @@ def pencil(text: str, left: float, top: float, size: int = 34, rotate: float = -
 
 
 def ring() -> str:
-    """Eleven little o's round one, in pencil."""
+    """Twelve little o's round one, in pencil."""
     cx, cy, r = 300, 470, 120
     marks = [pencil("O", cx - 12, cy - 40, 48, 0)]
-    for i in range(11):
-        a = 2 * math.pi * i / 11 - math.pi / 2
+    for i in range(12):
+        a = 2 * math.pi * (i + 0.5) / 12 - math.pi / 2
         marks.append(pencil("O", cx + r * math.cos(a) - 12, cy + r * math.sin(a) - 40, 48, 0))
     marks.append(pencil("38?", cx + 96, cy - 176, 46, -6))
     marks.append(pencil("38?", cx + 150, cy + 30, 46, 4))
