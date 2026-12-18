@@ -16,6 +16,8 @@ Each with the default that stands until the owner says otherwise.
 
 ## Agent work
 
+- **Handoff, 2026-12-18:** Echo Sword and Echo Armour (WIP patches), backwards-compat cleanup, the paused field guide pages: `docs/handoff/plan-2026-12-18.md`.
+
 ### Bubba's Reworked Mobs
 - **Spiders:** a client screenshot of Stormie's wall and ceiling climbing (`specs/spiders/README.md`, Open).
 - **Undead before release:** hybrid rendering of sleeper bodies and real 16x/32x body art (`specs/undead/README.md`).
