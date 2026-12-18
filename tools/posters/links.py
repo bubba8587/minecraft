@@ -162,6 +162,9 @@ LINKS: list[Link] = [
     Link('end_kin', 'endermen', 'totems',
          'held, the Totem of the End makes endermen treat you as kin, cairn anger included',
          'specs/totems-artifacts/end.md'),
+    Link('sanctuary_seen_first', 'front', 'beginning',
+         "the sanctuary the old-book page shows from above is the plan on the Beginning's own page",
+         'specs/field-guide.md "The Beginning" (seen first, understood last); BeginningSanctuaryBuilder'),
 ]
 
 

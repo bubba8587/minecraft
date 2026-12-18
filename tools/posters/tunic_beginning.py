@@ -1,184 +1,239 @@
 #!/usr/bin/env python3
 # dte:A3
-"""Field guide spread: The Beginning, Finality & Totem of Unending (specs/totems-artifacts/the-beginning.md)."""
+"""Field guide spread: The Beginning (specs/field-guide.md "The Beginning"; specs/totems-artifacts/the-beginning.md;
+pages from book.pages("beginning"), a corner title on the left page only, the right page unlabelled).
+
+Seen first on the front old-book page (p.3), understood here. Not lore: it ties the dimensions together and is the
+reason to gather every totem. True to BeginningSanctuaryBuilder, BeginningPatterns, BeginningTuning, ApparitionSpawner:
+  left (unlocks on the first Beginning Gate entered): the sanctuary's plan from above (plaza radius 11, the 11 plinths
+             at their real spots with gaps towards the bridges, the Heart Altar, 3-wide bridges out to four gates),
+             each plinth tagged with the page of the totem it waits for (the book is the ring; vanilla's Undying on
+             Soulfire's page), a numbered key in cipher, edge signs to the three linked worlds and a "?" south
+             (the Sift gate is dormant); the gates 5 wide, 14 runes and two plain keystones round a 3x3 opening;
+             the double-back as pictures only: a world's dark gate, the world visited, its runes glowing at home, a
+             copy carved there from its own stone; placed blocks come back (3 s), a fall lands you in the middle.
+  right (unlocks at Finality): the ring filled, the Beginning on the Heart Altar; behind the north gate, steps
+             climbing into fog (the fifth bridge, faint); the Totem of Unending whole; its two uses as pictures
+             (a pocket gate for 30 s; a killing blow leaves 2 hearts, then 5 minutes of cooldown); its price drawn
+             plainly: gem-armoured Apparitions, 2 at most within 32 blocks, dropping nothing.
+Never spelled out in plain English: the double-back, the fifth bridge, Unending's price.
+"""
 from __future__ import annotations
 
+import base64
+import io
 import sys
 from pathlib import Path
+
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import book  # noqa: E402
 import guidekit as gk  # noqa: E402
+from guidebook import Note  # noqa: E402
 from guidekit import REPO  # noqa: E402
+from tunic_front import engrave  # noqa: E402
+from tunic_gems import _tint_gem_uri  # noqa: E402
 
 PAGES = book.pages("beginning")
-LINKS: dict[str, str] = {}
-NOTES: list = []
+LINKS = {"sanctuary_seen_first": "front"}
+PROPOSED_LINKS = {"ring_plinths": "totems", "undying_plinth": "soulfire", "gate_runes": "relic_vaults",
+                  "apparition_gems": "gems"}
+NOTES = [
+    Note("why won't this one open?", 500, 846,
+         'specs/totems-artifacts/the-beginning.md "Sanctuary layout": South, the Sift, dormant until the Sift exists',
+         size=27, rotate=-3),
+]
 
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"
+TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 
 T = gk.Theme(
-    ink="#1E282C", accent="#2B7A8C", deep=(26, 78, 102), head="#256D7E", head2="#B58932", border="#224D59",
+    ink="#1E282C", accent="#2B7A8C", deep=(26, 78, 102), head="#256D7E", head2="#7A5A9A", border="#224D59",
     card="#F9FBF9", paper="#EEF4F2",
-    wash=("radial-gradient(ellipse 65% 48% at 24% 24%, rgba(120,202,216,.45), transparent 70%),"
-          " radial-gradient(ellipse 55% 50% at 78% 76%, rgba(236,208,142,.42), transparent 70%),"
+    wash=("radial-gradient(ellipse 65% 48% at 24% 24%, rgba(120,202,216,.40), transparent 70%),"
+          " radial-gradient(ellipse 55% 50% at 78% 76%, rgba(236,208,142,.36), transparent 70%),"
           " radial-gradient(ellipse 42% 32% at 72% 16%, rgba(182,226,232,.40), transparent 70%)"),
     trim="linear-gradient(to right,#256D7E,#D4A84A 50%,#256D7E)", corner="#96BCC4")
+
+# BeginningSanctuaryBuilder.PLINTHS (x, z) and the page of the totem each waits for
+PLINTHS = [("warding", 4, -7), ("keeping", 6, -5), ("gathering", 7, -3), ("fortification", 7, 3), ("growth", 6, 5),
+           ("seeking", 4, 7), ("end", -4, 7), ("herding", -6, 5), ("clear_skies", -7, 3), ("north_wind", -7, -3),
+           ("undying", -5, -6)]
+# the top-down render: content centre and pixels per block (poses_beginning bg_sanctuary_top, orthoScale 70)
+MAP_HALF = 22.5
 
 
 def ta(name: str) -> str:
     return gk.b64(TA_TEX / f"{name}.png")
 
 
-def rune_gate_svg(lit: bool) -> str:
-    """4x5 frame (14 blocks) with either weathered partial stones or complete glowing white portal."""
-    cells = [
-        (0, 0), (1, 0), (2, 0), (3, 0),
-        (0, 1), (0, 2), (0, 3),
-        (3, 1), (3, 2), (3, 3),
-        (0, 4), (1, 4), (2, 4), (3, 4),
-    ]
-    intact = {(0, 0), (1, 0), (0, 1), (0, 2), (3, 3), (2, 4)}
-    out = ['<svg width="164" height="204" viewBox="0 0 164 204">']
-    if lit:
-        out.append('<rect x="42" y="42" width="80" height="120" fill="#FFFFFF" stroke="#D4A84A" stroke-width="3" />')
-        out.append('<rect x="48" y="48" width="68" height="108" fill="#F2FBFC" opacity="0.85" />')
-    for u, v in cells:
-        x = 2 + u * 40
-        y = 2 + (4 - v) * 40
-        if not lit and (u, v) not in intact:
-            out.append(f'<rect x="{x}" y="{y}" width="38" height="38" rx="4" fill="none" stroke="#96BCC4" stroke-width="2" stroke-dasharray="5 4" />')
-            continue
-        is_corner = u in (0, 3) and v in (0, 4)
-        fill = "#388E68" if (lit and is_corner) else ("#5E6A68" if lit else "#7A827E")
-        out.append(f'<rect x="{x}" y="{y}" width="38" height="38" rx="4" fill="{fill}" stroke="#1E282C" stroke-width="2.4" />')
-        # Stylized glowing white rune mark on each carved block
-        stroke = "#FFFFFF" if lit else "#DCE4E2"
-        out.append(f'<path d="M{x+12},{y+12} L{x+26},{y+12} M{x+19},{y+12} L{x+19},{y+26} M{x+13},{y+24} L{x+25},{y+24}" stroke="{stroke}" stroke-width="2.6" stroke-linecap="round" />')
-    out.append("</svg>")
-    return "".join(out)
+def _uri(im: Image.Image) -> str:
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def nexus_map_svg() -> str:
-    """Top-down TUNIC-style map of The Beginning: 4 cardinal dimension gates over clouds."""
-    return """
-    <svg width="360" height="310" viewBox="0 0 360 310">
-      <ellipse cx="74" cy="70" rx="44" ry="20" fill="#FFFFFF" opacity="0.65" />
-      <ellipse cx="290" cy="76" rx="48" ry="20" fill="#FFFFFF" opacity="0.65" />
-      <ellipse cx="82" cy="246" rx="48" ry="22" fill="#FFFFFF" opacity="0.65" />
-      <ellipse cx="284" cy="244" rx="44" ry="20" fill="#FFFFFF" opacity="0.65" />
-      <rect x="168" y="48" width="24" height="214" fill="#E8E4D8" stroke="#224D59" stroke-width="2.5" />
-      <rect x="60" y="143" width="240" height="24" fill="#E8E4D8" stroke="#224D59" stroke-width="2.5" />
-      <circle cx="180" cy="155" r="52" fill="#F2EFE4" stroke="#B58932" stroke-width="4" />
-      <rect x="166" y="141" width="28" height="28" rx="4" fill="#46A678" stroke="#1E282C" stroke-width="2.5" />
-      <circle cx="180" cy="155" r="6" fill="#B678E6" />
-      <rect x="150" y="14" width="60" height="36" rx="6" fill="#4E9664" stroke="#1E282C" stroke-width="2.5" />
-      <rect x="168" y="20" width="24" height="24" fill="#FFFFFF" stroke="#B58932" stroke-width="2" />
-      <rect x="296" y="125" width="48" height="60" rx="6" fill="#322C34" stroke="#1E282C" stroke-width="2.5" />
-      <rect x="308" y="143" width="24" height="24" fill="#FFFFFF" stroke="#D4A84A" stroke-width="2" />
-      <rect x="16" y="125" width="48" height="60" rx="6" fill="#9E6AA8" stroke="#1E282C" stroke-width="2.5" />
-      <rect x="28" y="143" width="24" height="24" fill="#FFFFFF" stroke="#D8B6F0" stroke-width="2" />
-      <rect x="150" y="260" width="60" height="36" rx="6" fill="#488A8E" stroke="#1E282C" stroke-width="2.5" stroke-dasharray="5 3" />
-      <text x="180" y="285" text-anchor="middle" font-family="Liberation Sans" font-weight="900" font-size="22" fill="#FFFFFF">?</text>
-      <text x="180" y="10" text-anchor="middle" font-family="Liberation Sans" font-weight="900" font-size="13" fill="#1E282C">OVERWORLD</text>
-      <text x="320" y="118" text-anchor="middle" font-family="Liberation Sans" font-weight="900" font-size="13" fill="#1E282C">NETHER</text>
-      <text x="40" y="118" text-anchor="middle" font-family="Liberation Sans" font-weight="900" font-size="13" fill="#1E282C">THE END</text>
-    </svg>
+def font_css() -> str:
+    data = base64.b64encode(TITLE_FONT.read_bytes()).decode("ascii")
+    return ("<style>@font-face { font-family:'Oranienbaum'; src:url(data:font/ttf;base64," + data + ") format('truetype'); }"
+            ".edge { position:absolute; z-index:9; background:#1E282C; color:#F2F6F4; font:900 15px Liberation Sans;"
+            " letter-spacing:1px; padding:5px 9px; border-radius:3px; white-space:nowrap; }"
+            ".keyn { display:inline-flex; width:28px; height:28px; border-radius:50%; background:#1E282C; color:#fff;"
+            " font:900 17px Liberation Sans; align-items:center; justify-content:center; }</style>")
+
+
+def page_tab(n, ink: str = T.ink, bg: str = "#fff") -> str:
+    """The manual's cross-reference: a little page with its number and a pointer."""
+    return (f'<span style="display:inline-flex; align-items:center; gap:2px; font:900 15px Liberation Sans; color:{ink};">'
+            f'<span style="border:2px solid {ink}; border-radius:3px; padding:0 4px; background:{bg}; color:{T.ink};">{n}</span>'
+            f'<svg width="9" height="12" viewBox="0 0 9 12"><polygon points="0,0 9,6 0,12" fill="{ink}"/></svg></span>')
+
+
+def map_crop() -> tuple[str, float]:
+    """The plan cropped to MAP_HALF blocks round the centre, and its pixels per block."""
+    im = Image.open(gk.RENDERS / "bg_sanctuary_top.png").convert("RGBA")
+    l, t, r, b = im.getbbox()
+    ppb = (r - l) / 81.0
+    cx, cy = (l + r) / 2, (t + b) / 2
+    h = MAP_HALF * ppb
+    return _uri(im.crop((round(cx - h), round(cy - h), round(cx + h), round(cy + h)))), ppb
+
+
+def sprite(uri: str, w: int, extra: str = "") -> str:
+    return f'<img class="px" src="{uri}" style="width:{w}px; {extra}" />'
+
+
+def sweep(label: str, frac: float = 0.7, size: int = 46) -> str:
+    """The item cooldown sweep (a darkened slot with the clock face cut away), with its time."""
+    import math
+    a = 2 * math.pi * frac
+    x, y = 23 + 20 * math.sin(a), 23 - 20 * math.cos(a)
+    large = 1 if frac > 0.5 else 0
+    return (f'<span style="display:inline-flex; align-items:center; gap:8px;"><svg width="{size}" height="{size}" viewBox="0 0 46 46">'
+            f'<rect x="2" y="2" width="42" height="42" fill="#8B8B8B" stroke="#373737" stroke-width="3"/>'
+            f'<path d="M23,23 L23,3 A20,20 0 {large},1 {x:.1f},{y:.1f} Z" fill="#FFFFFF" opacity=".55"/></svg>'
+            f'<span class="num">{label}</span></span>')
+
+
+def gate_strip() -> str:
+    """The double-back, pictures only: dark gate, the world, its runes at home, the copy carved there."""
+    dark, lit, copy = (gk.render(n) for n in ("bg_gate_west_dark", "bg_gate_west_lit", "bg_gate_copy"))
+    w = 190
+
+    def g(r, left):
+        return gk.img(r[0], left, 70, w)
+    return f"""
+      {g(dark, 18)}
+      <div class="abs" style="left:214px; top:112px; display:flex; flex-direction:column; align-items:center; gap:4px;">
+        {sprite(gk.item("ender_eye"), 40)}{gk.arrow(T.accent, 50)}</div>
+      {g(lit, 270)}
+      <div class="abs" style="left:466px; top:106px; display:flex; flex-direction:column; align-items:center; gap:4px;">
+        {sprite(ta("chisel"), 40)}<span class="num" style="font-size:20px;">×14</span>{gk.arrow(T.accent, 50)}</div>
+      {g(copy, 524)}
+      <div class="abs" style="left:556px; top:252px;">{sprite(gk.item("ender_eye"), 26, "opacity:.9;")}</div>
+      <div class="abs" style="left:300px; top:250px; font:900 15px Liberation Sans; color:{T.head};">{page_tab(book.pages("relic_vaults")[1])}</div>
+      <div class="abs" style="left:720px; top:76px; width:60px; display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <span class="keyn" style="background:#2B7A8C;">5</span><span style="font:900 16px Liberation Sans;">×</span><span class="keyn" style="background:#2B7A8C;">5</span>
+        <span class="num" style="font-size:20px;">3×3</span></div>"""
+
+
+def left_page() -> str:
+    uri, ppb = map_crop()
+    size = 640
+    s = size / (2 * MAP_HALF)
+    mx, my = 139, 196
+
+    def at(x, z):
+        return mx + size / 2 + x * s, my + size / 2 + z * s
+    tabs = []
+    for name, x, z in PLINTHS:
+        px, py = at(x * 1.55, z * 1.55)
+        page = book.page("soulfire") if name == "undying" else book.page("totems")
+        tabs.append(f'<div class="abs" style="left:{px - 18:.0f}px; top:{py - 11:.0f}px; z-index:8;">{page_tab(page, bg="#FFF8E6")}</div>')
+    ax, ay = at(0, 0)
+    key = gk.cipher(["ELEVEN FIRST"], T.deep)
+    return f"""
+    {font_css()}
+    <div class="abs" style="left:56px; top:36px; z-index:9;">
+      <div style="font:900 18px Liberation Sans; letter-spacing:4px; color:{T.head};">THE</div>
+      <div style="font:400 66px Oranienbaum, Georgia, serif; letter-spacing:2px; line-height:0.95; color:{T.ink};">BEGINNING</div>
+    </div>
+    <div class="abs" style="left:{mx - 22}px; top:{my - 22}px; width:{size + 44}px; height:{size + 44}px; border:3px solid {T.border};
+      border-radius:10px; background:radial-gradient(circle at 50% 50%, #F6FAF8 30%, #D6E6EA 80%); z-index:3;"></div>
+    <img class="abs" src="{uri}" style="left:{mx}px; top:{my}px; width:{size}px; z-index:4;" />
+    {''.join(tabs)}
+    <div class="abs" style="left:{ax + 26:.0f}px; top:{ay - 50:.0f}px; z-index:8;"><span class="keyn">1</span></div>
+    <div class="abs" style="left:{at(2.0, -6.0)[0] - 14:.0f}px; top:{at(2.0, -6.0)[1] - 14:.0f}px; z-index:8;"><span class="keyn">2</span></div>
+    <div class="abs" style="left:{mx + 8}px; top:{my + size - 118}px; z-index:9; background:{T.card}; border:2.4px solid {T.border};
+      border-radius:8px; padding:4px 12px;">
+      <div style="display:flex; align-items:center; gap:10px;">{gk.cipher(["PLACED BLOCKS COME BACK"], T.deep)}<span class="num" style="font-size:20px;">3 s</span></div>
+      <div style="display:flex; align-items:center; gap:10px;">{gk.cipher(["FALL AND LAND IN THE MIDDLE"], T.deep)}</div>
+    </div>
+    <div class="edge" style="left:{mx + size / 2 - 58}px; top:{my - 36}px;">▲ OVERWORLD</div>
+    <div class="edge" style="left:{mx + size - 30}px; top:{my + size / 2 + 26}px;">NETHER ▶</div>
+    <div class="edge" style="left:{mx - 40}px; top:{my + size / 2 + 26}px;">◀ THE END</div>
+    <div class="edge" style="left:{mx + size / 2 - 16}px; top:{my + size + 14}px; background:#6A7A7E;">▼ ?</div>
+    <div class="abs" style="left:{mx + size - 166}px; top:{my + 18}px; z-index:9; background:{T.card}; border:2.4px solid {T.border};
+      border-radius:8px; padding:6px 12px;">
+      <div style="display:flex; align-items:center; gap:10px;"><span class="keyn">1</span>{key}</div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="keyn">2</span>{gk.cipher(["ONE EACH"], T.deep)}</div>
+    </div>
+    <img class="abs" src="{_uri(engrave(gk.RENDERS / "bg_sanctuary_bird.png", width=190))}" style="left:640px; top:28px; width:190px; z-index:6; opacity:.85;" />
+    <div class="abs" style="left:836px; top:120px; z-index:7;">{page_tab(book.page("front") + 1)}</div>
+    {gk.card(56, 896, 806, 236, "EVERY DOOR HAS TWO SIDES", f'<img class="px" src="{ta("chisel")}" style="width:22px;" />', body=gate_strip())}
     """
 
 
-def finality_ring_svg() -> str:
-    """Diagram of the 11 outer statue plinths, central gated Heart Altar, and 5th bridge rising north."""
-    import math
-    out = ['<svg width="310" height="300" viewBox="0 0 310 300">']
-    # 5th ascending bridge north
-    out.append('<rect x="141" y="54" width="28" height="72" fill="#E8E4D8" stroke="#B58932" stroke-width="2.5" />')
-    for y in range(62, 118, 12):
-        out.append(f'<line x1="143" y1="{y}" x2="167" y2="{y}" stroke="#B58932" stroke-width="2" />')
-    out.append('<circle cx="155" cy="34" r="24" fill="#F9FBF9" stroke="#D4A84A" stroke-width="3.5" />')
-    out.append('<circle cx="155" cy="34" r="8" fill="#88F0FF" stroke="#B58932" stroke-width="2" />')
-    # Outer ring & 11 plinths
-    out.append('<circle cx="155" cy="196" r="86" fill="#EEF4F2" stroke="#224D59" stroke-width="3.5" />')
-    for i in range(11):
-        ang = (i / 11.0) * math.pi * 2.0 - math.pi / 2.0 + 0.28
-        px = 155 + math.cos(ang) * 64
-        py = 196 + math.sin(ang) * 64
-        out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="9" fill="#5E6A68" stroke="#1E282C" stroke-width="2" />')
-        out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="#FFFFFF" />')
-    # Central Heart Altar
-    out.append('<rect x="135" y="176" width="40" height="40" rx="6" fill="#3E9A7A" stroke="#1E282C" stroke-width="3" />')
-    out.append('<circle cx="155" cy="196" r="9" fill="#B874EA" stroke="#FFFFFF" stroke-width="2" />')
-    out.append("</svg>")
-    return "".join(out)
+def right_page() -> str:
+    ring = Image.open(gk.RENDERS / "bg_ring_full.png").convert("RGBA")
+    ring = ring.crop((0, 0, ring.width, int(ring.height * 0.70)))
+    rw = 760
+    rh = round(ring.height * rw / ring.width)
+    appar = gk.render("bg_apparition")
+    statue = gk.render("bg_statue_unending")
+    pocket = gk.render("bg_pocket")
+    gems = "".join(sprite(_tint_gem_uri("infused_gem", c), 30) for c in ((124, 175, 198), (147, 36, 35), (31, 31, 161)))
+    steps = "".join(f'<rect x="{372 + i * 0}" y="{150 - i * 13}" width="{30 - i * 1.6:.0f}" height="12" fill="none"'
+                    f' stroke="#2B4A58" stroke-width="2" stroke-dasharray="5 4" opacity="{0.55 - i * 0.05:.2f}"/>' for i in range(8))
+    return f"""
+    <div class="abs" style="left:0; top:0; width:918px; height:250px; z-index:2;
+      background:linear-gradient(to bottom, rgba(214,228,232,.95), rgba(214,228,232,0));"></div>
+    <svg class="abs" style="left:66px; top:16px; z-index:6;" width="800" height="200" viewBox="0 0 800 200">{steps}
+      </svg>
+    <img class="abs" src="{_uri(ring)}" style="left:{459 - rw / 2:.0f}px; top:170px; width:{rw}px; z-index:4;" />
+    <div class="abs" style="left:60px; top:186px; z-index:7;">{gk.cipher(["ELEVEN AND ONE"], T.deep)}</div>
+
+    {gk.card(56, 170 + rh + 20, 806, 1110 - (170 + rh + 20), "UNENDING", f'<img class="px" src="{ta("totem_of_unending")}" style="width:22px;" />', alt=True, body=f'''
+      {gk.img(statue[0], 30, 52, 96)}
+      <div class="abs" style="left:140px; top:86px;">{sprite(ta("totem_of_unending"), 64)}</div>
+      <div class="abs" style="left:236px; top:56px; width:250px; height:150px; border-right:2px dashed {T.border};">
+        {gk.img(pocket[0], 0, 6, 150)}
+        <div class="abs" style="left:156px; top:30px; display:flex; flex-direction:column; gap:8px;">{gk.mouse(T)}<span style="white-space:nowrap;">{sweep("30 s", 0.6)}</span></div>
+      </div>
+      <div class="abs" style="left:506px; top:62px; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;">{gk.heart_row(0, T.ink)}{gk.arrow(T.head2, 40)}{gk.heart_row(2, T.ink)}</div>
+        <div style="display:flex; align-items:center; gap:10px;">{sprite(ta("totem_of_unending"), 34)}{sweep("5 min", 0.15)}</div>
+      </div>
+      <div class="abs" style="left:18px; top:226px; right:18px; bottom:16px; background:#232C30; border:3px solid #7A5A9A; border-radius:8px;">
+        {gk.img(appar[0], 26, 10, 92)}
+        {gk.img(appar[0], 620, 10, 92)}
+        <svg class="abs" style="left:150px; top:16px;" width="440" height="{1110 - (170 + rh + 20) - 280}" viewBox="0 0 440 200">
+          <ellipse cx="220" cy="100" rx="200" ry="86" fill="none" stroke="#C9B6E4" stroke-width="2.4" stroke-dasharray="8 6"/></svg>
+        <div class="abs" style="left:338px; top:60px;">{sprite(ta("totem_of_unending"), 56)}</div>
+        <div class="abs" style="left:300px; top:20px; font:900 22px Liberation Sans; color:#E6DAF6;">32</div>
+        <div class="abs" style="left:134px; top:24px; display:flex; flex-direction:column; gap:4px;">{gems}</div>
+        <div class="abs" style="left:444px; top:110px; font:900 26px Liberation Sans; color:#E6DAF6;">×2</div>
+        <div class="abs" style="left:540px; top:100px; width:44px; height:44px; background:#8B8B8B; border:3px solid #373737;
+          display:flex; align-items:center; justify-content:center; font:900 22px Liberation Sans; color:#373737;">0</div>
+      </div>''')}
+    """
 
 
 def build_html() -> str:
-    ink, deep = T.ink, T.deep
-
-    left = f"""
-    <div class="abs" style="left:56px; top:38px;">
-      <div style="font:900 18px Liberation Sans; letter-spacing:4px; color:{T.head};">THE</div>
-      <div style="font:900 56px Oranienbaum, Georgia, serif; letter-spacing:2px; line-height:0.95; color:{ink};">BEGINNING</div>
-      <div style="margin-top:6px;">{gk.cipher(["THE SPACE BEFORE THE WORLD"], deep)}</div>
-    </div>
-
-    {gk.card(56, 178, 806, 360, "FOURTEEN RUNES", f'<img class="px" src="{ta("chisel")}" style="width:22px;" />', body=f'''
-      <div class="abs" style="left:28px; top:66px;">{rune_gate_svg(False)}</div>
-      <div class="abs" style="left:212px; top:146px;">{gk.arrow(T.accent, 64)}</div>
-      <img class="abs px" src="{ta("chisel")}" style="left:222px; top:96px; width:44px;" />
-      <div class="abs" style="left:294px; top:66px;">{rune_gate_svg(True)}</div>
-      <div class="abs" style="left:486px; top:76px; width:300px;">
-        {gk.cipher(["WEATHERED GATES IN RUIN", "FIND TWO OR THREE", "TO READ ALL FOURTEEN", "ANY FULL STONE WORKS", "CARVE ALL FOURTEEN", "TO OPEN THE WHITE DOOR"], deep)}
-      </div>
-      <div class="abs" style="left:486px; top:286px; background:#FFFFFF; border:2px solid {T.border}; border-radius:6px; padding:8px 12px;">
-        <div style="font:900 16px Liberation Sans; color:{ink};">ALL RUNES GLOW INSIDE</div>
-      </div>''')}
-
-    {gk.card(56, 566, 806, 558, "ACROSS EVERY WORLD", f'<img class="px" src="{ta("totem_of_the_beginning")}" style="width:22px;" />', alt=True, body=f'''
-      <div class="abs" style="left:22px; top:70px;">{nexus_map_svg()}</div>
-      <div class="abs" style="left:404px; top:76px; width:380px;">
-        {gk.cipher(["FOUR GATES ABOVE CLOUDS", "ENTER THE NETHER OR END", "ITS FOURTEEN RUNES APPEAR", "ON ITS DARK FRAME", "DOUBLE BACK AND CARVE", "A COPY TO LINK BOTH"], (112, 80, 26))}
-      </div>
-      <div class="abs" style="left:404px; top:366px; width:372px; background:{T.card}; border:2.4px solid {T.border}; border-radius:8px; padding:12px 14px;">
-        <div style="font:900 18px Liberation Sans; color:{ink}; margin-bottom:6px;">UNTOUCHABLE GROUND</div>
-        {gk.cipher(["PLACED BLOCKS RETURN", "BROKEN STONE HEALS", "ONLY STATUES ENDURE"], deep)}
-      </div>''')}
-    """
-
-    right = f"""
-    {gk.card(56, 40, 806, 456, "FINALITY", f'<img class="px" src="{ta("totem_of_the_beginning")}" style="width:22px;" />', body=f'''
-      <div class="abs" style="left:28px; top:68px;">{finality_ring_svg()}</div>
-      <div class="abs" style="left:368px; top:76px; width:414px;">
-        {gk.cipher(["SET ALL ELEVEN STATUES", "ROUND THE RING", "LINK EVERY WORLD", "THEN CROWN THE HEART", "WITH THE BEGINNING", "A FIFTH WAY RISES NORTH"], deep)}
-      </div>
-      <img class="abs px" src="{ta("totem_of_the_beginning")}" style="left:372px; top:320px; width:64px;" />
-      <div class="abs" style="left:452px; top:340px;">{gk.arrow(T.head2, 54)}</div>
-      <img class="abs px" src="{ta("totem_of_unending")}" style="left:520px; top:320px; width:64px;" />
-      <div class="abs" style="left:600px; top:332px; width:180px;">
-        <div style="font:900 16px Liberation Sans; color:{ink};">YOU MAY TAKE THE ELEVEN BACK</div>
-      </div>''')}
-
-    {gk.card(56, 524, 806, 600, "TOTEM OF UNENDING", f'<img class="px" src="{ta("totem_of_unending")}" style="width:22px;" />', alt=True, body=f'''
-      <img class="abs px" src="{ta("totem_of_unending")}" style="left:44px; top:74px; width:116px;" />
-      <div class="abs" style="left:188px; top:76px; width:590px;">
-        <div style="font:900 22px Liberation Sans; color:{ink}; margin-bottom:8px;">POCKET WHITE GATE</div>
-        {gk.cipher(["USE IT TO OPEN A WHITE DOOR FOR TWENTY SECONDS", "STEP BACK OUT WHERE YOU CALLED IT"], deep)}
-      </div>
-      <div class="abs" style="left:188px; top:216px; width:590px;">
-        <div style="font:900 22px Liberation Sans; color:{ink}; margin-bottom:8px;">THE FAR SHORE</div>
-        {gk.cipher(["A FATAL BLOW BLINKS YOU TO THE BEGINNING", "THE TOTEM IS NEVER SPENT"], deep)}
-      </div>
-      <div class="abs" style="left:44px; top:370px; width:718px; background:#232C30; border:3px solid #D4A84A; border-radius:8px; padding:16px 20px;">
-        <div style="font:900 20px Liberation Sans; letter-spacing:1.5px; color:#F6E6B4; margin-bottom:8px;">APPARITIONS WHILE CARRIED</div>
-        <div style="font:700 16px Liberation Sans; color:#E4F2F4; line-height:1.45;">
-          Carrying the Totem of Unending draws gem-armored Apparitions out of the spaces between.
-          They dissolve in light on death and drop nothing. Stash it or set it down as a statue for peace.
-        </div>
-      </div>''')}
-    """
-    return gk.spread("The Beginning", T, PAGES, left, right, NOTES)
+    return gk.spread("The Beginning", T, PAGES, left_page(), right_page(), NOTES)
 
 
 def render_beginning_poster(out_png: Path = REPO / "build/posters/the_beginning_poster.png") -> Path:

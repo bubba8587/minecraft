@@ -37,7 +37,7 @@ class Entry:
 
 # Running order
 RUNNING: list[Entry] = [
-    Entry((2, 3), "Front", "front", "Contents", "The Beginning and the End", "banner; old book", "planned", out='', unlock=('opening the book', 'finding the Beginning or the End')),
+    Entry((2, 3), "Front", "front", "Contents", "Old book: the sanctuary from above", "banner; old book", "built", "tunic_front", out='front', unlock=('opening the book', 'finding the Beginning or the End')),
     Entry((4, 5), "I. The Wide World", "wander", "Wander: sites", "Wander: visitors, Wanderite", "corner title", "built", "tunic_wander", out='wander_puzzles', unlock=('first Wander site solved', 'meeting a Wandering Visitor')),
     Entry((6, 7), "I. The Wide World", "camps", "Monster camps", "Trader posts", "warning plaque", "built", "tunic_camps", out='monster_camps', unlock=('first monster camp seen', 'a trader post with a visitor')),
     Entry((8, 9), "I. The Wide World", "creepers_drowned", "Creepers", "Drowned", "bestiary cards", "built", "tunic_creepers_drowned", out='creepers_drowned', unlock=('first watcher creeper', 'first drowned grab')),
@@ -59,9 +59,9 @@ RUNNING: list[Entry] = [
     Entry((40, 41), "VI. Treasures & Tools", "gems", "Infused Gems", "Infused Gems", "icon banner", "built", "tunic_gems", out='infused_gems', unlock=('first gem', 'first gem set in gear')),
     Entry((42, 43), "VI. Treasures & Tools", "beacons_mining", "Beacons", "Mining", "item cards", "built", "tunic_beacons_mining", out='beacons_mining', unlock=('first beacon payload', 'first rare find in stone')),
     Entry((44, 45), "VII. The Beginning", "beginning", "The Beginning", "Finality & Unending", "corner title", "built", "tunic_beginning", out='the_beginning', unlock=('first Beginning Gate entered', 'Finality unlocked')),
-    Entry((46, 47), "Back", "secrets", "Hidden Secrets", "Hidden Secrets", "banner (chapter)", "planned", out='', unlock=('a secret found', 'five secrets found')),
+    Entry((46, 47), "Back", "secrets", "Hidden Secrets", "Hidden Secrets", "banner (chapter)", "built", "tunic_secrets", out='hidden_secrets', unlock=('a secret found', 'five secrets found')),
     Entry((48, 49), "Back", "checklists", "Seen It All", "The 64 relic names", "none", "built", "tunic_checklists", out='checklists', unlock=('first Wander site', 'first relic name')),
-    Entry((50, 51), "Back", "memo", "Memo", "Memo", "none", "planned", out='', unlock=('always', '')),
+    Entry((50, 51), "Back", "memo", "Memo", "Memo", "none", "built", "tunic_memo", out='memo', unlock=('always', '')),
 ]
 
 BY_SUBJECT = {e.subject: e for e in RUNNING}

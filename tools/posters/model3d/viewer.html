@@ -215,7 +215,7 @@ function buildModelGeometry(modelSpec, pose = {}) {
     positions: new Float32Array(positions),
     normals: new Float32Array(normals),
     uvs: new Float32Array(uvs),
-    indices: new Uint16Array(indices),
+    indices: new Uint32Array(indices),
   };
 }
 
@@ -471,7 +471,7 @@ window.renderEntityModel = async function(config) {
   gl.bindTexture(gl.TEXTURE_2D, glowTex);
   gl.uniform1i(gl.getUniformLocation(prog, 'uGlowTex'), 1);
 
-  gl.drawElements(gl.TRIANGLES, geo.indices.length, gl.UNSIGNED_SHORT, 0);
+  gl.drawElements(gl.TRIANGLES, geo.indices.length, gl.UNSIGNED_INT, 0);
   gl.finish();
 
   return canvas.toDataURL('image/png');
