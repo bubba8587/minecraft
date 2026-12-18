@@ -205,6 +205,7 @@ public class EchoClientGameTest implements FabricClientGameTest {
 
 	/** The Unending glints over a block placed with a full bar's cost, and an echo strike's sonic boom line, a few ticks in. */
 	private static void effects(ClientGameTestContext context, TestServerContext server, int x, int y, int z) {
+		server.runCommand("time set noon");
 		server.runCommand("gamemode spectator @p");
 		tp(context, server, x + 0.5, y + 1.0, z + 4.5, 180, 10);
 		server.runOnServer(s -> {
@@ -213,7 +214,7 @@ public class EchoClientGameTest implements FabricClientGameTest {
 			level.setBlockAndUpdate(block, Blocks.DIAMOND_BLOCK.defaultBlockState());
 			io.github.bubba8587.bubbas_totems_artifacts.thebeginning.UnendingParticles.placed(level, block, EchoTuning.CHARGE_CAPACITY);
 			io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoStrike.boom(level,
-					new net.minecraft.world.phys.Vec3(x + 2.5, y + 1.6, z - 1.5), new net.minecraft.world.phys.Vec3(x + 1.5, y + 1.0, z + 2.5));
+					new net.minecraft.world.phys.Vec3(x + 0.5, y + 1.5, z + 0.5), new net.minecraft.world.phys.Vec3(x + 5.5, y + 1.5, z + 0.5));
 		});
 		context.waitTicks(4);
 		context.takeScreenshot("echo-effects");

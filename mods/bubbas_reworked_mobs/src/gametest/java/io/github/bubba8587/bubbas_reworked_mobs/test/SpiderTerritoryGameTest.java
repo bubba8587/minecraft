@@ -104,7 +104,7 @@ public class SpiderTerritoryGameTest {
 		trunkRows(helper);
 		ServerLevel level = helper.getLevel();
 		GiantSpider giant = giant(helper, 6.5, 8.5);
-		helper.assertTrue(giant.spin(level) >= 3, "no home web");
+		helper.assertTrue(giant.spin(level) >= 3, "no home web at " + giant.blockPosition());
 		SpiderTerritories.Territory t = giant.territory();
 		helper.assertTrue(t != null, "no territory");
 		helper.assertTrue(giant.spin(level) >= 3, "no subsidiary web on the other row");
@@ -188,18 +188,20 @@ public class SpiderTerritoryGameTest {
 		roomTrunks(helper);
 		ServerLevel level = helper.getLevel();
 		GiantSpider giant = giant(helper, 4.5, 2.5);
-		helper.assertTrue(giant.spin(level) >= 3, "no home web");
+		helper.assertTrue(giant.spin(level) >= 3, "no home web at " + giant.blockPosition());
 		SpiderTerritories.Territory t = giant.territory();
-		helper.assertFalse(SpiderTerritories.ownerGone(level, t), "gone while standing there");
+		helper.assertFalse(SpiderTerritories.ownerGone(level, t), "gone while standing there: last seen " + SpiderTerritories.lastSeen(t));
 		ChunkPos here = giant.chunkPosition();
 		SpiderTerritories.seenIn(t, new ChunkPos(here.x() + 3, here.z()));
 		giant.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
-		helper.assertTrue(SpiderTerritories.of(level, giant.getUUID()) == t, "unloading released the claim");
+		helper.assertTrue(SpiderTerritories.of(level, giant.getUUID()) == t, "unloading released the claim: now " + SpiderTerritories.of(level, giant.getUUID()));
 		helper.assertTrue(SpiderTerritories.lastSeen(t).equals(java.util.Optional.of(here.pack())), "where it unloaded wasn't remembered: " + SpiderTerritories.lastSeen(t));
 		SpiderTerritories.seenIn(t, new ChunkPos(here.x() + 4000, here.z() + 4000));
-		helper.assertFalse(SpiderTerritories.ownerGone(level, t), "counted missing while it's out in unloaded land");
+		helper.assertFalse(SpiderTerritories.ownerGone(level, t), "counted missing while it's out in unloaded land: last seen "
+				+ SpiderTerritories.lastSeen(t));
 		SpiderTerritories.seenIn(t, here);
-		helper.assertTrue(SpiderTerritories.ownerGone(level, t), "not counted missing with the chunk it was last seen in loaded without it");
+		helper.assertTrue(SpiderTerritories.ownerGone(level, t), "not counted missing with the chunk it was last seen in loaded without it: last seen "
+				+ SpiderTerritories.lastSeen(t) + ", chunk loaded " + level.hasChunk(here.x(), here.z()) + ", giant still found " + level.getEntity(giant.getUUID()));
 		SpiderTerritories.release(level, giant.getUUID());
 		helper.succeed();
 	}
@@ -210,7 +212,7 @@ public class SpiderTerritoryGameTest {
 		roomTrunks(helper);
 		ServerLevel level = helper.getLevel();
 		GiantSpider giant = giant(helper, 4.5, 2.5);
-		helper.assertTrue(giant.spin(level) >= 3, "no home web");
+		helper.assertTrue(giant.spin(level) >= 3, "no home web at " + giant.blockPosition());
 		SpiderTerritories.Territory before = giant.territory();
 		var encoded = SpiderTerritories.SAVED.persistenceCodec().encodeStart(NbtOps.INSTANCE, level.getAttached(SpiderTerritories.SAVED)).getOrThrow();
 		List<SpiderTerritories.Territory> decoded = SpiderTerritories.SAVED.persistenceCodec().parse(NbtOps.INSTANCE, encoded).getOrThrow();
