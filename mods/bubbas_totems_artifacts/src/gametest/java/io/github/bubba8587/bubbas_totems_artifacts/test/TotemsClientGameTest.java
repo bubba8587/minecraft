@@ -159,10 +159,22 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 			double flyJerk = 0.0;
 			double hoverMove = 0.0;
 			double hoverGap = 0.0;
+			long lastTime = context.computeOnClient(mc -> mc.level.getGameTime());
+			int multiTickSamples = 0;
 			for (int t = 0; t < 80; t++) {
 				context.waitTick();
 				java.util.Map<Integer, net.minecraft.world.phys.Vec3> onServer = server.computeOnServer(s -> positions(s.overworld(), s.getPlayerList().getPlayers().getFirst()));
 				java.util.Map<Integer, net.minecraft.world.phys.Vec3> onClient = context.computeOnClient(mc -> positions(mc.level, mc.player));
+				long time = context.computeOnClient(mc -> mc.level.getGameTime());
+				// steps compare only across samples one game tick apart (a screenshot can let several ticks pass)
+				if (time - lastTime != 1) {
+					multiTickSamples++;
+					step.clear();
+					before.putAll(onClient);
+					lastTime = time;
+					continue;
+				}
+				lastTime = time;
 				for (java.util.Map.Entry<Integer, net.minecraft.world.phys.Vec3> e : onClient.entrySet()) {
 					net.minecraft.world.phys.Vec3 last = before.get(e.getKey());
 					net.minecraft.world.phys.Vec3 move = last == null ? null : e.getValue().subtract(last);
@@ -187,10 +199,10 @@ public class TotemsClientGameTest implements FabricClientGameTest {
 				}
 			}
 			context.takeScreenshot("totems-gathering-full-held");
-			System.out.printf(java.util.Locale.ROOT, "GATHERING full inventory: %d items, worst change of step in flight %.3f, worst step hovering %.3f, worst client-server gap hovering %.3f%n",
-					before.size(), flyJerk, hoverMove, hoverGap);
-			if (before.size() != drops.length || hoverMove > 0.02 || hoverGap > 0.3 || flyJerk > 0.35) {
-				throw new AssertionError("gathering with a full inventory: %d items, change of step %.3f, hovering step %.3f, gap %.3f".formatted(before.size(), flyJerk, hoverMove, hoverGap));
+			System.out.printf(java.util.Locale.ROOT, "GATHERING full inventory: %d items, worst change of step in flight %.3f, worst step hovering %.3f, worst client-server gap hovering %.3f, samples spanning more than one tick %d%n",
+					before.size(), flyJerk, hoverMove, hoverGap, multiTickSamples);
+			if (before.size() != drops.length || hoverMove > 0.02 || hoverGap > 0.3 || flyJerk > 0.35 || multiTickSamples > 8) {
+				throw new AssertionError("gathering with a full inventory: %d items, change of step %.3f, hovering step %.3f, gap %.3f, multi-tick samples %d".formatted(before.size(), flyJerk, hoverMove, hoverGap, multiTickSamples));
 			}
 			server.runCommand("kill @e[type=item]");
 			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().clearContent());

@@ -114,6 +114,8 @@ public class RefModClientGameTest implements FabricClientGameTest {
 ```
 Results of an action often appear only after a tick (`waitTick`) or a packet round trip (`waitForServerboundPackets` then `waitForClientboundPackets`). When debugging, take a screenshot first. 26.x client API differences: the current screen is `client.gui.screen()`, and the F3 overlay is `client.debugEntries.setOverlayVisible(bool)` (from the fapi testmod).
 
+Per-tick measurements (steps, jerk, speed): a `takeScreenshot` inside the sampling loop can let several game ticks pass before the next `waitTick()` returns (seen: 3 ticks, so every item's step tripled for one sample). Read `mc.level.getGameTime()` with each sample and compare only samples exactly one tick apart, counting and bounding the skipped ones so the check can't go empty (`TotemsClientGameTest`, Gathering full inventory).
+
 ## Headless in CI
 
 - Loom 1.19 dev run tasks (`AbstractRunTask`) automatically wrap **client** runs in `xvfb-run -a` when **env `CI` is set, the OS is Linux, and `xvfb-run` is on PATH** (`getUseXvfb()` can override this). GitHub Actions sets `CI=true`. (src: loom `task/AbstractRunTask.java` ~L180, `util/XVFBExistsValueSource.java`)
