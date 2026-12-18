@@ -186,4 +186,35 @@ public class HauntedCampsGameTest {
 			helper.succeed();
 		});
 	}
+
+	/** A ghostly member gives back what it picked up (a dead player's sword), and a converted member stays ghostly. */
+	@GameTest(structure = CampsGameTest.FIELD, skyAccess = true, maxTicks = 20)
+	public void ghostsGiveBackPickedUpItemsAndStayGhostlyWhenConverted(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		CampPiece piece = camp(helper, CampKind.ZOMBIE, 31L);
+		CampSite site = site(helper, piece);
+		CampSites.haunt(level, site);
+		List<Mob> roster = CampRoster.spawn(level, site);
+		Mob holder = roster.get(0);
+		Mob converting = roster.stream().filter(m -> m != holder && m instanceof net.minecraft.world.entity.monster.zombie.Zombie).findFirst()
+				.orElseThrow(() -> helper.assertionException("a second zombie"));
+		holder.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+		holder.setGuaranteedDrop(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+		ServerPlayer player = TestPlayers.survival(helper);
+		player.snapTo(holder.getX() + 2, holder.getY(), holder.getZ());
+		holder.hurtServer(level, level.damageSources().playerAttack(player), 10000.0F);
+		Mob drowned = converting.convertTo(net.minecraft.world.entity.EntityTypes.DROWNED, net.minecraft.world.entity.ConversionParams.single(converting, true, true), m -> { });
+		helper.assertTrue(drowned != null, "the zombie converts");
+		helper.assertTrue(CampHaunting.isHaunted(drowned) && Ghostly.isGhostly(drowned), "the drowned is still a ghostly member");
+		helper.runAfterDelay(2, () -> {
+			AABB around = holder.getBoundingBox().inflate(4);
+			List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, around);
+			helper.assertTrue(items.size() == 1 && items.get(0).getItem().is(net.minecraft.world.item.Items.DIAMOND_SWORD), "only the picked-up sword drops: " + items);
+			helper.assertTrue(level.getEntitiesOfClass(ExperienceOrb.class, around).isEmpty(), "no experience dropped");
+			roster.forEach(Entity::discard);
+			drowned.discard();
+			items.forEach(Entity::discard);
+			helper.succeed();
+		});
+	}
 }

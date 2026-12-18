@@ -31,7 +31,7 @@ A craftable, weaker cousin of the elytra.
   - One phantom membrane restores 25 % (81 points, about 81 seconds of gliding).
 - **No wear code of our own:** vanilla `LivingEntity#updateFallFlying` damages a random worn `glider` item by 1 every 20 gliding ticks (server side), and `LivingEntity#canGlideUsing` refuses any glider item whose next damage would break it (`ItemStack#nextDamageWillBreak`), so gliding stops at 1 durability and the item never breaks in flight. A creative player (infinite materials) takes no wear. Armor hits don't wear it (no damage on hurt).
 - **Enchanting:** item tags (mod data) `data/minecraft/tags/item/enchantable/durability.json` (Mending, Unbreaking, Curse of Vanishing) and `enchantable/equippable.json` (Curse of Binding) list the Glider, matching the elytra's tag memberships. Not in `enchantable/armor`, so Unbreaking uses the non-armor chance, as on the elytra. No `enchantable` component, so no enchanting table, as on the elytra (books at an anvil only).
-- **No broken-look icon:** the elytra swaps to a "broken" item model at 1 durability; the Glider keeps its normal icon (the durability bar shows the state). A broken icon is open for the owner (`BACKLOG.md`).
+- **Broken icon at 1 durability, like the elytra:** `items/glider.json` is a `minecraft:condition` on `minecraft:broken` (vanilla's elytra item definition), swapping to `item/glider_broken`, the Glider's materials over vanilla's torn elytra silhouette.
 - In the Tools & Utilities creative tab after the elytra (owner confirmed).
 - **Recipe** `data/bubbas_extra_recipes/recipe/glider.json` (mod data, not the datapack): the owner's original elytra recipe. Diamond, bamboo, diamond / phantom membrane, empty, phantom membrane / feather, empty, feather. Result: one Glider.
 
@@ -133,6 +133,4 @@ All objectives have tests. Test-lite (`specs/quality.md`, "Test suites"): `Extra
 
 ## Open
 
-- Real Glider art (item and wings, 16x and 32x) and a mod icon, both made by a person (`BACKLOG.md`).
-- Whether the Glider gets a "broken" icon at 1 durability like the elytra (needs art; would go on `docs/art-todo.md`).
-- Glider numbers (turn blend 0.03, rocket power 0.6, durability 324) and Synthetic Diamond Ore's 25 % are starting values to tune by playtest.
+- A mod icon made by a person before a Modrinth release (B14); the in-game Glider art is agent-made (`docs/art-todo.md`).

@@ -13,5 +13,5 @@ Owner's idea, deliberately loose: "a talisman that faintly glows near undead." I
 - **Visual:** `items/grave_talisman.json` is a `range_dispatch` on the numeric item model property `bubbas_totems_artifacts:grave_talisman_glow` (registered into `BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE`).
   - Levels 1-3 are a `composite` of the flat item and a gem cuboid (`models/item/grave_talisman_glow_<n>.json`, `light_emission` 5 / 10 / 15), because a flat `item/generated` layer can't carry `light_emission`.
   - All share `item/grave_talisman_held`, which raises the first-person pose so the gem is on screen. No particle or sound.
-- **Art:** placeholder textures from `tools-local/make_talisman_textures.py` (16x and 32x); to be replaced by hand-drawn art.
+- **Art:** drawn pixel by pixel at 16x and natively at 32x by `tools-local/make_talisman_textures.py` (`TALISMAN` / `TALISMAN_32`): an arched gravestone pendant on a twisted cord with a gem lit in 3 steps; details in `docs/art-todo.md`.
 - **Prior art:** nothing on Modrinth senses undead with an item. Closest: Slime Amulet (MIT, glows in slime chunks), Hostile Awareness, Player Radar. The idea is Sting from The Hobbit.

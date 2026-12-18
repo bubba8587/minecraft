@@ -170,12 +170,11 @@ public final class CampHaunting {
 			done.add(pos);
 		}
 		for (CampSite.Key key : site.keys) {
-			if (!done.contains(key.pos()) && level.getBlockState(key.pos()).canBeReplaced() && put(level, key.pos(), key.state())) {
+			if (!done.contains(key.pos()) && level.getBlockState(key.pos()).canBeReplaced() && level.getFluidState(key.pos()).isEmpty() && put(level, key.pos(), key.state())) {
 				placed++;
 				done.add(key.pos());
 			}
 		}
-		site.haunted = true;
 		Boolean stands = CampBanners.standsIn(level, site.box, site.kind, true);
 		HauntedCampRules.Outcome outcome = HauntedCampRules.haunt(stands != null && stands, site.spawned, site.members.isEmpty(), placed);
 		site.haunted = true;

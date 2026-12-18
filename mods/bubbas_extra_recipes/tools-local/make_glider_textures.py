@@ -16,8 +16,10 @@ diamond).
   (u 35) and the shoulder-end cap over spar and crossbar are painted on the back half of the box only, as vanilla's
   elytra does, so it stays slim. The trailing edge's side (u 22) and the wingtip cap (u 34-44, v 0-2) are left
   clear, so the membrane reads as a thin sheet and no plate floats at the tip.
-- Icon: vanilla's elytra icon silhouette: bamboo yoke with a diamond clasp, bamboo leading edges, a lavender hem on
-  the trailing edges, membrane inside and feather tips.
+- Icon: vanilla's elytra icon silhouette: bamboo yoke with a diamond clasp, jointed bamboo leading edges (node rings
+  like the worn spar's), a reed batten across each wing, a lavender hem on the trailing edges, membrane inside and
+  feather tips. The broken icon (shown at 1 durability, like the elytra's)
+  is the same rules over vanilla's torn elytra_broken silhouette.
 """
 import sys
 from pathlib import Path
@@ -196,6 +198,10 @@ def feather(u, v, s):
 
 # --- Icon ------------------------------------------------------------------------------------------------------
 
+ICON_NODES = (4.0, 8.0)  # bamboo node rings down the icon's spars (v), like the worn spar's
+ICON_BATTEN = ((6.0, 2.5), (3.2, 10.5))  # a reed batten from the yoke toward the tip, (u from the outer edge, v)
+
+
 def icon(src):
 	s = src.width // 16
 	src = src.convert("RGBA")
@@ -222,11 +228,18 @@ def icon(src):
 			elif v >= 11:
 				c = on_ramp(0.0 if (outside or inside or under) else (1.0 if (int(u * s) + (y // s)) % 2 else 0.7), FEATHER)
 			elif outside:
-				c = on_ramp(0.5 if s == 1 or not op(x + 2 * step, y) else 0.25, BAMBOO)
+				ring = [n for n in ICON_NODES if n <= v < n + 1.0 / s]
+				lit = [n for n in ICON_NODES if n + 1.0 / s <= v < n + 2.0 / s]
+				c = on_ramp(0.05 if ring else (0.95 if lit else (0.5 if s == 1 or not op(x + 2 * step, y) else 0.25)), BAMBOO)
 			elif inside or under:
 				c = on_ramp(0.0, MEMBRANE)
+			elif on_line(uo, v, *ICON_BATTEN, s):
+				c = on_ramp(0.82, BAMBOO)
 			else:
-				c = on_ramp(0.35 + 0.55 * g(x, y), MEMBRANE)
+				shade = 0.35 + 0.55 * g(x, y)
+				if s > 1 and on_line(uo, v - 1.0 / s, *ICON_BATTEN, s):
+					shade -= 0.2  # the batten's shadow
+				c = on_ramp(shade, MEMBRANE)
 			px[x, y] = tuple(c) + (255,)
 	return out
 
@@ -247,13 +260,15 @@ def vanilla_dir(arg):
 
 def main():
 	v = vanilla_dir(sys.argv[1] if len(sys.argv) > 1 else None)
-	sets = [(TEX16, Image.open(v / "item/elytra.png"), Image.open(v / WINGS / "elytra.png")),
-		(TEX32, faithful32.require_image("item/elytra.png"), faithful32.require_image(WINGS + "/elytra.png"))]
-	for base, item, wings in sets:
-		icon, sheet = make(item, wings)
+	sets = [(TEX16, Image.open(v / "item/elytra.png"), Image.open(v / WINGS / "elytra.png"), Image.open(v / "item/elytra_broken.png")),
+		(TEX32, faithful32.require_image("item/elytra.png"), faithful32.require_image(WINGS + "/elytra.png"),
+			faithful32.require_image("item/elytra_broken.png"))]
+	for base, item, wings, broken in sets:
+		face, sheet = make(item, wings)
 		(base / "item").mkdir(parents=True, exist_ok=True)
 		(base / WINGS).mkdir(parents=True, exist_ok=True)
-		icon.save(base / "item/glider.png")
+		face.save(base / "item/glider.png")
+		icon(broken).save(base / "item/glider_broken.png")
 		sheet.save(base / WINGS / "glider.png")
 		print("wrote", base)
 

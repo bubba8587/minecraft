@@ -1,6 +1,14 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "bubbas_extra_recipes:item/glider"
+    "type": "minecraft:condition",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "bubbas_extra_recipes:item/glider"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "bubbas_extra_recipes:item/glider_broken"
+    },
+    "property": "minecraft:broken"
   }
 }

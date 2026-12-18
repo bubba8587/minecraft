@@ -154,7 +154,7 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 			return false;
 		}
 		ItemStack totem = findInHandOrHotbar(player);
-		if (totem == null || player.getCooldowns().isOnCooldown(totem) || saveCooldownLeft(player) > 0) {
+		if (totem == null || saveCooldownLeft(player) > 0) {
 			return false;
 		}
 		MinecraftServer server = player.level().getServer();

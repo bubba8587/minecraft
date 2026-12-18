@@ -11,7 +11,7 @@ Part of the [Reworked Mobs: monster camps spec](README.md). Tied to The Beginnin
 - **The banners:** each of the camp's banners becomes a white Beginning banner where it stands, keeping its rotation or wall facing. Where a banner once stood but was broken (a camp the player already cleared), a white one goes back up if the spot can still hold it (empty or replaceable, and the banner can stand there: `canSurvive`); a spot the player has built over keeps what is there. So a camp the player cleared before Finality comes back haunted, and must be cleared again (the owner's "have to break them again").
   - Where the banners stood is remembered from the moment the camp is first seen near a player (`CampSite.keys`, up to 16 spots). If no spot can take a banner, the camp stays cleared.
 - **The ghostly roster:** the camp's normal roster, ghostly white (Reworked Mobs' `api/Ghostly`: drawn pale and see-through, lit from within, shedding white motes, bursting into white wisps and souls when it dies). A roster already out when the camp turns goes ghostly where it stands; a gone roster comes straight back, ghostly (the reset). Patrols from a haunted camp are ghostly too, their leader carrying the white banner.
-- **Tougher, and they drop nothing** (owner, 2026-12-18): vanilla attribute modifiers on every haunted member (id `bubbas_reworked_mobs:haunted`), no loot, no gear, no experience, and no patrol map.
+- **Tougher, and they drop nothing** (owner, 2026-12-18): vanilla attribute modifiers on every haunted member (id `bubbas_reworked_mobs:haunted`), no loot, no gear, no experience, and no patrol map; only items a member picked up (a dead player's gear) drop back (`Mob.dropPreservedEquipment`).
 - **The fire does nothing:** a lit campfire in a haunted camp's area no longer quiets it: the roster appears, the camp resets and its patrols ride out.
 - **Clearing:** break every white banner, as before; the cleared cue plays and the camp stays clear for good (owner, 2026-12-18). Leave a banner standing and it refills haunted, by the camps' daily reset (1 in 3 a day while nobody is within 96 blocks).
 - **Re-arming a cleared haunted camp** (builder's default): a banner put back (its kind's or a white one) re-arms it as for any camp, and it refills haunted, since haunting is the world's state after Finality.
@@ -68,7 +68,7 @@ Haunted members run the camp member mind unchanged ([minds](minds.md)); only the
 
 ## How it's built
 
-- `camp/CampHaunting`: when camps haunt (`awakenWhen`, a predicate Totems & Artifacts sets), the banner (`layers`, `banner`, `isHauntedBanner`, `whiteLike`), remembering key spots (`remember`, on every banner check), turning a camp (`haunt`), marking members (`mark`: `api/Ghostly.mark`, the persistent `bubbas_reworked_mobs:haunted` attachment, the attribute modifiers, healed to full), and the beats.
+- `camp/CampHaunting`: when camps haunt (`awakenWhen`, a predicate Totems & Artifacts sets), the banner (`layers`, `banner`, `isHauntedBanner`, `whiteLike`), remembering key spots (`remember`, on every banner check), turning a camp (`haunt`), marking members (`mark`: `api/Ghostly.mark`, the persistent `bubbas_reworked_mobs:haunted` attachment, the attribute modifiers; a live mob keeps its share of health, a fresh spawn starts full), haunted mounts of patrols, conversions staying haunted (`CampSites.converted`), members that were unloaded when the camp turned marked as they load (`Camps`, `ENTITY_LOAD`), and the drops (`mixin/HauntedDropsMixin`: nothing but items a member picked up), and the beats.
 - `camp/HauntedCampRules`: the rules with no world in them (the fire, what turning leaves a camp with, which banners are keys, the banner's layers), JUnit-tested.
 - `CampSites.tick`: within 96 blocks of a player, after the banner check and the first-visit tidy, an unhaunted camp turns once the world has reached Finality; haunted camps whisper. The roster and reset checks use `CampSite.quieted()` (a lit fire and not haunted); so does a patrol's territory (`CampPatrols.ownsTerritory`).
 - `CampRoster.one` / `pillager` and `CampPatrols.create` mark a haunted camp's members before they're added to the world.
@@ -80,7 +80,7 @@ Haunted members run the camp member mind unchanged ([minds](minds.md)); only the
 
 ## Not vanilla, and why
 
-- `HauntedDropsMixin`: vanilla has no "drops nothing" flag on a living mob short of an empty `DeathLootTable` (private, plus every equipment drop chance and `xpReward`, protected); one cancel covers all three.
+- `HauntedDropsMixin`: vanilla has no "drops nothing" flag on a living mob short of an empty `DeathLootTable` (private, plus every equipment drop chance and `xpReward`, protected); one cancel covers all three, after `dropPreservedEquipment` gives back picked-up items.
 
 ## Tests
 

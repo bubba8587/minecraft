@@ -443,6 +443,9 @@ public final class CampSites {
 		if (from.hasHome() && !to.hasHome()) {
 			to.setHomeTo(from.getHomePosition(), from.getHomeRadius());
 		}
+		if (CampHaunting.isHaunted(from)) {
+			CampHaunting.mark(to);
+		}
 		CampSite site = siteOf(level, from);
 		if (site != null) {
 			site.members.remove(from.getUUID());

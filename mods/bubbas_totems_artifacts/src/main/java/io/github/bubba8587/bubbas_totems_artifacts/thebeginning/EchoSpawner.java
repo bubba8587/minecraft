@@ -57,8 +57,12 @@ public final class EchoSpawner {
 		FabricDefaultAttributeRegistry.register(ECHO, EchoEntity.createAttributes());
 		// A ghostly mob that isn't an Echo (a haunted camp's) slain by a player charges their Totem of Unending
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (!(entity instanceof EchoEntity) && SleeperHook.get().isGhostly(entity) && source.getEntity() instanceof ServerPlayer player) {
-				UnendingCharge.add(player, EchoTuning.CHARGE_PER_CAMP_MOB);
+			if (!(entity instanceof EchoEntity) && SleeperHook.get().isGhostly(entity)) {
+				ServerPlayer player = source.getEntity() instanceof ServerPlayer direct ? direct
+						: entity.getLastHurtByPlayer() instanceof ServerPlayer credited ? credited : null;
+				if (player != null) {
+					UnendingCharge.add(player, EchoTuning.CHARGE_PER_CAMP_MOB);
+				}
 			}
 		});
 	}

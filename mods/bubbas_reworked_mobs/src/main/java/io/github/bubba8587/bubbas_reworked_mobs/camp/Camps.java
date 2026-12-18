@@ -42,6 +42,14 @@ public final class Camps {
 		ServerTickEvents.END_LEVEL_TICK.register(CampSites::tick);
 		ServerTickEvents.END_LEVEL_TICK.register(CampPatrols::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> CampPatrols.died(entity));
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof net.minecraft.world.entity.Mob mob && entity.entityTags().contains(CampTuning.CAMP_TAG) && !CampHaunting.isHaunted(mob)) {
+				CampSite site = CampSites.siteOf(level, mob);
+				if (site != null && site.haunted && site.members.contains(mob.getUUID())) {
+					CampHaunting.mark(mob);
+				}
+			}
+		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			var reason = entity.getRemovalReason();
 			if (reason != null && reason.shouldDestroy() && entity.entityTags().contains(CampTuning.CAMP_TAG)) {

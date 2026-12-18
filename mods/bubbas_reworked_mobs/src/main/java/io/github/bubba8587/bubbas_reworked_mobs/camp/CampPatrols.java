@@ -370,6 +370,9 @@ public final class CampPatrols {
 		mount.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, mob.getYRot(), 0.0F);
 		mount.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.PATROL, null);
 		mount.addTag(CampTuning.PATROL_MOUNT_TAG);
+		if (site.haunted) {
+			CampHaunting.mark(mount);
+		}
 		if (mount instanceof AbstractHorse horse) {
 			horse.setAge(0);
 		}
