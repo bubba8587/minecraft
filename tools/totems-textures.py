@@ -711,6 +711,66 @@ NORTH_WIND_32 = check([
 NORTH_MAT = {**{k: "ice" for k in "123456"}, **{k: "icicle" for k in "iI"}, **{k: "flake" for k in "bfF"}, **GEM_MAT}
 
 
+# --- Unending: the Finality angel — pearl-white idol under a floating gold halo, starlight eyes, upswept feathered
+# wings, a glowing Far-Shore portal heart on the chest, gold belt, the body tapering to a spectral point ---
+UNEND_PAL = {
+	"o": (26, 46, 58), "1": (136, 166, 180), "2": (176, 204, 216), "3": (212, 232, 240), "4": (238, 248, 252),
+	"5": (255, 255, 255), "g": (212, 178, 92), "h": (248, 228, 152), "t": (58, 178, 188), "c": (136, 236, 242),
+}
+UNENDING = check([
+	"....ogh5hhgo....",
+	"................",
+	"....oooooooo....",
+	"....o544321o....",
+	"....o5c22c1o....",
+	"....o433211o....",
+	".oo..oo21oo..oo.",
+	"o54oo432211oo21o",
+	"o543o2tcct1o321o",
+	"o432o2c55c1o211o",
+	".o32o2tcct1o21o.",
+	"..ooo1ghhg1ooo..",
+	"....o322211o....",
+	".....o3221o.....",
+	"......o21o......",
+	".......oo.......",
+])
+UNENDING_32 = check([
+	".........oooooooooooooo.........",
+	".........oghh55hhhhhhgo.........",
+	".........ogggghhhhggggo.........",
+	".........oooooooooooooo.........",
+	"................................",
+	"...........oooooooooo...........",
+	"..........o5444443322o..........",
+	".........o544444333221o.........",
+	".........o54c53333c521o.........",
+	".........o44cc3333cc11o.........",
+	".........o443333322111o.........",
+	".........o333222221111o.........",
+	"..........oooo2211oooo..........",
+	".ooo......oooo2211oooo......ooo.",
+	".o5554oooo443333222111oooo3444o.",
+	".o555544oo443322221111oo334444o.",
+	".o554443oo222tttttt111oo233344o.",
+	".o452453oo22tcc55cct11oo243143o.",
+	".o342343oo22tc5555ct11oo232132o.",
+	"..o32432oo22tc5555ct11oo12312o..",
+	"...o2432oo22tcc55cct11oo1231o...",
+	"....o212oo222tttttt111oo111o....",
+	".....ooo.o11ghhhhhhg11o.ooo.....",
+	".........o11ggghhggg11o.........",
+	".........o332222221111o.........",
+	".........o332222211111o.........",
+	"..........oo33222211oo..........",
+	"...........o33222211o...........",
+	"............oo2211oo............",
+	".............o2211o.............",
+	"..............oooo..............",
+	"................................",
+], 32)
+UNEND_MAT = {**{k: "pearl" for k in "12345"}, **{k: "gold" for k in "gh"}, **{k: "glow" for k in "tc"}}
+
 def dial_centre(grid):
 	pts = [(x, y) for y, row in enumerate(grid) for x, ch in enumerate(row) if ch == "y"]
 	return (min(p[0] for p in pts) + max(p[0] for p in pts) + 1) / 2.0, (min(p[1] for p in pts) + max(p[1] for p in pts) + 1) / 2.0
@@ -755,6 +815,7 @@ def main():
 		("totem_of_clear_skies", CLEAR_SKIES, CLEAR_SKIES_32, SKY_PAL, SKY_MAT, "oA", {"o": "1", "A": "y"}, 19),
 		("totem_of_north_wind", NORTH_WIND, NORTH_WIND_32, NORTH_PAL, NORTH_MAT, "o", {"o": "1"}, 20),
 		("totem_of_sifting", SIFTING, SIFTING_32, SIFT_PAL, SIFT_MAT, "o", {"o": "1"}, 21),
+		("totem_of_unending", UNENDING, UNENDING_32, UNEND_PAL, UNEND_MAT, "o", {"o": "1"}, 22),
 	]
 	for name, grid, grid32, pal, mat, outline, inner, seed in plain:
 		img32 = render(grid32, pal) if grid32 is not None else render32(grid, pal, mat, outline=outline, inner=inner, bevel=1, seed=seed, cf=True)

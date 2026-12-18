@@ -760,6 +760,35 @@ def _add_wraparound_crown(el, name, hi):
 				spire(tx0, tx1, 14.0, 14.5, z0, z1)
 
 
+def _add_halo_ring(el, main_keys, step):
+	"""The Unending's halo as a ring: the icon gives its front bar; the back bar and the two side bars close it round
+	the head's footprint, on whole pixels, in the halo's gold swatches."""
+	F = "#figure"
+	halo = DEPTH_PLANS["unending"]["parts"]["halo"]
+	cells = [(r, c) for r, row in enumerate(main_keys) for c, k in enumerate(row) if k == halo]
+	if not cells:
+		return
+	x0, x1 = 16.0 - (max(c for _, c in cells) + 1) * step, 16.0 - min(c for _, c in cells) * step
+	y0, y1 = 16.0 - (max(r for r, _ in cells) + 1) * step, 16.0 - min(r for r, _ in cells) * step
+
+	def bar(bx0, bx1, z0, z1, sides):
+		h, v = y1 - y0, 16.0 - y1
+		tw = TILE_SIZE["trim"][0]
+		for xa, xb in _chunks(bx0, bx1, tw):
+			for za, zb in _chunks(z0, z1, tw):
+				faces = {"up": face(_tile_crop("crown_top", xa, xb - xa, za, zb - za), F),
+					"down": face(_tile_crop("trim", xa, xb - xa, za, zb - za), F)}
+				for d, outer in (("north", za == z0), ("south", zb == z1), ("east", xb == bx1), ("west", xa == bx0)):
+					if d in sides and outer:
+						u, w = (xa, xb - xa) if d in ("north", "south") else (za, zb - za)
+						faces[d] = face(_tile_crop("trim", u, w, v, h), F)
+				el.append(box([xa, y0, za], [xb, y1, zb], faces))
+
+	bar(x0, x1, 10.0, 11.0, ("north", "south", "east", "west"))
+	bar(x0, x0 + 1.0, 6.0, 10.0, ("east", "west"))
+	bar(x1 - 1.0, x1, 6.0, 10.0, ("east", "west"))
+
+
 def _undying_mask(shifted, outline_chars, scale):
 	"""Solid mask for Undying; at 16x keeps the upper wing ridge (row 8) so wings aren't 1px thin."""
 	mask = _solid_mask(shifted, outline_chars)
@@ -1150,6 +1179,38 @@ DEPTH_PLANS = {
 			("mound", (13, 16), (0, 16), None),
 		],
 	},
+	"unending": {
+		"parts": {
+			"body":   (5, 11, "body", "body", 0),
+			"halo":   (5, 6, "trim", "crown_top", 0),
+			"head":   (5, 11, "body", "head_top", 0),
+			"eyes":   (5, 11, "bright", "bright", 12, "head"),
+			"neck":   (6, 10, "body", "body", 0),
+			"wing":   (7, 9, "body", "body", 0),
+			"wing2":  (8, 10, "body", "body", 0),
+			"wing3":  (9, 11, "body", "body", 0),
+			"crease": None,
+			"heart":  (4, 11, "bright", "bright", 12, "body"),
+			"belt":   (4, 11, "trim", "trim", 0, "body"),
+			"tail":   (6, 10, "body", "body", 0),
+		},
+		"regions": [
+			("halo", (0, 2), (0, 16), "gh5"),
+			("head", (2, 6), (0, 16), None),
+			("eyes", (2, 6), (0, 16), "c"),
+			("neck", (6, 7), (0, 16), None),
+			("wing", (6, 12), (3, 4), None),
+			("wing", (6, 12), (12, 13), None),
+			("wing2", (6, 12), (2, 3), None),
+			("wing2", (6, 12), (13, 14), None),
+			("wing3", (6, 12), (0, 2), None),
+			("wing3", (6, 12), (14, 16), None),
+			("heart", (8, 11), (5, 11), "tc5"),
+			("belt", (11, 12), (4, 12), "gh"),
+			("tail", (12, 16), (0, 16), None),
+			("crease", (2, 16), (0, 16), "o"),
+		],
+	},
 	"undying": {
 		"parts": {
 			"body":  (5, 11, "trim", "trim", 0),
@@ -1276,6 +1337,8 @@ def compile_statue_model(name, raw_grid, outline_chars, hi=False):
 			rotation={"origin": [8.0, 13.0, 8.0], "axis": "y", "angle": 45}, light_emission=15))
 	elif name in ("end", "clear_skies", "north_wind"):
 		_add_wraparound_crown(el, name, hi=hi)
+	elif name == "unending":
+		_add_halo_ring(el, main_keys, step)
 
 	return {
 		"parent": "minecraft:block/block",
@@ -1437,6 +1500,12 @@ STATUE_SPECS = {
 		{"body_ramp": "1234", "keep_chars": "w6543rRqQ", "keep_y_max": 6, "keep_y_min": 13},
 		None,
 	),
+	"unending": (
+		TT.UNENDING, TT.UNENDING_32, TT.UNEND_PAL, "o",
+		{"body": "12345", "dark": "o12", "trim": "gh", "accent": "2345", "bright": "tc5", "head_top": "2345", "crown_top": "gh"},
+		{"body_ramp": "12345", "keep_chars": "gh5", "keep_y_max": 2, "belt_rows": (11, 12), "belt_ch": "g"},
+		None,
+	),
 	"undying": (
 		UNDYING_FALLBACK_16, None, UNDYING_PAL, "o",
 		{"body": "12345", "dark": "o12", "trim": "23456", "accent": "hg", "bright": "456", "head_top": "23456"},
@@ -1446,12 +1515,12 @@ STATUE_SPECS = {
 }
 
 ORDER = ["warding", "keeping", "gathering", "fortification", "growth", "seeking", "beginning", "end", "herding", "clear_skies", "north_wind",
-	"undying", "sifting"]
+	"undying", "sifting", "unending"]
 ITEMS = {"warding": "totem_of_warding", "keeping": "totem_of_keeping", "gathering": "totem_of_gathering",
 	"fortification": "totem_of_fortification", "growth": "totem_of_growth", "seeking": "totem_of_seeking",
 	"beginning": "totem_of_the_beginning", "end": "totem_of_the_end", "herding": "totem_of_herding",
 	"clear_skies": "totem_of_clear_skies", "north_wind": "totem_of_north_wind", "undying": "minecraft:totem_of_undying",
-	"sifting": "totem_of_sifting"}
+	"sifting": "totem_of_sifting", "unending": "totem_of_unending"}
 
 
 def main():

@@ -36,6 +36,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md).
   - Clear Skies: crown band 1 px, gold in bands; rays on whole pixels, none overhanging the band: 2 px broad at the front (tallest), back and sides, 1 px at the corners.
   - North Wind: crown band 1 px, four icicles lit at the tip, two 1 x 1 px gust bars, cheeks 2 px wide.
   - Sifting: frosted canopy 12 wide and 8 deep over a recessed face; glowing soul 2 px proud; red sculk mound (see [Totem of Sifting](#totem-of-sifting-owner-2026-12-18-a-pretty-statue-for-now)).
+  - Unending (the Finality angel; icons `UNENDING` / `UNENDING_32`): gold halo floating 1 px above the head, closed into a ring round the head's footprint (`_add_halo_ring`: the icon's front bar, plus back and side bars on whole pixels); eyes glow (12) on the head; wings swept back a pixel per column (7..9, 8..10, 9..11); the dark seams between wing and body are left open (part `None`), so the wings stand free; portal heart 1 px proud and glowing (12); gold belt 1 px proud; the tail tapers 6..10.
   - *Builder's design calls, not yet confirmed by the owner:* North Wind's four icicles and two gust bars, and Clear Skies' regrouped rays (broad front/back/side rays, narrow corners).
 
 ## Statues give their totem's effect
