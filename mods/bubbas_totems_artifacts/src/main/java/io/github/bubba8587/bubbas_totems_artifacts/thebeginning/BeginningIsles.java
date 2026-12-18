@@ -123,6 +123,25 @@ final class BeginningIsles {
 
 	// ---------------------------------------------------------------- plaza
 
+	/** The core's three materials: a smooth quartz field, light blue glazed terracotta rosettes, glass over hidden light. */
+	static final Block FIELD = Blocks.SMOOTH_QUARTZ;
+	static final Block INLAY = Blocks.GLAZED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE);
+	static final Block GLOW_GLASS = Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE);
+
+	/** A glazed terracotta tile turned so every 2x2 block of them makes one rosette. */
+	static BlockState inlay(int x, int z) {
+		Direction[][] turn = {{Direction.NORTH, Direction.EAST}, {Direction.WEST, Direction.SOUTH}};
+		return INLAY.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,
+				turn[Math.floorMod(z, 2)][Math.floorMod(x, 2)]);
+	}
+
+	/** Whether a plaza floor cell is glass over a sea lantern (the four rays out from the altar). */
+	static boolean plazaGlass(int dx, int dz) {
+		double dist = Math.hypot(dx, dz);
+		int along = Math.abs(dx + dz);
+		return (dx == 0 || dz == 0) && along >= 4 && dist < BeginningTuning.PLAZA_RADIUS - 0.8 && Math.abs(dist - 8.0) >= 0.75;
+	}
+
 	private static void plaza(Plan plan) {
 		int y = BeginningTuning.PLAZA_Y;
 		int r = BeginningTuning.PLAZA_RADIUS;
@@ -132,21 +151,14 @@ final class BeginningIsles {
 				if (dist > r + 0.35) {
 					continue;
 				}
-				boolean path = dx == 0 || dz == 0;
-				int along = Math.abs(dx + dz);
-				Block floor;
-				if (dist >= r - 0.8) {
-					floor = Blocks.TUFF_BRICKS;
-				} else if (path) {
-					floor = along == 5 ? Blocks.SEA_LANTERN : along == 8 ? Blocks.GOLD_BLOCK : Blocks.SMOOTH_QUARTZ;
-				} else if (Math.abs(dist - 8.0) < 0.75) {
-					floor = Blocks.POLISHED_TUFF;
-				} else if (dist >= 2.5 && dist <= 3.6) {
-					floor = Blocks.SMOOTH_QUARTZ;
+				BlockPos p = new BlockPos(dx, y, dz);
+				if (dist >= r - 0.8 || Math.abs(dist - 8.0) < 0.75) {
+					plan.put(p, inlay(dx, dz));
+				} else if (plazaGlass(dx, dz)) {
+					plan.put(p, GLOW_GLASS);
 				} else {
-					floor = Blocks.CALCITE;
+					plan.put(p, FIELD);
 				}
-				plan.put(new BlockPos(dx, y, dz), floor);
 			}
 		}
 	}
@@ -194,7 +206,7 @@ final class BeginningIsles {
 			}
 		}
 		Tier[] tiers = {
-				Tier.of(1, Blocks.POLISHED_TUFF),
+				Tier.of(1, Blocks.SMOOTH_QUARTZ),
 				Tier.of(2, Blocks.CALCITE),
 				Tier.of(4, Blocks.CALCITE, Blocks.TUFF, 0.18),
 				Tier.of(7, Blocks.TUFF, Blocks.CALCITE, 0.22),
@@ -205,14 +217,16 @@ final class BeginningIsles {
 				dripstone(p, below, 1 + (int) (roll2 * 3.0));
 			}
 		});
-		// The geode heart: an amethyst core under the altar, a cluster below it
-		int core = depth.getOrDefault(key(0, 0), 1);
-		plan.put(new BlockPos(0, y - core, 0), Blocks.AMETHYST_BLOCK);
-		for (int i = 1; i <= 3; i++) {
-			plan.details.remove(new BlockPos(0, y - core - i, 0));
+		// The light under the glass rays
+		for (int dx = -r; dx <= r; dx++) {
+			for (int dz = -r; dz <= r; dz++) {
+				if (plazaGlass(dx, dz) && plan.has(new BlockPos(dx, y, dz))) {
+					plan.put(new BlockPos(dx, y - 1, dz), Blocks.SEA_LANTERN);
+				}
+			}
 		}
-		plan.detail(new BlockPos(0, y - core - 1, 0), Blocks.AMETHYST_CLUSTER.defaultBlockState()
-				.setValue(net.minecraft.world.level.block.AmethystClusterBlock.FACING, Direction.DOWN));
+		// Under the altar: the dome's point carries a lantern on a long chain
+		hangHeart(plan, new BlockPos(0, y, 0), depth.getOrDefault(key(0, 0), 1), 3);
 		// Four lanterns on chains under the dome, between the bridges
 		for (int[] c : new int[][] {{5, -5}, {-5, -5}, {5, 5}, {-5, 5}}) {
 			int d = depth.getOrDefault(key(c[0], c[1]), 0);
@@ -224,26 +238,47 @@ final class BeginningIsles {
 
 	// ---------------------------------------------------------------- bridges
 
-	static boolean isLampStep(int step) {
-		return (step - BeginningTuning.PLAZA_RADIUS) % 7 == 3;
+	/** Finality's bridge: the steps (from its start) left open over barriers, where the bridge doesn't rise. */
+	static boolean isFinalityGap(int i) {
+		return (i >= 5 && i <= 7) || (i >= 12 && i <= 15) || (i >= 19 && i <= 23);
 	}
 
-	/** One 3-wide slice of a bridge: quartz brick sides on a quartz molding, lamps and piers every seven blocks. */
+	/** A gate bridge's lamp steps: one in the middle of each visible segment. */
+	static boolean isLampStep(int step) {
+		return step == 13 || step == 20 || step == 26;
+	}
+
+	/**
+	 * A gate bridge's open steps, walked on invisible barriers: three gaps, each wider than the last, the final approach
+	 * to the island the widest.
+	 */
+	static boolean isGapStep(int step) {
+		return (step >= 16 && step <= 17) || (step >= 22 && step <= 24) || (step >= 28 && step <= 31);
+	}
+
+	/** One 3-wide slice of a bridge: a stark quartz deck on a molding, glass lamps over piers, end rods at the gaps. */
 	private static void bridgeSlice(Plan plan, Direction out, int step, Identifier dim) {
 		int y = BeginningTuning.PLAZA_Y;
 		BlockPos c = new BlockPos(out.getStepX() * step, y, out.getStepZ() * step);
 		Direction right = out.getClockWise();
+		if (isGapStep(step)) {
+			for (int side = -1; side <= 1; side++) {
+				plan.put(c.relative(right, side), Blocks.BARRIER);
+			}
+			return;
+		}
 		int end = BeginningTuning.GATE_DISTANCE - BeginningTuning.PLATFORM_HALF;
 		boolean lamp = isLampStep(step);
 		boolean nearPier = isLampStep(step - 1) || isLampStep(step + 1);
+		boolean segmentEnd = isGapStep(step - 1) || isGapStep(step + 1);
 		double blend = Math.max(0, (step - (end - 6)) / 7.0);
 		for (int side = -1; side <= 1; side++) {
 			BlockPos p = c.relative(right, side);
 			if (side == 0) {
-				plan.put(p, lamp ? Blocks.SEA_LANTERN : Blocks.SMOOTH_QUARTZ);
+				plan.put(p, lamp ? GLOW_GLASS : FIELD);
 				if (lamp) {
-					plan.put(p.below(), Blocks.SMOOTH_QUARTZ);
-					plan.put(p.below(2), Blocks.CALCITE);
+					plan.put(p.below(), Blocks.SEA_LANTERN);
+					plan.put(p.below(2), Blocks.SMOOTH_QUARTZ);
 					plan.put(p.below(3), Blocks.CALCITE);
 					hangLantern(plan, p.below(4), 1, Blocks.LANTERN);
 				} else if (nearPier && step > BeginningTuning.PLAZA_RADIUS) {
@@ -256,18 +291,18 @@ final class BeginningIsles {
 			} else {
 				Direction in = side > 0 ? right.getOpposite() : right;
 				boolean worn = BeginningSanctuaryBuilder.crumble(p.getX(), y, p.getZ(), 5) < blend;
-				plan.put(p, worn ? trimFor(dim) : Blocks.TUFF_BRICKS);
-				plan.put(p.below(), stair(Blocks.POLISHED_TUFF_STAIRS, in, Half.TOP));
+				plan.put(p, worn ? trimFor(dim) : FIELD);
+				plan.put(p.below(), stair(Blocks.SMOOTH_QUARTZ_STAIRS, in, Half.TOP));
 			}
 		}
-		if (lamp) {
+		if (segmentEnd) {
+			// A pair of end rods on quartz corbels marks each edge of a gap
 			for (int side : new int[] {-2, 2}) {
 				BlockPos post = c.relative(right, side);
 				Direction in = side > 0 ? right.getOpposite() : right;
-				plan.put(post.below(), stair(Blocks.POLISHED_TUFF_STAIRS, in, Half.TOP));
-				plan.put(post, Blocks.TUFF_BRICK_WALL);
-				plan.put(post.above(), Blocks.TUFF_BRICK_WALL);
-				plan.detail(post.above(2), Blocks.LANTERN.defaultBlockState());
+				plan.put(post.below(), stair(Blocks.SMOOTH_QUARTZ_STAIRS, in, Half.TOP));
+				plan.put(post, Blocks.SMOOTH_QUARTZ);
+				plan.detail(post.above(), Blocks.END_ROD.defaultBlockState());
 			}
 		}
 	}
@@ -281,8 +316,8 @@ final class BeginningIsles {
 	private static void dissolvingSouth(Plan plan) {
 		int y = BeginningTuning.PLAZA_Y;
 		int r = BeginningTuning.PLAZA_RADIUS;
-		BlockState bricks = Blocks.TUFF_BRICKS.defaultBlockState();
-		BlockState brickSlab = Blocks.TUFF_BRICK_SLAB.defaultBlockState();
+		BlockState bricks = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+		BlockState brickSlab = Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState();
 		BlockState quartz = Blocks.SMOOTH_QUARTZ.defaultBlockState();
 		BlockState slab = Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState();
 		BlockState slabTop = slab.setValue(SlabBlock.TYPE, SlabType.TOP);
@@ -323,7 +358,7 @@ final class BeginningIsles {
 					continue;
 				}
 				plan.put(pos.below(), centre ? slabTop
-						: stair(Blocks.POLISHED_TUFF_STAIRS, side > 0 ? Direction.WEST : Direction.EAST, Half.TOP));
+						: stair(Blocks.SMOOTH_QUARTZ_STAIRS, side > 0 ? Direction.WEST : Direction.EAST, Half.TOP));
 			}
 		}
 
@@ -604,24 +639,31 @@ final class BeginningIsles {
 		int islandR = BeginningTuning.FINALITY_ISLAND_RADIUS;
 		int bridgeEndZ = islandZ + islandR;
 
-		// Ascending 5th bridge (z from -41 to -67, rising 10 blocks)
+		// Ascending 5th bridge (z from -41 to -67, rising 10 blocks), broken by barrier gaps on its level steps
 		int totalSteps = startZ - bridgeEndZ;
 		for (int i = 0; i <= totalSteps; i++) {
 			int z = startZ - i;
 			int y = startY + (i * (targetY - startY)) / totalSteps;
 			int nextY = (i < totalSteps) ? startY + ((i + 1) * (targetY - startY)) / totalSteps : y;
 			boolean rises = nextY > y;
+			if (isFinalityGap(i) && !rises) {
+				for (int side = -1; side <= 1; side++) {
+					plan.put(new BlockPos(side, y, z), Blocks.BARRIER);
+				}
+				continue;
+			}
 			for (int side = -1; side <= 1; side++) {
 				BlockPos pos = new BlockPos(side, y, z);
 				if (side == 0) {
-					plan.put(pos, (i % 5 == 2) ? Blocks.SEA_LANTERN : Blocks.SMOOTH_QUARTZ);
+					plan.put(pos, (i % 5 == 2) ? GLOW_GLASS : FIELD);
 					if (rises) {
 						plan.put(pos.above(), stair(Blocks.SMOOTH_QUARTZ_STAIRS, Direction.NORTH, Half.BOTTOM));
 					}
-					plan.put(pos.below(), Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+					plan.put(pos.below(), (i % 5 == 2) ? Blocks.SEA_LANTERN.defaultBlockState()
+							: Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
 				} else {
-					plan.put(pos, Blocks.TUFF_BRICKS);
-					plan.put(pos.below(), stair(Blocks.POLISHED_TUFF_STAIRS, side > 0 ? Direction.WEST : Direction.EAST, Half.TOP));
+					plan.put(pos, FIELD);
+					plan.put(pos.below(), stair(Blocks.SMOOTH_QUARTZ_STAIRS, side > 0 ? Direction.WEST : Direction.EAST, Half.TOP));
 				}
 			}
 		}
@@ -634,22 +676,25 @@ final class BeginningIsles {
 				if (dist > islandR + 0.35) {
 					continue;
 				}
-				Block floor;
+				boolean path = dx == 0 || dz == 0;
+				int along = Math.abs(dx + dz);
+				BlockPos p = new BlockPos(dx, targetY, islandZ + dz);
 				if (dist >= islandR - 0.8) {
-					floor = Blocks.GOLD_BLOCK;
-				} else if (dx == 0 || dz == 0) {
-					floor = Blocks.SEA_LANTERN;
+					plan.put(p, path && dz != islandR ? Blocks.GOLD_BLOCK.defaultBlockState() : inlay(dx, islandZ + dz));
+				} else if (path && along == 4) {
+					plan.put(p, Blocks.GOLD_BLOCK);
 				} else if (Math.abs(dist - 4.0) < 0.75) {
-					floor = Blocks.AMETHYST_BLOCK;
+					plan.put(p, inlay(dx, islandZ + dz));
+				} else if (path && along >= 2) {
+					plan.put(p, GLOW_GLASS);
 				} else {
-					floor = ((dx + dz) & 1) == 0 ? Blocks.SMOOTH_QUARTZ : Blocks.CALCITE;
+					plan.put(p, FIELD);
 				}
-				plan.put(new BlockPos(dx, targetY, islandZ + dz), floor);
 				inset.put(key(dx, islandZ + dz), islandR + 0.5 - dist);
 			}
 		}
 		Tier[] tiers = {
-				Tier.of(1, Blocks.POLISHED_TUFF),
+				Tier.of(1, Blocks.SMOOTH_QUARTZ),
 				Tier.of(3, Blocks.CALCITE),
 				Tier.of(5, Blocks.CALCITE, Blocks.TUFF, 0.25),
 				Tier.of(99, Blocks.TUFF, Blocks.DRIPSTONE_BLOCK, 0.35)};
@@ -658,18 +703,43 @@ final class BeginningIsles {
 				dripstone(p, below, 1 + (int) (roll2 * 3.0));
 			}
 		});
-		int core = depth.getOrDefault(key(0, islandZ), 1);
-		plan.put(new BlockPos(0, targetY - core, islandZ), Blocks.AMETHYST_BLOCK);
+		for (long k : inset.keySet()) {
+			BlockPos top = new BlockPos((int) (k >> 32), targetY, (int) k);
+			if (plan.blocks.get(top).is(GLOW_GLASS)) {
+				plan.put(top.below(), Blocks.SEA_LANTERN);
+			}
+		}
+		hangHeart(plan, new BlockPos(0, targetY, islandZ), depth.getOrDefault(key(0, islandZ), 1), 2);
 
-		// Four slender glowing corner obelisks
+		// Four obelisks on tuff plinths, end rods for flames
 		for (int[] o : new int[][] {{-4, -4}, {4, -4}, {-4, 4}, {4, 4}}) {
-			plan.put(new BlockPos(o[0], targetY + 1, islandZ + o[1]), Blocks.QUARTZ_PILLAR);
+			plan.put(new BlockPos(o[0], targetY + 1, islandZ + o[1]), Blocks.CHISELED_QUARTZ_BLOCK);
 			plan.put(new BlockPos(o[0], targetY + 2, islandZ + o[1]), Blocks.QUARTZ_PILLAR);
-			plan.detail(new BlockPos(o[0], targetY + 3, islandZ + o[1]), Blocks.END_ROD.defaultBlockState());
+			plan.put(new BlockPos(o[0], targetY + 3, islandZ + o[1]), Blocks.QUARTZ_PILLAR);
+			plan.detail(new BlockPos(o[0], targetY + 4, islandZ + o[1]), Blocks.END_ROD.defaultBlockState());
+		}
+
+		// The pedestal's dais: stairs rising to it on four sides, white candles on gold in the corners
+		BlockState candles = Blocks.DYED_CANDLE.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState()
+				.setValue(CandleBlock.CANDLES, 4).setValue(CandleBlock.LIT, true);
+		BlockPos ped = BeginningSanctuaryBuilder.FINALITY_PEDESTAL;
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				if (dx == 0 && dz == 0) {
+					continue;
+				}
+				BlockPos p = ped.offset(dx, 0, dz);
+				if (dx != 0 && dz != 0) {
+					plan.put(p.below(), Blocks.GOLD_BLOCK);
+					plan.detail(p, candles);
+				} else {
+					plan.put(p, stair(Blocks.SMOOTH_QUARTZ_STAIRS, inward(dx, dz), Half.BOTTOM));
+				}
+			}
 		}
 
 		// Central Finality Pedestal (the Totem of Unending statue is set on top by the builder)
-		plan.put(BeginningSanctuaryBuilder.FINALITY_PEDESTAL, Blocks.CHISELED_QUARTZ_BLOCK);
+		plan.put(ped, Blocks.CHISELED_QUARTZ_BLOCK);
 		return plan.done();
 	}
 
@@ -767,6 +837,15 @@ final class BeginningIsles {
 					.setValue(PipeBlock.DOWN, true).setValue(PipeBlock.UP, true));
 		}
 		plan.detail(base.above(height), Blocks.CHORUS_FLOWER.defaultBlockState().setValue(ChorusFlowerBlock.AGE, 5));
+	}
+
+	/** A lantern on a chain under an island's centre column, in place of whatever hung there. */
+	private static void hangHeart(Plan plan, BlockPos top, int depth, int chain) {
+		BlockPos below = top.below(depth + 1);
+		for (int i = 0; i <= chain + 3; i++) {
+			plan.details.remove(below.below(i));
+		}
+		hangLantern(plan, below, chain, Blocks.LANTERN);
 	}
 
 	private static void hangLantern(Plan plan, BlockPos top, int chain, Block lantern) {

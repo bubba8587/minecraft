@@ -86,6 +86,8 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			shot(context, server, 3.5, BeginningTuning.PLAZA_Y + 2.6, 4.5, 145.0F, 18.0F, "beginning-altar");
 			// A bridge: its posts, lamps and the piers underneath
 			shot(context, server, 5.5, BeginningTuning.PLAZA_Y - 1.0, 17.5 - 36.0, 120.0F, 2.0F, "beginning-bridge");
+			// Walking out: the bridge's visible segments and the barrier gaps between them
+			shot(context, server, 0.5, BeginningTuning.PLAZA_Y + 2.6, -11.5, 180.0F, 12.0F, "beginning-bridge-gaps");
 			// Each gate island from off its corner, a little below the deck
 			int d = BeginningTuning.GATE_DISTANCE;
 			shot(context, server, 10.5, BeginningTuning.PLAZA_Y + 2.0, -d + 11.5, 135.0F, 8.0F, "beginning-island-overworld");
@@ -128,6 +130,14 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			});
 			context.waitTicks(20);
 			context.takeScreenshot("beginning-finality");
+
+			// Finality Island whole, from its bridge, once the messages have gone
+			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+			context.waitTicks(100);
+			shot(context, server, 6.5, BeginningTuning.FINALITY_ISLAND_Y + 5.0, BeginningTuning.FINALITY_ISLAND_Z + 13.5, 155.0F, 22.0F,
+					"beginning-finality-wide");
+			shot(context, server, 13.5, BeginningTuning.FINALITY_ISLAND_Y - 6.0, BeginningTuning.FINALITY_ISLAND_Z + 10.5, 130.0F, -12.0F,
+					"beginning-finality-under");
 		}
 	}
 

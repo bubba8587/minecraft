@@ -24,8 +24,8 @@
 
 ## Dimension travel
 
-- The sanctuary is a handful of floating islands: a pale stone plaza hanging over the clouds like an upturned dome of calcite and tuff tipped with dripstone, and three small islands built from their own dimension's stone and ground.
-- Three narrow bridges, lit by lanterns on posts and hanging under their piers, radiate from the central plaza to three standing dimension gates: **Overworld** (north, a grassy island of stone bricks and dirt), **The Nether** (east, blackstone over crimson and warped nylium, hung with weeping vines) and **The End** (west, end stone and purpur on an obsidian point).
+- The sanctuary is a handful of floating islands: a stark white plaza inlaid with pale blue tile rings and glowing glass rays, hanging over the clouds like an upturned dome of calcite and tuff tipped with dripstone, and three small islands built from their own dimension's stone and ground.
+- Three narrow white bridges radiate from the central plaza to three standing dimension gates, each broken into pieces: the gaps between are invisible walkways you have to trust your feet to cross (end rods mark each edge, and a misstep only blinks you back to the plaza): **Overworld** (north, a grassy island of stone bricks and dirt), **The Nether** (east, blackstone over crimson and warped nylium, hung with weeping vines) and **The End** (west, end stone and purpur on an obsidian point).
 - To the south there is no gate: the plaza's edge crumbles, and a broken bridge thins out into the void, its last pieces and a few small islets drifting loose in the air.
 - Every carved rune inside The Beginning glows white permanently.
 - On the first visit from the Overworld, only the Overworld gate has a white portal; the other frames stand blank and dark.

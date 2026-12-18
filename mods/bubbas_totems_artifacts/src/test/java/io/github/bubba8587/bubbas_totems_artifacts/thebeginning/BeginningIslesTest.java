@@ -86,6 +86,37 @@ class BeginningIslesTest {
 	}
 
 	@Test
+	void bridgesAreBrokenByBarrierGaps() {
+		int y = BeginningTuning.PLAZA_Y;
+		for (BeginningSanctuaryBuilder.CardinalGate gate : BeginningSanctuaryBuilder.GATES) {
+			Direction right = gate.cardinal().getClockWise();
+			int gaps = 0, open = 0;
+			boolean inGap = false;
+			for (int step = BeginningTuning.PLAZA_RADIUS; step < BeginningTuning.GATE_DISTANCE - BeginningTuning.PLATFORM_HALF; step++) {
+				BlockPos c = new BlockPos(gate.cardinal().getStepX() * step, y, gate.cardinal().getStepZ() * step);
+				boolean gap = BeginningIsles.isGapStep(step);
+				for (int side = -1; side <= 1; side++) {
+					BlockPos p = c.relative(right, side);
+					assertEquals(gap, layout().get(p).is(Blocks.BARRIER), "barrier mismatch at " + p);
+					if (gap) {
+						assertNull(layout().get(p.below()), "a visible block under the gap at " + p);
+					}
+				}
+				if (gap) {
+					open++;
+					if (!inGap) {
+						gaps++;
+					}
+				}
+				inGap = gap;
+			}
+			assertTrue(gaps >= 3 && open >= 8, gate.cardinal() + " bridge: " + gaps + " gaps, " + open + " open steps");
+		}
+		long finalityBarriers = BeginningSanctuaryBuilder.finalityLayout().values().stream().filter(s -> s.is(Blocks.BARRIER)).count();
+		assertTrue(finalityBarriers >= 18, "Finality's bridge has " + finalityBarriers + " barrier cells");
+	}
+
+	@Test
 	void endGateUsesOnlyEndBlocks() {
 		BeginningSanctuaryBuilder.CardinalGate end = BeginningSanctuaryBuilder.gateForDimension(BeginningTuning.END_ID);
 		Set<Block> endBlocks = Set.of(Blocks.END_STONE, Blocks.END_STONE_BRICKS, Blocks.PURPUR_BLOCK, Blocks.PURPUR_PILLAR,

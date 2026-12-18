@@ -92,6 +92,37 @@ public final class BeginningSelfHeal {
 		return true;
 	}
 
+	/**
+	 * An explosion in The Beginning breaks nothing the normal way: sanctuary blocks vanish without drops and ripple back
+	 * like a player's break, statues and blocks waiting to go back to their placer stay. Returns the blocks left to blow.
+	 */
+	public static List<BlockPos> onExplosion(ServerLevel level, net.minecraft.world.level.Explosion.BlockInteraction interaction,
+			List<BlockPos> blocks) {
+		if (blocks.isEmpty() || !BeginningTuning.isBeginning(level) || (interaction != net.minecraft.world.level.Explosion.BlockInteraction.DESTROY
+				&& interaction != net.minecraft.world.level.Explosion.BlockInteraction.DESTROY_WITH_DECAY)) {
+			return blocks;
+		}
+		List<BlockPos> left = new ArrayList<>();
+		long due = level.getGameTime() + BeginningTuning.SELF_HEAL_TICKS;
+		for (BlockPos pos : blocks) {
+			BlockState state = level.getBlockState(pos);
+			if (state.is(ModBlocks.TOTEM_STATUE) || PENDING_PLACED.containsKey(pos)) {
+				continue;
+			}
+			BlockState canonical = canonical(level, pos);
+			if (canonical == null) {
+				left.add(pos);
+				continue;
+			}
+			BlockPos immutable = pos.immutable();
+			if (!PENDING_RESTORE.containsKey(immutable)) {
+				PENDING_RESTORE.put(immutable, new PendingRestore(immutable, canonical, snapshotRunes(level, immutable), due));
+			}
+			level.setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		}
+		return left;
+	}
+
 	private static List<Runes.Carving> snapshotRunes(ServerLevel level, BlockPos pos) {
 		List<Runes.Carving> chunkRunes = level.getChunkAt(pos).getAttached(ModAttachments.RUNES);
 		if (chunkRunes == null || chunkRunes.isEmpty()) {

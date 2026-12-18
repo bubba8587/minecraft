@@ -35,10 +35,10 @@ public class BeginningState extends SavedData {
 	}
 
 	/**
-	 * Sanctuary layout version: 3 the isles (undersides, gate islands, real clouds); 2 12 plinths and the dissolving
-	 * south; 1 the 5x5 gate frame; 0 (absent) the 4x5 frame.
+	 * Sanctuary layout version: 4 Finality's floor and no amethyst in the core; 3 the isles (undersides, gate islands,
+	 * real clouds); 2 12 plinths and the dissolving south; 1 the 5x5 gate frame; 0 (absent) the 4x5 frame.
 	 */
-	public static final int LAYOUT_VERSION = 3;
+	public static final int LAYOUT_VERSION = 4;
 
 	public static final Codec<BeginningState> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("sanctuary_built", false).forGetter(s -> s.sanctuaryBuilt),

@@ -262,7 +262,7 @@ public class TheBeginningGameTest {
 		beginning.setBlock(plinth.plinthPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
 		// A slab placed onto a sanctuary slab (a double slab) comes back and the sanctuary slab stays
-		BlockPos slab = new BlockPos(0, BeginningTuning.PLAZA_Y - 1, -BeginningTuning.PLAZA_RADIUS - 6);
+		BlockPos slab = new BlockPos(0, BeginningTuning.PLAZA_Y - 1, -BeginningTuning.PLAZA_RADIUS - 4);
 		BlockState slabState = BeginningSanctuaryBuilder.canonical(slab, false);
 		helper.assertTrue(slabState != null && slabState.getBlock() instanceof SlabBlock, "no sanctuary slab under the bridge: " + slabState);
 		net.minecraft.world.item.Item slabItem = slabState.getBlock().asItem();
@@ -438,6 +438,35 @@ public class TheBeginningGameTest {
 				new net.minecraft.world.phys.AABB(chain).inflate(3)).isEmpty(), "something dropped under the pier");
 		beginning.setBlock(support, supportState, Block.UPDATE_ALL);
 		helper.succeed();
+	}
+
+	/** Bug: an explosion in The Beginning dropped sanctuary blocks as items; now they vanish with no drop and heal. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = BeginningTuning.SELF_HEAL_TICKS + BeginningTuning.SANCTUARY_SWEEP_TICKS + 80)
+	public void explosionsDropNothingAndHeal(GameTestHelper helper) {
+		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		BeginningSanctuary.ensureReady(beginning);
+		int y = BeginningTuning.PLAZA_Y;
+		BlockPos centre = new BlockPos(0, y, -BeginningTuning.PLAZA_RADIUS - 8);
+		java.util.Map<BlockPos, BlockState> around = new java.util.HashMap<>();
+		BlockPos.betweenClosed(centre.offset(-2, -2, -2), centre.offset(2, 1, 2)).forEach(p -> {
+			BlockState c = BeginningSanctuaryBuilder.canonical(p, false);
+			if (c != null) {
+				around.put(p.immutable(), c);
+			}
+		});
+		beginning.explode(null, centre.getX() + 0.5, y + 1.0, centre.getZ() + 0.5, 4.0F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+		net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(centre).inflate(8);
+		helper.assertTrue(beginning.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box).isEmpty(),
+				"the explosion dropped sanctuary blocks");
+		helper.assertTrue(beginning.getBlockState(centre).isAir() && BeginningSelfHeal.isPending(centre), "the explosion left the deck or didn't queue its heal");
+		helper.succeedWhen(() -> {
+			helper.assertTrue(beginning.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box).isEmpty(), "something dropped later");
+			around.forEach((p, c) -> helper.assertTrue(beginning.getBlockState(p).is(c.getBlock()), "not healed at " + p));
+		});
 	}
 
 	/** Bug: the sanctuary gates' runes must all be lit on the server (the client also lights them), keystones blank. */
