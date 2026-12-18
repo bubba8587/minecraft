@@ -107,6 +107,10 @@ Two Gradle builds in the same folder at once break each other: a build that reco
 - **Lock:** root `build.gradle`'s `:checkoutLock` holds a file lock on `.gradle/bubba-checkout.lock` from the start of a build to its end, and every mod task waits for it. A second build in the same checkout prints "Waiting for the other Gradle build in this checkout to finish (pid …)" and starts once the first ends. Separate worktrees have their own lock and still build side by side (`docs/process/parallel-agents.md`). A long `runClient` holds the checkout for as long as the game is open.
 - **Check:** `checkMixinClasses` (main and client) runs before `jar`, `test`, `runClient`, `runServer` and `runDatagen`, and `checkTestMixinClasses` (plus the game test source set) before `runGameTest` and `runClientGameTest`: each class named in a `*.mixins.json` must be in the compiled output, or the build fails, listing the missing ones, before any game starts.
 
+## One client launch at a time
+
+`runDatagen`, `runClient` and `runClientGameTest` start a game client, and two clients starting together crash with SIGBUS in the system loader (`ld-linux-x86-64.so.2`): each rewrites the same native libraries while the other maps them. CI's datagen step hit it five times on 2026-12-17, always that frame, though it passes `--no-parallel`, because the configuration cache (`gradle.properties`) runs tasks in parallel anyway. Root `build.gradle` registers a `clientLaunch` build service with `maxParallelUsages = 1`, and those three tasks use it, so clients start one after another; server game tests and everything else still run in parallel.
+
 ## Scripts for the owner's PC
 
 - `pwsh tools/install-to-modrinth.ps1`: build every mod and install it into the Modrinth App profile "mod testing".

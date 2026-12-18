@@ -46,3 +46,13 @@ def checkoutLock = tasks.register('checkoutLock') {
 subprojects {
 	tasks.configureEach { it.dependsOn(checkoutLock) }
 }
+
+// One game client at a time (specs/build.md "One client launch at a time"): the configuration cache runs tasks in
+// parallel even with --no-parallel, and two clients starting together rewrite the same native libraries under each other.
+abstract class OneClientAtATime implements BuildService<org.gradle.api.services.BuildServiceParameters.None> {}
+def clientLaunchService = gradle.sharedServices.registerIfAbsent('clientLaunch', OneClientAtATime) {
+	maxParallelUsages = 1
+}
+subprojects {
+	tasks.matching { it.name in ['runDatagen', 'runClient', 'runClientGameTest'] }.configureEach { it.usesService(clientLaunchService) }
+}
