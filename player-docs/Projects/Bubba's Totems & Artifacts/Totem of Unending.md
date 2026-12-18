@@ -30,8 +30,8 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 ### Passive rescue
 
 - While held in either hand or kept on the hotbar, and off its 5-minute cooldown sweep, a fatal blow does not kill the player or consume the totem. Tucked away in the rest of the inventory, it doesn't save anyone.
-- Instead, the player is left on 1 heart, fire put out, and blinked straight to the central plaza of [[The Beginning]]. Every effect is wiped, good and bad: being brought to the Beginning is a reset.
-- Like a Totem of Undying, it can't save from the void or from `/kill`, and it only works once the Overworld gate in The Beginning is lit, so there is always a way home.
+- Instead, the player is left on 1 heart, fire put out (including Soulfire burning and Phasing), and blinked straight to the central plaza of [[The Beginning]]. Every effect is wiped, good and bad: being brought to the Beginning is a reset.
+- Unlike a Totem of Undying or a [[Totem of Keeping]], it saves you even from Soulfire (leaving a bypassed Totem of Undying untouched). Like a Totem of Undying, it can't save from the void or from `/kill`, and it only works once the Overworld gate in The Beginning is lit, so there is always a way home.
 - The 5-minute cooldown keeps running when the player logs out and back in.
 
 ### Echoes
@@ -53,7 +53,7 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 - The totem waiting on Finality Island has an empty bar. Taking it calls the player's own Echo, right in front of them, facing them. It stands and watches. Staring doesn't make this one vanish.
 - Once the player moves more than 6 blocks from where they stood, or hits it, or 2 minutes pass, it attacks.
 - In [[The Beginning]] it never gives up: falling off and being blinked back to the plaza doesn't shake it, it steps back in behind you (or beside you, if there's no room behind) and fights on until it is slain or you leave The Beginning. It never vanishes.
-- Slain by a player, this Finality Echo drops the **[[Echo Gear|Echo Upgrade]]** smithing template (once per world) and earns **Face Yourself**.
+- Slain by a player, this Finality Echo drops the **[[Echo Gear|Echo Upgrade]]** smithing template (once per world, placed safely on solid ground if beaten over the void) and earns **Face Yourself**. If you die, log out, or leave before beating it, it waits for you again next time you return to The Beginning with the totem.
 
 ### The Unending charge
 

@@ -170,4 +170,9 @@ final class ReworkedMobsSleepers implements SleeperHook {
 	public void ghostlyBurst(ServerLevel level, Entity entity) {
 		io.github.bubba8587.bubbas_reworked_mobs.api.Ghostly.burst(level, entity);
 	}
+
+	@Override
+	public void extinguishSoulfire(net.minecraft.world.entity.LivingEntity entity) {
+		io.github.bubba8587.bubbas_reworked_mobs.api.Soulfire.extinguish(entity);
+	}
 }

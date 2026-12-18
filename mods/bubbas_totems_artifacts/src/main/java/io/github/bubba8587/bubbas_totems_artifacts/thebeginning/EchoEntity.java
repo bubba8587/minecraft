@@ -295,16 +295,59 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		return EchoDamage.echoTakes(damage, kind);
 	}
 
-	/** The Finality Echo, slain by a player, leaves the Echo Upgrade template (the Wither's shape for its star). */
+	/** Whether this is the Finality Echo. */
+	public boolean isFinality() {
+		return this.waiting;
+	}
+
+	/** The Finality Echo, slain by a player, leaves the Echo Upgrade template on solid ground (the Wither's shape for its star). */
 	@Override
 	protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
 		super.dropCustomDeathLoot(level, source, killedByPlayer);
 		if (this.waiting && killedByPlayer) {
-			ItemEntity template = this.spawnAtLocation(level, new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE));
+			ItemStack stack = new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE);
+			ItemEntity template;
+			if (hasSolidGroundBelow(level, this.blockPosition())) {
+				template = this.spawnAtLocation(level, stack);
+			} else {
+				ServerPlayer killer = resolveKiller(source);
+				double x;
+				double y;
+				double z;
+				if (killer != null && killer.level() == level && hasSolidGroundBelow(level, killer.blockPosition())) {
+					x = killer.getX();
+					y = killer.getY() + 0.25;
+					z = killer.getZ();
+				} else {
+					BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
+					x = spawn.getX() + 0.5;
+					y = spawn.getY() + 0.5;
+					z = spawn.getZ() + 0.5;
+				}
+				template = new ItemEntity(level, x, y, z, stack, 0.0, 0.1, 0.0);
+				level.addFreshEntity(template);
+			}
 			if (template != null) {
 				template.setExtendedLifetime();
 			}
 		}
+	}
+
+	private static boolean hasSolidGroundBelow(ServerLevel level, BlockPos pos) {
+		for (int dy = 0; dy <= 4; dy++) {
+			BlockPos below = pos.below(dy);
+			if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private @Nullable ServerPlayer resolveKiller(DamageSource source) {
+		if (source.getEntity() instanceof ServerPlayer sp) {
+			return sp;
+		}
+		return this.getLastHurtByPlayer() instanceof ServerPlayer lp ? lp : null;
 	}
 
 	@Override
@@ -325,12 +368,16 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 	@Override
 	public void die(DamageSource source) {
 		super.die(source);
-		if (source.getEntity() instanceof ServerPlayer player) {
-			if (player.getUUID().equals(this.carrierId)) {
-				UnendingCharge.add(player, EchoTuning.CHARGE_PER_ECHO);
+		ServerPlayer killer = resolveKiller(source);
+		if (killer != null) {
+			if (killer.getUUID().equals(this.carrierId)) {
+				UnendingCharge.add(killer, EchoTuning.CHARGE_PER_ECHO);
 			}
 			if (this.waiting) {
-				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "finality_echo_slain");
+				if (this.level() instanceof ServerLevel level) {
+					level.getServer().overworld().setAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.FINALITY_ECHO_MET, true);
+				}
+				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(killer, "finality_echo_slain");
 			}
 		}
 	}

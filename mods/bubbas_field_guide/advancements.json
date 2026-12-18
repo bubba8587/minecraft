@@ -211,24 +211,6 @@
 					}
 				}
 			}
-		},
-		{
-			"id": "page/echo_slain",
-			"display": false,
-			"criteria": {
-				"slain": {
-					"trigger": "minecraft:player_killed_entity",
-					"conditions": {
-						"entity": {
-							"type": "minecraft:entity_properties",
-							"entity": "this",
-							"predicate": {
-								"minecraft:entity_type": "bubbas_totems_artifacts:echo"
-							}
-						}
-					}
-				}
-			}
 		}
 	]
 }

@@ -39,6 +39,8 @@ public final class Phasing {
 
 	/** Set while the server checks a player's move against the blocks it would newly touch. */
 	private static final ThreadLocal<Boolean> PRE_MOVE_CHECK = ThreadLocal.withInitial(() -> false);
+	/** Set during an explicit reset (such as Totem of Unending) so Phasing can be cleared. */
+	private static final ThreadLocal<Boolean> ALLOW_RESET = ThreadLocal.withInitial(() -> false);
 
 	private Phasing() {
 	}
@@ -49,8 +51,8 @@ public final class Phasing {
 	}
 
 	public static void initialize() {
-		// Phasing: no early removal (milk, totems, other mods' clears) except by command
-		ServerMobEffectEvents.ALLOW_EARLY_REMOVE.register((effect, entity, context) -> !effect.is(PHASING) || context.isFromCommand());
+		// Phasing: no early removal (milk, totems, other mods' clears) except by command or explicit reset
+		ServerMobEffectEvents.ALLOW_EARLY_REMOVE.register((effect, entity, context) -> !effect.is(PHASING) || context.isFromCommand() || ALLOW_RESET.get());
 		// No suffocation while Phasing
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(source.is(DamageTypes.IN_WALL) && isPhasing(entity)));
 	}
@@ -58,6 +60,19 @@ public final class Phasing {
 	/** Starts (or tops up) Phasing. */
 	public static void start(LivingEntity entity) {
 		entity.addEffect(new MobEffectInstance(PHASING, SoulfireTuning.PHASING_TICKS, 0, false, false, true));
+	}
+
+	/** Clears Phasing during an explicit reset. */
+	public static void clear(LivingEntity entity) {
+		if (!entity.hasEffect(PHASING)) {
+			return;
+		}
+		ALLOW_RESET.set(true);
+		try {
+			entity.removeEffect(PHASING);
+		} finally {
+			ALLOW_RESET.set(false);
+		}
 	}
 
 	public static boolean isPhasing(@Nullable Entity entity) {

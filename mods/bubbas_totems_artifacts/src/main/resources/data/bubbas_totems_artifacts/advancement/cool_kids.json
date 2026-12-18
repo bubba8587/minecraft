@@ -1,5 +1,5 @@
 {
-  "parent": "bubbas_totems_artifacts:the_beginning_finality",
+  "parent": "bubbas_totems_artifacts:finality_echo",
   "criteria": {
     "echo_armor": {
       "trigger": "minecraft:inventory_changed",

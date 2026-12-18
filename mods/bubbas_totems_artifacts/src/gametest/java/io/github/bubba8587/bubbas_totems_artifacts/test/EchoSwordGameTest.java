@@ -255,4 +255,81 @@ public class EchoSwordGameTest {
 			});
 		});
 	}
+
+	/** The Finality Echo returns until defeated once per world, and drops its template on solid ground if killed over the void. */
+	@GameTest(environment = TestSupport.NS + ":finality_echo", structure = TestSupport.FIELD, maxTicks = 40)
+	public void finalityEchoRetriesUntilDefeatedAndDropsSafely(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		ServerLevel overworld = server.overworld();
+		ServerLevel beginning = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.level(server);
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		var state = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningState.get(server);
+		var metKey = io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.FINALITY_ECHO_MET;
+		Boolean wasMet = overworld.getAttached(metKey);
+		boolean wasFinality = state.isFinalityUnlocked();
+		List<EchoEntity> spawned = new java.util.ArrayList<>();
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
+			if (wasMet == null) {
+				overworld.removeAttached(metKey);
+			} else {
+				overworld.setAttached(metKey, wasMet);
+			}
+			if (!wasFinality) {
+				state.lockFinality();
+			}
+			spawned.forEach(net.minecraft.world.entity.Entity::discard);
+			BlockPos spawn = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.PLAZA_SPAWN;
+			AABB clearBox = new AABB(spawn).inflate(6.0);
+			beginning.getEntitiesOfClass(ItemEntity.class, clearBox, e -> e.getItem().is(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE))
+					.forEach(net.minecraft.world.entity.Entity::discard);
+			AABB voidClear = new AABB(0.5, 65.0, 45.5, 0.5, 65.0, 45.5).inflate(6.0);
+			beginning.getEntitiesOfClass(ItemEntity.class, voidClear, e -> e.getItem().is(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE))
+					.forEach(net.minecraft.world.entity.Entity::discard);
+		});
+
+		overworld.removeAttached(metKey);
+		state.unlockFinality();
+		io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.ensureReady(beginning);
+
+		BlockPos spawn = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.PLAZA_SPAWN;
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		player.teleportTo(beginning, spawn.getX() + 0.5, spawn.getY() + 0.1, spawn.getZ() + 0.5, java.util.Set.of(), 0.0F, 0.0F, false);
+
+		EchoEntity first = EchoSpawner.trySpawnFinality(beginning);
+		helper.assertTrue(first != null && first.isFinality(), "Finality Echo did not spawn");
+		spawned.add(first);
+		helper.assertFalse(Boolean.TRUE.equals(overworld.getAttached(metKey)), "FINALITY_ECHO_MET should not be set on spawn");
+		helper.assertTrue(EchoSpawner.trySpawnFinality(beginning) == null, "a second Finality Echo should not spawn while one is alive");
+
+		first.discard();
+		EchoEntity retry = EchoSpawner.trySpawnFinality(beginning);
+		helper.assertTrue(retry != null && retry.isFinality(), "Finality Echo should respawn after leaving or dying before defeating it");
+		spawned.add(retry);
+
+		BlockPos voidPos = new BlockPos(0, 65, 45);
+		for (int dy = 0; dy <= 4; dy++) {
+			helper.assertTrue(beginning.getBlockState(voidPos.below(dy)).isAir(), "expected open void at " + voidPos.below(dy));
+		}
+		retry.snapTo(voidPos.getX() + 0.5, voidPos.getY(), voidPos.getZ() + 0.5, 0.0F, 0.0F);
+		retry.hurtServer(beginning, beginning.damageSources().playerAttack(player), 10000.0F);
+		helper.assertTrue(retry.isDeadOrDying(), "Finality Echo should die");
+		helper.assertTrue(Boolean.TRUE.equals(overworld.getAttached(metKey)), "FINALITY_ECHO_MET should be set on defeat");
+		helper.assertTrue(EchoSpawner.trySpawnFinality(beginning) == null, "Finality Echo should not respawn after defeat");
+
+		helper.runAfterDelay(2, () -> {
+			AABB nearPlaza = new AABB(spawn).inflate(4.0);
+			int safeTemplates = beginning.getEntitiesOfClass(ItemEntity.class, nearPlaza).stream()
+					.filter(e -> e.getItem().is(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE)).mapToInt(e -> e.getItem().getCount()).sum();
+			AABB overVoid = new AABB(voidPos).inflate(4.0);
+			int voidTemplates = beginning.getEntitiesOfClass(ItemEntity.class, overVoid).stream()
+					.filter(e -> e.getItem().is(ModItems.ECHO_UPGRADE_SMITHING_TEMPLATE)).mapToInt(e -> e.getItem().getCount()).sum();
+			helper.assertTrue(safeTemplates == 1 && voidTemplates == 0,
+					"template should drop safely near plaza (got safe=" + safeTemplates + ", void=" + voidTemplates + ")");
+			helper.succeed();
+		});
+	}
 }

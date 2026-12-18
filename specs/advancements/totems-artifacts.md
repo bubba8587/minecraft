@@ -40,7 +40,7 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 | **Mirror Match** | Defeat an Echo | task | — | `echo_sword` | And So It Begins |
 | **Face Yourself** | Defeat the Finality Echo that waits beside the Totem of Unending | goal | — | `echo_upgrade_smithing_template` | And So It Begins |
 | **Laid to Rest** | Break every white banner in a haunted camp to clear it for good *(cross-mod: Reworked Mobs)* | goal | — | `white_banner` | And So It Begins |
-| **Cool Kids** | Get a full set of Echo Armor. Now you're one of them | challenge | 100 | `echo_chestplate` | And So It Begins |
+| **Cool Kids** | Get a full set of Echo Armor. Now you're one of them | challenge | 100 | `echo_chestplate` | Face Yourself |
 
 <details><summary>Triggers (Totems & Artifacts — 32 total: 13 V, 19 C; 4 cross-mod)</summary>
 

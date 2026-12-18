@@ -229,6 +229,56 @@ public class TheBeginningGameTest {
 		helper.succeed();
 	}
 
+	/** Soulfire bypasses Undying without consuming it, while Unending still saves and clears Phasing and Soulfire burning. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void unendingWinsOverSoulfireAndClearsPhasing(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerLevel beginning = BeginningSanctuary.level(level.getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		var soulBurn = net.minecraft.resources.ResourceKey.create(
+				net.minecraft.core.registries.Registries.DAMAGE_TYPE, Identifier.parse("bubbas_reworked_mobs:soul_burn"));
+		if (level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).get(soulBurn).isEmpty()) {
+			helper.succeed();
+			return;
+		}
+		BeginningSanctuary.onDimensionLinked(level.getServer(), BeginningTuning.OVERWORLD_ID, helper.absolutePos(BlockPos.ZERO));
+
+		var rules = level.getGameRules();
+		boolean wasKeep = rules.get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY);
+		rules.set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, true, level.getServer());
+		try {
+			ServerPlayer doomed = TestSupport.survivalPlayer(helper);
+			doomed.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+			doomed.setHealth(1.0F);
+			doomed.hurtServer(level, level.damageSources().source(soulBurn), 50.0F);
+			helper.assertTrue(doomed.isDeadOrDying(), "Soulfire should bypass Totem of Undying");
+			helper.assertTrue(doomed.getMainHandItem().is(Items.TOTEM_OF_UNDYING), "bypassed Totem of Undying should not be consumed");
+			helper.assertTrue(doomed.getStats().getValue(net.minecraft.stats.Stats.ITEM_USED.get(Items.TOTEM_OF_UNDYING)) == 0,
+					"bypassed Totem of Undying should not fire ITEM_USED");
+		} finally {
+			rules.set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, wasKeep, level.getServer());
+		}
+
+		ServerPlayer saved = TestSupport.survivalPlayer(helper);
+		saved.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+		saved.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing.start(saved);
+		io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulBurning.igniteForTicks(saved, 200);
+		saved.setHealth(1.0F);
+		saved.hurtServer(level, level.damageSources().source(soulBurn), 50.0F);
+		helper.assertTrue(!saved.isDeadOrDying(), "Totem of Unending should win over Soulfire");
+		helper.assertTrue(saved.level() == beginning, "Unending should carry the player to The Beginning");
+		helper.assertTrue(saved.getHealth() == BeginningTuning.UNENDING_SAVE_HEALTH, "health after Unending save: " + saved.getHealth());
+		helper.assertTrue(saved.getMainHandItem().is(Items.TOTEM_OF_UNDYING), "Soulfire should leave Undying unconsumed while Unending saves");
+		helper.assertFalse(io.github.bubba8587.bubbas_reworked_mobs.soulfire.phasing.Phasing.isPhasing(saved), "Unending should clear Phasing");
+		helper.assertFalse(io.github.bubba8587.bubbas_reworked_mobs.soulfire.SoulBurning.isSoulBurning(saved), "Unending should clear Soulfire burning");
+		helper.assertFalse(saved.isOnFire(), "Unending should clear fire");
+		helper.succeed();
+	}
+
 	/** Owner, 2026-12-18: walking out to the end of the south stub shows "SIFT" once per approach, with a cooldown. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 200)
 	public void siftTitleAtTheStubEnd(GameTestHelper helper) {

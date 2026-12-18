@@ -14,7 +14,7 @@ Part of the [Bubba's Totems & Artifacts spec](README.md); paired with the [Echo 
 - **No hurt-cooldown clipping:** `echo_return` ignores and preserves the attacker's `damageCooldownTime` and `lastHurt`, so the wearer's next swing still lands in full.
 - **Non-player cap:** an Echo wearing a player's copied set caps echoed damage at half a heart (`1.0`).
 - **Tags:** `#minecraft:{head,chest,leg,foot}_armor` (brings in `#minecraft:trimmable_armor` and armor/durability enchantability automatically), `#bubbas_totems_artifacts:echo_armor`, and `#bubbas_totems_artifacts:repairs_echo_armor`.
-- **Advancement:** **Cool Kids** (`cool_kids`, challenge, 100 XP, parent `the_beginning_finality`): hold all four pieces.
+- **Advancement:** **Cool Kids** (`cool_kids`, challenge, 100 XP, parent `finality_echo`): hold all four pieces.
 
 ## Design
 

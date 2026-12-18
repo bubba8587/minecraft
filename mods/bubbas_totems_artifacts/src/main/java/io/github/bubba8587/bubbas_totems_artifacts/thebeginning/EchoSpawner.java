@@ -140,25 +140,35 @@ public final class EchoSpawner {
 	// --- the Finality Echo ---
 
 	/**
-	 * In The Beginning, after Finality: the first player found carrying a Totem of Unending (the one they took off the
-	 * pedestal) meets their own Echo, once per world. It stands in front of them and waits.
+	 * In The Beginning, after Finality: a player carrying a Totem of Unending meets the Finality Echo until it is
+	 * defeated once per world. It stands in front of them and waits.
 	 */
 	public static void tickFinality(ServerLevel beginning) {
 		if (beginning.getGameTime() % 10 != 0 || beginning.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
 		}
+		trySpawnFinality(beginning);
+	}
+
+	/** Spawns the Finality Echo if Finality is unlocked, it has not yet been defeated, and none is already alive. */
+	public static @Nullable EchoEntity trySpawnFinality(ServerLevel beginning) {
 		ServerLevel overworld = beginning.getServer().overworld();
 		if (Boolean.TRUE.equals(overworld.getAttached(ModAttachments.FINALITY_ECHO_MET))
 				|| !BeginningState.get(beginning.getServer()).isFinalityUnlocked()) {
-			return;
+			return null;
+		}
+		if (!beginning.getEntities(ECHO, EchoEntity::isFinality).isEmpty()) {
+			return null;
 		}
 		for (ServerPlayer player : beginning.players()) {
-			if (EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player) && player.isAlive() && TotemOfUnendingItem.findInInventory(player) != null
-					&& spawnWaiting(beginning, player) != null) {
-				overworld.setAttached(ModAttachments.FINALITY_ECHO_MET, true);
-				return;
+			if (EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player) && player.isAlive() && TotemOfUnendingItem.findInInventory(player) != null) {
+				EchoEntity echo = spawnWaiting(beginning, player);
+				if (echo != null) {
+					return echo;
+				}
 			}
 		}
+		return null;
 	}
 
 	/** The Finality Echo: in front of {@code player}, facing them, waiting until they move off the spot. */

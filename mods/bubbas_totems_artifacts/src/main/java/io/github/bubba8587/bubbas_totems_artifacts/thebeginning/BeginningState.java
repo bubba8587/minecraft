@@ -99,6 +99,14 @@ public class BeginningState extends SavedData {
 		return true;
 	}
 
+	/** Test hook: clears Finality unlocked state. */
+	public void lockFinality() {
+		if (finalityUnlocked) {
+			finalityUnlocked = false;
+			setDirty();
+		}
+	}
+
 	public boolean isRevealed(Identifier dimension) {
 		return revealed.contains(dimension);
 	}

@@ -100,6 +100,8 @@ public class AdvancementGameTest {
 				"enter_the_beginning should sit under weathered_gate, got " + spaceBefore.value().parent());
 		helper.assertTrue(BubbasTotemsArtifacts.id("root").equals(backToSquareOne.value().parent().orElse(null)),
 				"beginning should stay under root, got " + backToSquareOne.value().parent());
+		helper.assertTrue(BubbasTotemsArtifacts.id("finality_echo").equals(advancement(helper, "cool_kids").value().parent().orElse(null)),
+				"cool_kids should sit under finality_echo, got " + advancement(helper, "cool_kids").value().parent());
 
 		// Weathered gate: vanilla location trigger with structure predicate
 		BlockPos origin = helper.absolutePos(new BlockPos(8, 2, 8));
@@ -130,10 +132,21 @@ public class AdvancementGameTest {
 		helper.assertTrue(done(player, echoSlain), "killing an Echo didn't award Mirror Match");
 		helper.assertFalse(done(player, finalityEcho), "killing an ordinary Echo shouldn't award Face Yourself");
 
-		var waiting = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSpawner.spawnWaiting(level, player);
-		helper.assertTrue(waiting != null, "Finality Echo didn't spawn");
-		waiting.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
-		helper.assertTrue(done(player, finalityEcho), "killing the Finality Echo didn't award Face Yourself");
+		var overworld = level.getServer().overworld();
+		var metKey = io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.FINALITY_ECHO_MET;
+		Boolean wasMet = overworld.getAttached(metKey);
+		try {
+			var waiting = io.github.bubba8587.bubbas_totems_artifacts.thebeginning.EchoSpawner.spawnWaiting(level, player);
+			helper.assertTrue(waiting != null, "Finality Echo didn't spawn");
+			waiting.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+			helper.assertTrue(done(player, finalityEcho), "killing the Finality Echo didn't award Face Yourself");
+		} finally {
+			if (wasMet == null) {
+				overworld.removeAttached(metKey);
+			} else {
+				overworld.setAttached(metKey, wasMet);
+			}
+		}
 
 		// Normal outpost clear must not award haunted_camp_cleared; haunted clear must
 		BlockPos bannerPos = helper.absolutePos(new BlockPos(8, 1, 12));

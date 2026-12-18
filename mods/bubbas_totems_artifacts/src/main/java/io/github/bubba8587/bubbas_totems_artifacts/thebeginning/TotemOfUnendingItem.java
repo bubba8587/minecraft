@@ -164,8 +164,9 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		}
 		BeginningSanctuary.ensureReady(beginning);
 
-		// Last heart, every effect cleared, fire out, visible cooldown sweep
+		// Last heart, Soulfire/Phasing and every effect cleared, fire out, visible cooldown sweep
 		player.setHealth(BeginningTuning.UNENDING_SAVE_HEALTH);
+		io.github.bubba8587.bubbas_totems_artifacts.compat.SleeperHook.get().extinguishSoulfire(player);
 		player.removeAllEffects();
 		player.clearFire();
 		player.resetFallDistance();

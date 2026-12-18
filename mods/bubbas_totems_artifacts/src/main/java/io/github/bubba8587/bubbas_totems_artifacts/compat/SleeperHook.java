@@ -120,6 +120,10 @@ public interface SleeperHook {
 	default void ghostlyBurst(ServerLevel level, Entity entity) {
 	}
 
+	/** Clears Phasing, Soulfire burning, and fire on an entity. */
+	default void extinguishSoulfire(net.minecraft.world.entity.LivingEntity entity) {
+	}
+
 	final class Holder {
 		private static final SleeperHook HOOK = new ReworkedMobsSleepers();
 
