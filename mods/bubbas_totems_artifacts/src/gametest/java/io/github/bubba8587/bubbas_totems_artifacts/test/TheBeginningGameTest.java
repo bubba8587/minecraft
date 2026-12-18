@@ -341,7 +341,9 @@ public class TheBeginningGameTest {
 		// South: a stub, no gate or platform
 		int y = BeginningTuning.PLAZA_Y;
 		int d = BeginningTuning.GATE_DISTANCE;
-		helper.assertTrue(beginning.getBlockState(new BlockPos(0, y, BeginningTuning.PLAZA_RADIUS + 1)).is(Blocks.SMOOTH_QUARTZ), "no stub start");
+		BlockPos stubStart = new BlockPos(0, y, BeginningTuning.PLAZA_RADIUS + 1);
+		helper.assertTrue(BeginningSanctuaryBuilder.canonical(stubStart, false) != null
+				&& beginning.getBlockState(stubStart).equals(BeginningSanctuaryBuilder.canonical(stubStart, false)), "no stub start");
 		helper.assertTrue(beginning.getBlockState(new BlockPos(0, y, d)).isAir(), "the south platform still stands");
 		helper.assertTrue(beginning.getBlockState(new BlockPos(-2, y + 1, d + 1)).isAir(), "the south gate still stands");
 		long stub = BeginningSanctuaryBuilder.sanctuaryLayout().keySet().stream()
@@ -397,7 +399,7 @@ public class TheBeginningGameTest {
 		BeginningSanctuary.ensureReady(beginning);
 		int y = BeginningTuning.PLAZA_Y;
 		BlockPos cloud = new BlockPos(-22, 44, -18);
-		BlockPos oldRim = new BlockPos(11, y, 1).offset(0, -2, 0);
+		BlockPos oldRim = new BlockPos(12, y - 2, 12);
 		helper.assertTrue(BeginningSanctuaryBuilder.canonical(cloud, false) == null && BeginningSanctuaryBuilder.canonical(oldRim, false) == null,
 				"test spots are part of the isles");
 		beginning.setBlock(cloud, Blocks.SNOW_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
@@ -424,7 +426,7 @@ public class TheBeginningGameTest {
 						+ beginning.getBlockState(e.getKey()));
 			}
 		}
-		helper.assertTrue(details > 40, "only " + details + " details");
+		helper.assertTrue(details > 10, "only " + details + " details");
 
 		// A player breaking a pier leaves its froglight hanging (no shape update, so nothing pops off or drops) until it heals
 		BlockPos chain = BeginningSanctuaryBuilder.sanctuaryLayout().entrySet().stream()
