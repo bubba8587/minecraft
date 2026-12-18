@@ -8,10 +8,10 @@ Layers, all true to specs/world-tweaks/lava-fishing.md, soulfire-lava.md, the lo
   pictures   a player fishing a lava sea from a netherrack ledge, bobber afloat, the flame wake of a fish coming in;
              a Soulfire Lava pool cut through, one deep at the rim and two in the middle, bubbling over soul sand;
              dripstone under Soulfire Lava over a lava cauldron;
-  numbers    a catch in 20: 17 fish, 2 junk, 1 treasure (85 / 10 / 5); fish at vanilla's weights 60 / 25 / 13;
-             20 s under open sky, 40 s under a roof (vanilla's wait); Fire Fishing in 1 of 37 bartered ingots,
+  numbers    mostly fish, some junk, a chest now and then (the weights and most treasure left out: "Leave things
+             missing"); 20 s under open sky, 40 s under a roof (vanilla's wait); Fire Fishing in 1 of 37 bartered ingots,
              8 % of Nether chests; cooked cod 5, salmon 6; Blaze Puffer fire 8 s; Soulfire Lava experience x2;
-             Soul Salmon 3-7 experience; Ghost Puffer 3 s of Phasing; a soul book 1 in 87 catches;
+             Soul Salmon 3-7 experience; Ghost Puffer 3 s of Phasing; a soul book, sometimes;
   secrets    a bare rod's line burns in lava, and each lava wants its own enchantment; treasure only in open lava,
              so only the biggest soul pools give it; a Bonefish can be eaten (the hidden advancement); the dripstone
              that turns a lava cauldron to Soulfire Lava;
@@ -208,9 +208,9 @@ def mining_box() -> str:
 
 
 def catch_strip(fish: str, junk: str, chest: str, w: int = 26) -> str:
-    """A catch in 20: 17 fish, 2 junk, 1 treasure (weights 85, 10, 5)."""
-    cells = [fish] * 17 + [junk] * 2 + [chest]
-    return f'<div style="display:flex; gap:3px;">{"".join(sprite(c, w) for c in cells)}</div>'
+    """Mostly fish, some junk, now and then a chest; the odds left out ("Leave things missing")."""
+    cells = [sprite(fish, w)] * 7 + [sprite(junk, w)] + [sprite(fish, w)] * 3 + [sprite(chest, w, "opacity:.75;")] + [num("?", w - 4, GREY)]
+    return f'<div style="display:flex; align-items:center; gap:3px;">{"".join(cells)}</div>'
 
 
 # ---------- pages ----------
@@ -283,7 +283,7 @@ def build_html() -> str:
     <!-- treasure -->
     <div class="abs" style="left:62px; top:556px; z-index:7; display:flex; align-items:center; gap:9px;">
       {sprite(I["chest_item"], 30)}{gk.arrow(LAVA, 30)}
-      {"".join(sprite(I[k], 30) for k in ("ghast_tear", "blaze_rod", "gold", "gilded", "book", "bow", "rod"))}
+      {"".join(sprite(I[k], 30) for k in ("ghast_tear", "gold", "book"))}{num("???", 22, GREY)}
       <span style="width:6px;"></span>{sprite(I["gem"], 30, "filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff);")}{page_tab("gems")}
       <span style="width:6px;"></span>{silhouette(I["pickaxe"], 30)}{mining_box()}
     </div>
@@ -311,11 +311,10 @@ def build_html() -> str:
     <!-- the catch -->
     {gk.card(56, 886, 806, 244, "THE CATCH", sprite(I["magma_cod"], 22), body=f'''
       <div class="abs" style="left:18px; top:54px;">{catch_strip(I["magma_cod"], I["charcoal"], I["chest_item"], 26)}</div>
-      <div class="abs" style="left:610px; top:52px;">{row(sprite(I["magma_cod"], 22), num("85", 16, GREY), sprite(I["charcoal"], 22), num("10", 16, GREY), sprite(I["chest_item"], 22), num("5", 16, GREY), gap=3)}</div>
       <div class="abs" style="left:18px; top:92px;">
-        {fish_row("cod", "magma_cod", "60", icons(I["food"], 2.5, 26, I["food_half"]), LAVA)}
-        {fish_row("salmon", "ember_salmon", "25", icons(I["food"], 3, 26), LAVA)}
-        {fish_row("puffer", "blaze_puffer", "13", row(sprite(I["fire"], 26), num("8s", 18), hurt(4.5), gap=6), LAVA)}
+        {fish_row("cod", "magma_cod", "", icons(I["food"], 2.5, 26, I["food_half"]), LAVA)}
+        {fish_row("salmon", "ember_salmon", "", icons(I["food"], 3, 26), LAVA)}
+        {fish_row("puffer", "blaze_puffer", "", row(sprite(I["fire"], 26), num("8s", 18), hurt(4.5), gap=6), LAVA)}
       </div>
       <div class="abs" style="left:540px; top:100px;">{row(f'<img src="{furnace[0]}" style="width:44px;" />', sprite(I["magma_cod"], 30), cross(24), gap=6)}</div>
       <div class="abs" style="left:540px; top:156px;">{row(f'<img src="{brewing[0]}" style="width:40px;" />', sprite(I["awkward"], 28), plus(), sprite(I["blaze_puffer"], 30), ar, sprite(I["fire_potion"], 30), gap=4)}</div>
@@ -345,10 +344,10 @@ def build_html() -> str:
     <!-- the soul catch -->
     {gk.card(56, 502, 806, 238, "THE SOUL CATCH", sprite(I["bonefish"], 22), alt=True, body=f'''
       <div class="abs" style="left:18px; top:52px;">
-        {fish_row("cod", "bonefish", "60", row(sprite(I["bone_meal"], 26), num("×3", 18), f'<span style="width:14px;"></span>',
+        {fish_row("cod", "bonefish", "", row(sprite(I["bone_meal"], 26), num("×3", 18), f'<span style="width:14px;"></span>',
             gk.mouse(t), sprite(I["bonefish"], 26), ars, hurt(1), secret, gap=5), SOUL)}
-        {fish_row("salmon", "soul_salmon", "25", row(gk.mouse(t), sprite(I["soul_salmon"], 26), ars, sprite(I["orb"], 24), num("3–7", 18), gap=5), SOUL)}
-        {fish_row("puffer", "ghost_puffer", "13", row(sprite(I["ghost_puffer"], 36), arrow_d, effect(I["phasing"], 24), num("3s", 20), page_tab("soulfire", late=True), gap=8), SOUL)}
+        {fish_row("salmon", "soul_salmon", "", row(gk.mouse(t), sprite(I["soul_salmon"], 26), ars, sprite(I["orb"], 24), num("3–7", 18), gap=5), SOUL)}
+        {fish_row("puffer", "ghost_puffer", "", row(sprite(I["ghost_puffer"], 36), arrow_d, effect(I["phasing"], 24), num("3s", 20), page_tab("soulfire", late=True), gap=8), SOUL)}
       </div>
       <div class="abs" style="left:590px; top:56px;">{col(row(tile(I["lava"], 26), sprite(I["orb"], 26), gap=6),
           row(tile(I["soul_lava"], 26), sprite(I["orb"], 26), sprite(I["orb"], 26), gap=6), gap=10)}</div>
@@ -360,10 +359,9 @@ def build_html() -> str:
       <div class="abs" style="left:16px; top:56px;">{row(col(pool_map(2), kw("2", 13)), cross(22),
           col(pool_map(4), kw("4", 13)), tick(24, SOUL), gap=10)}</div>
       <div class="abs" style="left:16px; top:204px;">{gk.cipher(["ONLY [OPEN] LAVA HOLDS TREASURE", "FIVE BY FIVE AND TWO DEEP"], DSOUL)}</div>
-      <div class="abs" style="left:16px; top:268px;">{row(sprite(I["chest_item"], 28), gk.arrow(SOUL, 26), sprite(I["ghast_tear"], 28), num("×2", 15, GREY), sprite(I["gold"], 28),
-          sprite(I["xp_bottle"], 28), sprite(I["rod"], 28), sprite(I["soul_rod"], 28), silhouette(I["pickaxe"], 28), mining_box(), gap=6)}</div>
-      <div class="abs" style="left:16px; top:316px;">{row(sprite(I["book"], 28), sprite(I["book"], 28), sprite(I["book"], 28),
-          num("1 : 87", 18), page_tab("soulfire"), gap=5)}</div>''')}
+      <div class="abs" style="left:16px; top:268px;">{row(sprite(I["chest_item"], 28), gk.arrow(SOUL, 26), sprite(I["ghast_tear"], 28), sprite(I["soul_rod"], 28), num("???", 20, GREY),
+          silhouette(I["pickaxe"], 28), mining_box(), gap=6)}</div>
+      <div class="abs" style="left:16px; top:316px;">{row(sprite(I["book"], 28), num("?", 20, GREY), page_tab("soulfire"), gap=5)}</div>''')}
 
     <!-- bringing it home -->
     {gk.card(546, 760, 316, 370, "TAKE IT HOME", sprite(I["bucket"], 22), alt=True, body=f'''

@@ -4,7 +4,7 @@
 the gutter, RELIC MAPS | & RELIC VAULTS, each half a title alone).
 
 Every picture and cipher line is true to specs/totems-artifacts/relics.md and chisel.md:
-  shreds      64 names (8 x 8), two sizes; shreds combine only with their own name and size; whole, a filled map
+  shreds      64 names (two shown, the rest "???" and a tab to the checklist), two sizes; shreds combine only with their own name and size; whole, a filled map
               with a red X on the vault's door; apprentice cartographers sell shreds;
   where       /4 vaults 400-2400 blocks from the world's middle, /9 1600-4800, never under an ocean; no /locate;
   dig         floor 12 under the ground, a 7-step stair, a stone wall after its top landing (no way in from above);
@@ -341,13 +341,10 @@ def build_html() -> str:
                 f'{lbl(name)}<span class="kw" style="font-size:15px; color:{T.accent};">{frac}</span></div>')
 
     combine = lambda items, mark: (f'<div style="display:flex; align-items:center; gap:12px;">{items}{mark}</div>')  # noqa: E731
-    adjs = "WONDROUS EGREGIOUS FORGOTTEN GILDED SUNKEN WHISPERING CROOKED RADIANT".split()
-    nouns = "CRAB ZEALOT LANTERN SERPENT CROWN OWL ANVIL BELL".split()
-    names = (f'<div style="display:grid; grid-template-columns:auto 12px auto; column-gap:4px; row-gap:3px; align-items:center;">'
-             + "".join(f'<span class="kw" style="font-size:13px; letter-spacing:0; color:{ink}; text-align:right;">{a}</span>'
-                       f'<span style="font:700 13px Liberation Sans; color:#8C8A9C; text-align:center;">{"×" if i == 3 else ""}</span>'
-                       f'<span class="kw" style="font-size:13px; letter-spacing:0; color:{ink};">{n}</span>' for i, (a, n) in enumerate(zip(adjs, nouns)))
-             + '</div>')
+    # the names the examples use, and the rest left to the checklist ("Leave things missing")
+    names = (f'<div style="display:flex; flex-direction:column; gap:6px;">'
+             + "".join(f'<span class="kw" style="font-size:15px; letter-spacing:0; color:{ink};">{n}</span>' for n in ("GILDED OWL", "SUNKEN BELL"))
+             + f'<span style="font:400 44px/1 Oranienbaum, serif; color:{ink}; opacity:.55;">???</span></div>')
 
     left = f"""
     {tl}
@@ -368,7 +365,7 @@ def build_html() -> str:
       <div class="abs" style="left:322px; top:56px;">{combine(shred(shred4, "GILDED OWL", "1/4") + plus + shred(shred4, "SUNKEN BELL", "1/4"), no)}</div>
       <div class="abs" style="left:322px; top:172px;">{gk.cipher(["SAME NAME AND SIZE", "WHOLE IT BECOMES A [MAP]"], deep)}</div>
       <div class="abs" style="left:626px; top:54px; padding-left:12px; border-left:2px dashed {T.border};">{names}</div>
-      <div class="abs" style="left:700px; top:226px;">{page_tab(book.pages("checklists")[1])}</div>''')}
+      <div class="abs" style="left:742px; top:136px;">{page_tab(book.pages("checklists")[1])}</div>''')}
 
     <div class="abs" style="left:66px; top:704px; width:330px; height:330px; transform:rotate(-3deg); z-index:6;">
       <img class="px" src="{relic_map()}" style="width:330px; box-shadow:0 0 0 2.6px {ink};" />

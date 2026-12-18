@@ -18,7 +18,7 @@ Spiders (left page), true to specs/spiders/ and SpiderTuning:
   secrets    a shot sleeper drops straight down and misses you; a giant takes livestock before you.
 Slime geodes (right page), true to specs/slimes.md and SlimeTuning:
   pictures   a swamp geode as worldgen leaves it (SlimeGeodeFeature and SlimeGeodeBlend's mound and seep), slimes in
-             its bowl; its blocks from the rind in; a Budding Slime spitting a Small Slime; merging at true scale;
+             its bowl; its blocks from the rind in (no shares); merging, the largest only pencil-traced; a Budding Slime spitting a Small Slime; merging at true scale;
   numbers    radius 7-9 (amethyst 5-6); 1 chunk in 110 underground (Y -32 to 36), 1 in 55 in swamps (amethyst 1 in
              24); hearts 1/2, 2, 8, 32 by size; buds spawn with a player within 28, to a cap of 8 small, 4 medium,
              2 large or 1 largest, quiet while a Largest lives within 48; 4-14 buds; a merge once a minute old;
@@ -321,14 +321,17 @@ def build_html() -> str:
     swamp_wash = ("radial-gradient(ellipse 60% 45% at 26% 24%, rgba(190,214,150,.55), transparent 70%),"
                   " radial-gradient(ellipse 55% 50% at 76% 76%, rgba(226,200,140,.45), transparent 70%), #EEECE0")
     geo = gk.render("ss_geode")
-    layer = lambda b, label, pct: col(px(I[b], 34, f"border:2px solid {SLIME_INK};"), kw(label, 12, SLIME_INK), num(pct, 15, SLIME_INK), gap=1)  # noqa: E731
+    layer = lambda b, label: col(px(I[b], 34, f"border:2px solid {SLIME_INK};"), kw(label, 12, SLIME_INK), gap=1)  # noqa: E731
     sizes = [(1, "½"), (2, "2"), (4, "8"), (8, "32")]
     block_px = 11   # a block in the merge rows: the slime renders share one ortho scale, 160 px a block
     fig_w = lambda n: gk.render(f"ss_slime{n}")[1][0] * block_px / 160  # noqa: E731
     merge = ""
+    # the largest only glimpsed: a pencil trace of its render ("Somebody put this book together")
+    big = gk.sketch("ss_slime8", seed=3, weight=1.8)[0]
     for a, b in ((1, 2), (2, 4), (4, 8)):
+        last = (f'<img src="{big}" style="width:{fig_w(b):.0f}px;" />' if b == 8 else fig(f"ss_slime{b}", fig_w(b)))
         merge += row(fig(f"ss_slime{a}", fig_w(a)), num("+", 18, SLIME_INK), fig(f"ss_slime{a}", fig_w(a)), gk.arrow(SLIME_HEAD, 24),
-                     fig(f"ss_slime{b}", fig_w(b)), gap=5, align="flex-end")
+                     last, gap=5, align="flex-end")
     cap = "".join([
         row(*[slime_face(12)] * 8, gap=2), num("=", 18, SLIME_INK), row(*[slime_face(17)] * 4, gap=2), num("=", 18, SLIME_INK),
         row(*[slime_face(24)] * 2, gap=2), num("=", 18, SLIME_INK), slime_face(34)])
@@ -348,9 +351,9 @@ def build_html() -> str:
       {at(16, 12, gk.cipher(["HALF OPEN GEODES OF [SLIME]", "WALK RIGHT IN"], SLIME_DEEP))}
       <div class="abs" style="left:600px; top:0; width:214px; height:448px; background:rgba(250,249,240,.88); border-left:2.4px solid {SLIME_INK};"></div>
       {at(614, 12, gk.cipher(["OUTSIDE IN"], SLIME_DEEP))}
-      {at(614, 46, row(layer("mud", "MUD", "55%"), layer("packed_mud", "PACKED", "35%"), layer("muddy_mangrove_roots_side", "ROOTS", "10%"), gap=8))}
-      {at(614, 128, row(layer("honey_block_side", "HONEY", "65%"), layer("honeycomb_block", "COMB", "35%"), gap=8))}
-      {at(614, 210, row(layer("slime_block", "SLIME", ""), col(px(I["bud"], 34, f"border:2px solid {SLIME_INK};"), kw("BUDS", 12, SLIME_INK), num("4–14", 15, SLIME_INK), gap=1), gap=8))}
+      {at(614, 46, row(layer("mud", "MUD"), layer("packed_mud", "PACKED"), layer("muddy_mangrove_roots_side", "ROOTS"), gap=8))}
+      {at(614, 128, row(layer("honey_block_side", "HONEY"), layer("honeycomb_block", "COMB"), gap=8))}
+      {at(614, 210, row(layer("slime_block", "SLIME"), col(px(I["bud"], 34, f"border:2px solid {SLIME_INK};"), kw("BUDS", 12, SLIME_INK), num("4–14", 15, SLIME_INK), gap=1), gap=8))}
       {at(614, 292, row(kw("R", 15, SLIME_INK), num("7–9", 22, SLIME_INK), px(I["amethyst_block"], 22), vanilla("5–6"), gap=5))}
       {at(614, 330, row(px(I["stone"], 24), num("1:110", 20, SLIME_INK), gap=5))}
       {at(614, 362, row(px(I["lily_pad"], 24, "background:#6A7039; border-radius:3px;"), num("1:55", 20, SLIME_INK), px(I["amethyst_block"], 18), vanilla("1:24"), gap=5))}

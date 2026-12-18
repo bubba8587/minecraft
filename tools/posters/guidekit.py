@@ -79,6 +79,89 @@ def item(name: str) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def sketch(src, faint: bool = False, seed: int = 0, line: str = "#4A4A52", weight: float = 1.0) -> tuple[str, tuple[int, int]]:
+    """A pencil trace of a render (specs/posters.md "Somebody put this book together"): the render's own edges (its
+    silhouette and the creases between its faces, found by colour) as a thin grey line with a slight hand wobble and pencil grain, no fill
+    and no texture. src: a render name in build/posters/renders_tunic, a path, or a data uri. faint: a lighter, broken
+    trace for things barely seen. weight: thicker lines for a render shown much smaller than its pixels. Returns
+    (data uri, pixel size) like render()."""
+    import io
+    import numpy as np
+    from PIL import ImageFilter
+    if isinstance(src, str) and src.startswith("data:"):
+        im = Image.open(io.BytesIO(base64.b64decode(src.split(",", 1)[1])))
+    else:
+        p = Path(src)
+        im = Image.open(p if p.suffix else RENDERS / f"{src}.png")
+    im = im.convert("RGBA")
+    w, h = im.size
+    k = max(1, round(min(w, h) / 300 * weight))  # line weight scales with the render
+    mask = np.asarray(im, dtype=np.uint8)[..., 3] > 128
+
+    def erode(m, r):
+        out = m.copy()
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                out &= np.roll(np.roll(m, dy, 0), dx, 1)
+        return out
+
+    def dilate(f, r):
+        out = f.copy()
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                if dy * dy + dx * dx <= r * r:
+                    out = np.maximum(out, np.roll(np.roll(f, dy, 0), dx, 1))
+        return out
+
+    # the silhouette: one pixel inside the alpha edge
+    outer = (mask & ~erode(mask, 1)).astype(np.float32)
+    # the creases: luminance steps between faces, after a median filter has flattened the block textures
+    flat = Image.new("RGB", im.size, (128, 128, 128))
+    flat.paste(im.convert("RGB"), mask=im.split()[3])
+    flat = flat.filter(ImageFilter.MedianFilter(2 * (3 * k) + 1)).filter(ImageFilter.GaussianBlur(k))
+    f = np.asarray(flat, dtype=np.float32) / 255.0
+    gx = np.zeros(f.shape, np.float32); gy = np.zeros(f.shape, np.float32)
+    gx[:, 1:-1] = f[:, 2:] - f[:, :-2]
+    gy[1:-1, :] = f[2:, :] - f[:-2, :]
+    pick = np.argmax(gx * gx + gy * gy, axis=2)[..., None]   # the colour channel that steps most
+    gx = np.take_along_axis(gx, pick, 2)[..., 0]; gy = np.take_along_axis(gy, pick, 2)[..., 0]
+    mag = np.hypot(gx, gy)
+    # thin to the ridge: keep a pixel only where it beats both neighbours across the edge
+    horiz = np.abs(gx) >= np.abs(gy)
+    nms = np.where(horiz, (mag >= np.roll(mag, 1, 1)) & (mag >= np.roll(mag, -1, 1)),
+                   (mag >= np.roll(mag, 1, 0)) & (mag >= np.roll(mag, -1, 0)))
+    inner = ((mag > 0.035) & nms & erode(mask, 5 * k)).astype(np.float32)
+    inner *= np.clip((mag - 0.035) / 0.08, 0.35, 1.0)
+    rng = np.random.default_rng(seed)
+
+    def field(cells, amp):
+        g = rng.uniform(-1, 1, (cells, cells)).astype(np.float32)
+        return np.asarray(Image.fromarray(g, mode="F").resize((w, h), Image.BICUBIC)) * amp
+
+    def wobble(img_, amp, cells):
+        dy, dx = field(cells, amp), field(cells, amp)
+        yy, xx = np.mgrid[0:h, 0:w]
+        return img_[np.clip((yy + dy).round().astype(int), 0, h - 1), np.clip((xx + dx).round().astype(int), 0, w - 1)]
+
+    edge = np.maximum(outer, inner * 0.85)
+    if k > 1:
+        edge = dilate(edge, k // 2)
+    amp = 1.5 * k
+    ink = np.maximum(wobble(edge, amp, max(6, w // 60)),
+                     wobble(edge, amp * 1.8, max(5, w // 80)) * 0.4)    # a lighter second pass beside the line
+    grain = rng.uniform(0.4, 1.0, (h, w)).astype(np.float32)
+    pressure = np.clip(0.75 + field(max(4, w // 110), 0.35), 0.3, 1.0)  # harder and lighter along a line
+    ink = ink * grain * pressure
+    if faint:
+        ink = ink * 0.55 * (field(max(8, w // 35), 1.0) > -0.3)
+    soft = Image.fromarray((np.clip(ink, 0, 1) * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(0.45 * k))
+    r_, g_, b_ = (int(line[i:i + 2], 16) for i in (1, 3, 5))
+    out = Image.new("RGBA", im.size, (r_, g_, b_, 0))
+    out.putalpha(soft)
+    buf = io.BytesIO()
+    out.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii"), (w, h)
+
 def stand(block_img: tuple[str, tuple[int, int]], fig: tuple[str, tuple[int, int]], left: float, top: float,
           block_w: float, fig_w: float, top_face: float = 0.24) -> str:
     """A figure standing on a block: the block at (left, top), the figure's feet on the middle of its top face, in front."""

@@ -13,11 +13,10 @@ Beacons (left page), true to specs/reworked-beacons.md and ReworkedBeaconsTuning
   secrets    a beacon placed under a block hangs upside down and pairs with one below it; corners flash on a change.
 Mining (right page), true to specs/reworked-mining.md and MiningTuning:
   pictures   seconds per block for each pickaxe on stone and deepslate, vanilla's beside it; the tink and cloud of a
-             block that won't drop; Efficiency and Unbreaking; 100 finds from stone and from deepslate; True
-             Unbreaking and where it's found; the quartz set;
-  numbers    the curve (MiningReports.curve); Efficiency x1.6 to x5.75; Unbreaking III lasts x7 (vanilla x4); finds
-             1 in 200 stone, 1 in 125 deepslate, Fortune doubles each level, a diamond once in 12,500 deepslate;
-             True Unbreaking 20 % in noble crypts; quartz 1.6x on Nether blocks, 220 uses (iron 250);
+             block that won't drop; Efficiency V and Unbreaking; a few finds from stone and deepslate and a gap, the
+             diamond; True Unbreaking, its crypt and "???" for the rest; the quartz set;
+  numbers    the curve (MiningReports.curve); Efficiency V on deepslate; Unbreaking III lasts x7 (vanilla x4); finds
+             1 in 200 stone, 1 in 125 deepslate, Fortune doubles each level; True Unbreaking 20 % in noble crypts; quartz 1.6x on Nether blocks, 220 uses (iron 250);
   secrets    a diamond can come out of plain deepslate.
 Links (LINKS): quartz gear in lava treasure (lava_fishing), a blast's finds in stone (creepers_drowned).
 Proposed (PROPOSED_LINKS): Wanderite as a beacon base (wander), gems and totems in the slot (gems, totems), the
@@ -301,14 +300,11 @@ def curve_bars(block: str, I: dict, scale: float, color: str) -> str:
     return f'<div style="display:flex; flex-direction:column; gap:4px;">{"".join(rows)}</div>'
 
 
-def finds_grid(weights: list[tuple[str, int]], I: dict, cell: int = 17) -> str:
-    """A hundred finds, by weight: each cell one item."""
-    cells = []
-    for name, n in weights:
-        cells += [I[name]] * n
-    inner = "".join(f'<img class="px" src="{u}" style="width:{cell}px;" />' for u in cells)
-    return (f'<div style="display:grid; grid-template-columns:repeat(10, {cell}px); gap:2px; padding:5px; background:#E4E2DA;'
-            f' border:2px solid {T.border}; border-radius:4px;">{inner}</div>')
+def finds_few(names: list[str], I: dict, cell: int = 26) -> str:
+    """A few of the finds and a gap: the rest is left to the pickaxe ("Leave things missing")."""
+    unknown = (f'<span style="display:inline-flex; width:{cell}px; height:{cell}px; border:2px dashed {T.border}; border-radius:4px;'
+               f' align-items:center; justify-content:center; font:900 16px Liberation Sans; color:{T.border};">?</span>')
+    return row(*(px(I[n], cell) for n in names), unknown, unknown, gap=6)
 
 
 # ---------- pages ----------
@@ -406,8 +402,6 @@ def build_html() -> str:
     gold_uri, _ = gk.render("bm_gold_ore")
     stone_uri, _ = gk.render("bm_stone")
     pick = I["iron_pickaxe"]
-    stone_finds = [("iron_nugget", 60), ("gold_nugget", 30), ("lapis", 7), ("emerald", 3)]
-    deep_finds = [("iron_nugget", 50), ("gold_nugget", 35), ("lapis", 10), ("emerald", 4), ("diamond", 1)]
     scale = 40
     right = f"""
     {item_card("MINING", 52, 60, 520, 190, f'''
@@ -430,11 +424,10 @@ def build_html() -> str:
       <div class="abs" style="left:16px; top:290px;">{cdeep(["ONLY [DIAMOND] AND [NETHERITE] MAKE LIGHT WORK OF IT"])}</div>''')}
 
     {gk.card(52, 612, 388, 220, "EFFICIENCY", px(I["book"], 22), alt=True, body=f'''
-      <div class="abs" style="left:16px; top:54px;">{row(px(I["book"], 28), num("×1.6", 18), num("×2.3", 18), num("×3.2", 18), num("×4.3", 18), num("×5.75", 18), gap=7)}</div>
-      <div class="abs" style="left:16px; top:96px;">{row(px(I["iron_pickaxe"], 28), px(I["deepslate"], 24, f"border:1.5px solid {T.ink};"), num("2s", 20), gk.arrow(T.accent, 24), kw("V", 15), num("0.35s", 20), vanilla("0.15"), gap=6)}</div>
-      <div class="abs" style="left:16px; top:138px;">{row(px(I["book"], 28), kw("UNBREAKING", 13), num("×3", 19), vanilla("2"), num("×5", 19), vanilla("3"), num("×7", 19), vanilla("4"), gap=5)}</div>
-      <div class="abs" style="left:16px; top:178px;">{row(px(I["haste_gem"], 28), px(I["haste"], 24, "background:#1E2630; padding:2px; border-radius:4px;"), tab("gems"), gap=6)}</div>
-      <div class="abs" style="left:150px; top:172px;">{cdeep(["[HASTE] ADDS MORE"])}</div>''')}
+      <div class="abs" style="left:16px; top:60px;">{row(px(I["iron_pickaxe"], 28), px(I["deepslate"], 24, f"border:1.5px solid {T.ink};"), num("2s", 20), gk.arrow(T.accent, 24), kw("V", 15), num("0.35s", 20), vanilla("0.15"), gap=6)}</div>
+      <div class="abs" style="left:16px; top:106px;">{row(px(I["book"], 28), kw("UNBREAKING", 13), num("×3", 19), vanilla("2"), num("×5", 19), vanilla("3"), num("×7", 19), vanilla("4"), gap=5)}</div>
+      <div class="abs" style="left:16px; top:154px;">{row(px(I["haste_gem"], 28), px(I["haste"], 24, "background:#1E2630; padding:2px; border-radius:4px;"), tab("gems"), gap=6)}</div>
+      <div class="abs" style="left:150px; top:148px;">{cdeep(["[HASTE] ADDS MORE"])}</div>''')}
 
     {gk.card(456, 612, 410, 220, "QUARTZ", px(I["quartz_pickaxe"], 22), alt=True, overflow=True, body=f'''
       <div class="abs" style="left:12px; top:52px; display:flex; gap:8px;">
@@ -448,8 +441,10 @@ def build_html() -> str:
     {gk.card(52, 848, 548, 282, "FINDS", px(I["iron_nugget"], 22), overflow=True, body=f'''
       <div class="abs" style="left:12px; top:50px;">{row(px(I["stone"], 20, f"border:1.5px solid {T.ink};"), num("1:200", 17), gap=5)}</div>
       <div class="abs" style="left:208px; top:50px;">{row(px(I["deepslate"], 20, f"border:1.5px solid {T.ink};"), num("1:125", 17), gap=5)}</div>
-      <div class="abs" style="left:12px; top:80px;">{finds_grid(stone_finds, I, 16)}</div>
-      <div class="abs" style="left:208px; top:80px;">{finds_grid(deep_finds, I, 16)}</div>
+      <div class="abs" style="left:12px; top:92px;">{finds_few(["iron_nugget", "gold_nugget"], I)}</div>
+      <div class="abs" style="left:208px; top:92px;">{finds_few(["iron_nugget"], I)}</div>
+      <div class="abs" style="left:208px; top:142px;">{row(px(I["deepslate"], 22, f"border:1.5px solid {T.ink};"), gk.arrow(T.accent, 24), px(I["diamond"], 30, "filter:drop-shadow(0 0 3px #fff);"), num("!", 20, T.accent), gap=6)}</div>
+      <div class="abs" style="left:12px; top:204px;">{cdeep(["STONE KEEPS A LITTLE [ORE] IN IT"])}</div>
       <div class="abs" style="left:412px; top:52px; display:flex; flex-direction:column; gap:7px;">
         {row(px(I["book"], 22), kw("FORTUNE", 12), gap=4)}
         {row(num("×2", 17), num("×4", 17), num("×8", 17), gap=7)}
@@ -461,9 +456,7 @@ def build_html() -> str:
       <div class="abs" style="left:14px; top:96px;">{cdeep(["NEVER WEARS", "ONLY FOUND"])}</div>
       <div class="abs" style="left:14px; top:160px; display:flex; flex-direction:column; gap:3px;">
         {row(px(chest, 24), kw("CRYPT", 12), num("20%", 18), tab("graveyards"), gap=5)}
-        {row(kw("OMINOUS VAULT", 12), num("5%", 17), gap=6)}
-        {row(kw("BASTION", 12), num("5%", 17), kw("END CITY", 12), num("3%", 17), gap=6)}
-        {row(kw("ANCIENT CITY", 12), num("4%", 17), gap=6)}</div>''')}
+        {row(num("???", 18, T.border), gap=6)}</div>''')}
     """
     html = gk.spread("Beacons | Mining", T, PAGES, left, right, NOTES)
     html = html.replace("</head>", font_css() + "</head>", 1)

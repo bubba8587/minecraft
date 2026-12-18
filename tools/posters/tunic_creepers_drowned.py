@@ -7,7 +7,7 @@ Creepers (left page), true to specs/creepers/ and CreeperTuning:
   pictures   a birch creeper peeking round a birch trunk at night (its middle 0.12 past the edge), tucked away when
              looked at (0.27 behind it); where a watcher appears (15-21 blocks out, outside 70 degrees of your view);
              a creeper carrying a dug grass block on its head and the 2-high pillar it builds, dents on the far side;
-             the swelling hiss and a sneaking player who defuses it; biome skins from their own blocks;
+             the swelling hiss and a sneaking player who defuses it; biome skins from their own blocks (six of twelve and a "?");
   numbers    startle meter 100: a hit +40, a near miss +25, fast movement +8 a scan within 6, a chase at most 60,
              drains 5 a second; hiss 1.5 s, defused at 7 blocks, out of sight or by sneaking (back to 60); watch range 24 (vanilla
              16); 10 hearts;
@@ -271,14 +271,16 @@ def startle_meter(h: int = 300) -> str:
 
 
 def skins_grid(I: dict) -> str:
-    """Each creeper's coat from its birthplace: the palette block, then the face recoloured from it."""
-    pairs = [("oak", "block/oak_log"), ("birch", "block/birch_log"), ("spruce", "block/spruce_log"),
-             ("jungle", "block/jungle_log"), ("acacia", "block/acacia_log"), ("dark_oak", "block/dark_oak_log"),
-             ("sand", "block/sand"), ("red_sand", "block/red_sand"), ("snow", "block/snow"),
-             ("mushroom_stem", "block/mushroom_stem"), ("stone", "block/stone"), ("deepslate", "block/deepslate")]
+    """Some creepers' coats from their birthplaces (the palette block, then the face recoloured from it): six of the
+    twelve, and a "?" for the rest ("Leave things missing")."""
+    pairs = [("oak", "block/oak_log"), ("birch", "block/birch_log"), ("jungle", "block/jungle_log"),
+             ("sand", "block/sand"), ("snow", "block/snow"), ("stone", "block/stone")]
     cells = "".join(col(px(jar(b), 34, f"border:2px solid {T.ink};"), px(face(s), 34, f"border:2px solid {T.ink};"), gap=3)
                     for s, b in pairs)
-    return f'<div style="display:grid; grid-template-columns:repeat(12, 40px); column-gap:8px;">{cells}</div>'
+    unknown = (f'<span style="display:inline-flex; width:34px; height:34px; border:2px dashed {T.ink}; opacity:.6;'
+               f' align-items:center; justify-content:center; font:900 22px Liberation Sans; color:{T.ink};">?</span>')
+    cells += col(unknown, unknown, gap=3)
+    return f'<div style="display:grid; grid-template-columns:repeat(7, 40px); column-gap:8px;">{cells}</div>'
 
 
 # ---------- drowned diagrams ----------

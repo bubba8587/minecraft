@@ -7,15 +7,15 @@ with a numbered key (the Cathedral's way) on the left, THE ENDERMEN on the right
 Layers, all true to specs/endermen/ and EndermanTuning / CairnDesign / CairnTrades (renders: model3d/poses_endermen.py,
 whose cairns are CairnDesign ported line for line and checked block for block against the game's own code):
   pictures   a finished chorus cairn (the commonest form) with its offerings, trade pad and a vigil ring staring at it;
-             the seven forms; one cairn growing night by night with builders carrying its blocks; the trade at the pad
+             the seven forms, unevenly known (three rendered and named, two pencil-traced with quoted nicknames, two
+             faint and unnamed); one cairn growing (its later stages traced) night by night with builders carrying its blocks; the trade at the pad
              in four steps; a dug hole and an enderman bringing the grass that was taken; farmland jumped back to dirt;
              an angry enderman and a busy one;
-  numbers    forms 26/14/14/12/12/11/11 % and their End blocks; sites at most one per 384 x 384, 128 apart; spawn chance
-             4 % to 35 % and the cap 2 to 8 as it grows; 1-2 blocks a night at first, ~32 nights for this 64-block one; the stare
-             2-4 s, back in 4-10 s, nobody within 16; answers 43 % good, 4 % a rare disc; holes within 48, 12 deep;
+  numbers    sites at most one per 384 x 384, 128 apart; the cap 2 to 8 as it grows; 1-2 blocks a night at first, ~32
+             nights for this 64-block one; the stare 2-4 s, back in 4-10 s, nobody within 16; holes within 48, 12 deep;
              anger within 24; a vigil of 8 refilling ~4 a minute, a vanilla enderman 0-1 pearl;
   secrets    the tallest rod lies on its side pointing to the stronghold (the note); 3 in 10 finished cairns leave an
-             offering once (the note); what comes back from the pad;
+             offering once (the note); what comes back from the pad (a few answers and blank slots, no odds);
   links      none registered; proposed halves: the Totem of the Beginning offering (totems), the Totem of the End's kin
              (totems).
 """
@@ -60,9 +60,11 @@ DEEP = T.deep
 EARTH = (104, 92, 44)
 TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"
-FORMS = [("chorus", "CHORUS", "26%", 46), ("grove", "GROVE", "14%", 68), ("spire", "SPIRE", "14%", 57),
-         ("arch", "ARCH", "12%", 59), ("canopy", "CANOPY", "12%", 85), ("henge", "HENGE", "11%", 56),
-         ("leaning", "LEANING", "11%", 47)]
+# the seven forms as the previous owner knew them: three seen up close (the common ones), two glimpsed and nicknamed,
+# two only half seen (specs/posters.md "Somebody put this book together")
+FORMS = [("chorus", "CHORUS", "seen"), ("grove", "GROVE", "seen"), ("spire", "SPIRE", "seen"),
+         ("canopy", '"CANOPY"?', "glimpsed"), ("arch", "", "faint"), ("henge", '"HENGE"?', "glimpsed"),
+         ("leaning", "", "faint")]
 
 
 # ---------- small pieces ----------
@@ -237,18 +239,19 @@ def glitter_inline() -> str:
 
 
 def forms_strip(left: float, top: float, w: float) -> str:
-    """The seven forms, each from a seed near its form's average size, how often each is picked and its End blocks."""
+    """The seven forms, unevenly known: rendered and named, pencil-traced with a quoted nickname, or a faint trace and "?"."""
     cw = (w - 20) / 7
     out = []
-    for i, (key, name, share, blocks) in enumerate(FORMS):
-        uri, (iw, ih) = gk.render(f"en_form_{key}")
+    for i, (key, name, known) in enumerate(FORMS):
+        uri, (iw, ih) = gk.render(f"en_form_{key}") if known == "seen" else gk.sketch(f"en_form_{key}", faint=known == "faint", seed=i)
         x = 10 + i * cw
         scale = (cw + 12) / 458
         iw_ = iw * scale
+        label = kw(name, 13) if name else num("?", 22, "#9A8EA8")
+        if known == "glimpsed":
+            label = kw(name, 13, "#6A6474")
         out.append(f'<img class="abs" src="{uri}" style="left:{x + (cw - iw_) / 2:.0f}px; top:{222 - ih * scale:.0f}px; width:{iw_:.0f}px; z-index:5;" />'
-                   f'<div class="abs" style="left:{x}px; top:226px; width:{cw}px; text-align:center;">{kw(name, 13)}'
-                   f'<div style="display:flex; justify-content:center; align-items:center; gap:6px; margin-top:2px;">{num(share, 17, T.head)}'
-                   f'<span style="display:inline-flex; align-items:center; gap:2px;">{px(tile("block/purpur_block"), 14)}{num(str(blocks), 14, T.head2)}</span></div></div>')
+                   f'<div class="abs" style="left:{x}px; top:228px; width:{cw}px; text-align:center;">{label}</div>')
     return (f'<div class="abs" style="left:{left}px; top:{top}px; width:{w}px; height:280px;">'
             f'<div class="abs" style="left:0; top:-8px; background:{T.head}; border:2.6px solid {T.border}; border-radius:8px; padding:6px 14px; z-index:8;">'
             f'{gk.head("SEVEN FORMS")}</div>{"".join(out)}</div>')
@@ -281,37 +284,34 @@ def trade_card(left: float, top: float, w: float, h: float) -> str:
 
 
 def answers_card(left: float, top: float, w: float, h: float) -> str:
-    """What comes back (gameplay/enderman_trade, 141 weights): good or rare 61 (43 %), a rare disc 6 (4 %), the rest weird."""
-    good = ["ender_pearl", "chorus_fruit", "emerald", "experience_bottle", "diamond", "golden_apple", "name_tag", "nautilus_shell"]
-    weird = ["poppy", "dirt", "poisonous_potato", "bone", "string", "snowball", "cake", "pufferfish"]
-
+    """What comes back (gameplay/enderman_trade): a few good, a disc, a few weird, and the rest left to find out."""
     def icons(names):
-        return "".join(px(tile("block/" + n) if n in ("dirt", "poppy") else gk.item(n), 24) for n in names)
+        return "".join(px(tile("block/" + n) if n in ("dirt", "poppy") else gk.item(n), 26) for n in names)
+    unknown = (f'<span style="display:inline-flex; width:26px; height:26px; border:2px dashed {T.border}; border-radius:4px;'
+               f' align-items:center; justify-content:center; font:900 17px Liberation Sans; color:{T.border};">?</span>')
     return gk.card(left, top, w, h, "ANSWERS", num("?", 20, "#fff"), alt=True, body=f'''
-      <div class="abs" style="left:12px; top:48px; display:grid; grid-template-columns:repeat(4, 30px); gap:4px;">{icons(good)}</div>
-      <div class="abs" style="left:150px; top:62px;">{num("43%", 20)}</div>
-      <div class="abs" style="left:12px; top:112px;">{row(px(gk.item("music_disc_pigstep"), 24), px(gk.item("music_disc_otherside"), 24), px(gk.item("music_disc_relic"), 24), num("4%", 18), gap=4)}</div>
-      <div class="abs" style="left:12px; top:146px; display:grid; grid-template-columns:repeat(4, 30px); gap:4px;">{icons(weird)}</div>
-      <div class="abs" style="left:150px; top:158px;">{num("57%", 20)}</div>
-      <div class="abs" style="left:12px; top:212px;">{gk.cipher(["SOMETIMES GOOD", "SOMETIMES WEIRD"], EARTH)}</div>''')
+      <div class="abs" style="left:14px; top:54px;">{row(icons(["ender_pearl", "emerald", "golden_apple"]), unknown, unknown, gap=6)}</div>
+      <div class="abs" style="left:14px; top:100px;">{row(px(gk.item("music_disc_pigstep"), 26), unknown, gap=6)}</div>
+      <div class="abs" style="left:14px; top:146px;">{row(icons(["dirt", "poisonous_potato"]), unknown, unknown, unknown, gap=6)}</div>
+      <div class="abs" style="left:14px; top:212px;">{gk.cipher(["SOMETIMES GOOD", "SOMETIMES WEIRD"], EARTH)}</div>''')
 
 
 def grows_card(left: float, top: float, w: float, h: float) -> str:
-    """One cairn going up: the stub of offerings, the footing, half up, finished; the site's spawn chance and cap rise as
-    it grows; then the offering a few cairns leave, once."""
+    """One cairn going up: the stub of offerings, the footing, then half up and finished as glimpsed (pencil traces); the
+    site's cap of endermen rises as it grows; then the offering a few cairns leave, once."""
     cw = (w - 150) / 4
-    labels = [("0", "4%", "2"), ("", "4%", "2"), ("", "8%", "4"), ("~32", "35%", "8")]
+    labels = [("0", "2"), ("", "2"), ("", "4"), ("~32", "8")]
     out = []
     for i in range(4):
-        uri, (iw, ih) = gk.render(f"en_grow_{i}")
+        uri, (iw, ih) = gk.render(f"en_grow_{i}") if i < 2 else gk.sketch(f"en_grow_{i}", seed=10 + i, weight=2.2)
         x = 14 + i * cw
         sc = (cw + 14) / iw
         out.append(f'<img class="abs" src="{uri}" style="left:{x - 9}px; top:{184 - ih * sc:.0f}px; width:{cw + 14:.0f}px; z-index:5;" />')
-        nights, chance, cap = labels[i]
+        nights, cap = labels[i]
         night = px(tile("item/clock_32"), 20)
         top_line = (row(night, num(nights, 16)) if i in (0, 3) else row(night, num("1-2", 16), px(tile("block/end_stone_bricks"), 16), gap=4) if i == 1 else "")
         out.append(f'<div class="abs" style="left:{x}px; top:186px; width:{cw}px; display:flex; flex-direction:column; align-items:center; gap:3px;">'
-                   f'{top_line}{row(face(ender_face(), 18), num(chance, 15, T.head), num("≤" + cap, 15, T.head2), gap=5)}</div>')
+                   f'{top_line}{row(face(ender_face(), 18), num("≤" + cap, 15, T.head2), gap=5)}</div>')
         if i < 3:
             out.append(f'<div class="abs" style="left:{x + cw - 20}px; top:112px; z-index:6;">{gk.arrow("#A99BB8", 28)}</div>')
     gift = (f'<div class="abs" style="left:{w - 132}px; top:52px; width:118px; height:{h - 64}px; border-left:2px dashed {T.border};'

@@ -5,11 +5,12 @@ its place in the book: specs/field-guide.md, pages from book.pages("totems")).
 
 Every line is true to specs/totems-artifacts/ (README, shared-mechanics, statues, warding and each totem's page):
   catalog     the twelve artifacts, what each does held, and where each is found (shared-mechanics "How totems are
-              found"); found, never crafted; held in either hand by any living thing;
+              found"), North Wind's and the End's left "???" ("Leave things missing"); found, never crafted; held in either hand by any living thing;
   statues     sneak-use on a block sets a totem down as its statue, which works within 5 blocks (Herding farther);
               every statue from its real block model (model3d/poses_treasures.py);
   beacon      eight totems go in a beacon, one layer is enough (Reworked Beacons payloads);
-  secrets     real ones only: the Beginning is in no chest (a once-ever cairn offering); Warding statues 12 to 40
+  secrets     real ones only: the Beginning comes from a cairn's once-ever offering or a relic vault (chests and grand
+              pedestals); Warding statues 12 to 40
               apart link into a wall and a closed ring wards all inside, shown by right-clicking one (warding.md
               "Statue links"); the Clear Skies totem ends a storm with a lightning strike on its holder;
   links       halves only (LINKS), each in or beside its artifact's entry: Warding's pulse on sleepers, the Boss
@@ -54,7 +55,7 @@ T = gk.Theme(
           " radial-gradient(ellipse 40% 30% at 72% 14%, rgba(206,230,214,.4), transparent 70%)"),
     trim="linear-gradient(to right,#3E8A70,#C4963E 50%,#3E8A70)", corner="#A8BCA8")
 
-# (item texture, name, what it does held, where it is found)
+# (item texture, name, what it does held, where it is found; "[???]" where the book's owner never learned it)
 CATALOG = [
     ("totem_of_warding", "WARDING", "MONSTERS FLEE ITS PULSE", "MANSIONS AND CRYPTS"),
     ("totem_of_keeping", "KEEPING", "KEEP ALL WHEN YOU DIE", "EVOKERS CARRY IT"),
@@ -64,9 +65,9 @@ CATALOG = [
     ("totem_of_seeking_04", "SEEKING", "POINTS SOMEWHERE NEW", "SHIPWRECKS AND TREASURE"),
     ("totem_of_herding", "HERDING", "LIVESTOCK FOLLOW YOU", "SHEPHERD HOUSES"),
     ("totem_of_clear_skies", "CLEAR SKIES", "ENDS A STORM AT A PRICE", "IGLOOS"),
-    ("totem_of_north_wind", "NORTH WIND", "A GUST FOR GLIDERS", "[TRIAL] VAULTS"),
-    ("totem_of_the_end", "THE END", "ENDERMEN TAKE YOU AS KIN", "END CITIES"),
-    ("totem_of_the_beginning", "THE BEGINNING", "GROUND RETURNS AS IT WAS", "NO CHEST HOLDS IT"),
+    ("totem_of_north_wind", "NORTH WIND", "A GUST FOR GLIDERS", "[???]"),
+    ("totem_of_the_end", "THE END", "ENDERMEN TAKE YOU AS KIN", "[???]"),
+    ("totem_of_the_beginning", "THE BEGINNING", "GROUND RETURNS AS IT WAS", "A CAIRN OR A VAULT"),
     ("grave_talisman_glow_3", "GRAVE TALISMAN", "GLOWS NEAR THE UNDEAD", "CRYPTS"),
 ]
 BEACON_TOTEMS = ["totem_of_warding", "totem_of_gathering", "totem_of_fortification", "totem_of_growth",

@@ -10,11 +10,9 @@ Layers, all true to specs/graveyards.md and GraveTuning / YardKinds / CryptYardP
              an oak in a grave's spot, the crypt stairs with soul torches; one grave cut open (the resting dead
              under the plot, head at the stone); a yard's corner in each of the five states; a noble side hall with
              a Warding statue in the aisle and armoured dead in the niches; the noble crypt in section;
-  numbers    sizes 7-9 / 11-13 / 15-19 / 21-27 picked 20/30/35/15 %, crypt 0/50/60/80 %; states 15/30/20/20/15 %,
-             bars gone 0/12/20/45/85 %; 75 % of graves hold one of the resting dead, 70 % in leather, 15 % with a bow;
-             wisps 96 blocks off, 6-12 from you, 48 at night; crypt floor 5 down; wealth by size; statues
-             35/65/85 %; chest rolls 2-5 / 3-6 / 2 x (3-6 + 1); talisman 15/25 %, warding 12 %, shreds 15/35/50 %;
-             noble armour 45 % (100 % in the sarcophagus), gems 35 % (100 %), 70 % a piece; gold/chain/iron 15/40/45 %;
+  numbers    sizes 7-9 / 11-13 / 15-19 / 21-27 (the smallest never has a crypt); 75 % of graves hold one of the resting
+             dead; wisps 96 blocks off, 6-12 from you, 48 at night; crypt floor 5 down; sleepers ~20 / ~6 / ~11; the
+             rest (pick odds, states, chest rolls, talisman and shred odds, armour odds) left out: "Leave things missing";
   secrets    the wisps stop for whoever walks in (the note); the resting dead never wake and are free to rob; the
              crypt vault behind 35 % of noble far walls (fog, the note);
   links      halves only: the crypt vault's stair in fog (relic_vaults), the Warding statue in the aisle (totems), the
@@ -202,8 +200,7 @@ def resting_card(left: float, top: float, w: float, h: float) -> str:
       <div class="abs" style="left:16px; top:{50 + gh_:.0f}px;">{gk.cipher(["UNDER MOST STONES", "[NEVER] WAKES"], DEEP)}</div>
       <div class="abs" style="left:16px; top:{112 + gh_:.0f}px; display:grid; grid-template-columns:auto auto; gap:6px 22px;">
         {row(px(tile("block/coarse_dirt"), 24, "border:1.6px solid " + T.ink + ";"), num("75%", 19))}
-        {row(px(leather((0x3C, 0x4A, 0x63)), 26), num("70%", 19))}
-        {row(px(gk.item("bow"), 26), num("15%", 19))}
+        {row(px(leather((0x3C, 0x4A, 0x63)), 26), px(gk.item("bow"), 26))}
         {row(px(gk.item("iron_pickaxe"), 26), px(gk.item("bone"), 22))}</div>
       <div class="abs" style="left:14px; top:{h - 86}px; display:flex; align-items:flex-end;">{climate}</div>''')
 
@@ -233,8 +230,8 @@ def finding_row() -> str:
 
 
 def sizes_card(left: float, top: float, w: float, h: float) -> str:
-    """The four sizes to scale, how often each is picked and how often it has a crypt."""
-    sizes = [("7-9", 9, "20%", "0"), ("11-13", 13, "30%", "50%"), ("15-19", 19, "35%", "60%"), ("21-27", 27, "15%", "80%")]
+    """The four sizes to scale; the smallest never has a crypt, the rest may."""
+    sizes = [("7-9", 9, "", "✕"), ("11-13", 13, "", "?"), ("15-19", 19, "", "?"), ("21-27", 27, "", "?")]
     k = 3.4
     cells = []
     x = 16
@@ -243,15 +240,15 @@ def sizes_card(left: float, top: float, w: float, h: float) -> str:
         cells.append(
             f'<div class="abs" style="left:{x}px; top:{48 + 27 * k - side}px; width:{side}px; height:{side}px; border:2.4px solid {T.ink};'
             f' background:repeating-linear-gradient(0deg, rgba(62,157,168,.14) 0 {k}px, transparent {k}px {2 * k}px);"></div>'
-            f'<div class="abs" style="left:{x - 6}px; top:{50 + 27 * k}px; width:{max(side, 40) + 12}px; text-align:center; line-height:1.05;">{num(name, 15)}<br>{num(pick, 17, T.head)}</div>'
-            f'<div class="abs" style="left:{x + max(side, 40) / 2 - 24}px; top:{92 + 27 * k}px; display:flex; align-items:center; gap:2px;">'
+            f'<div class="abs" style="left:{x - 6}px; top:{50 + 27 * k}px; width:{max(side, 40) + 12}px; text-align:center; line-height:1.05;">{num(name, 15)}</div>'
+            f'<div class="abs" style="left:{x + max(side, 40) / 2 - 24}px; top:{74 + 27 * k}px; display:flex; align-items:center; gap:2px;">'
             f'{px(tile("block/soul_torch"), 22)}{num(crypt, 16, T.accent)}</div>')
         x += max(side, 44) + 20
     return gk.card(left, top, w, h, "FOUR SIZES", "", body="".join(cells))
 
 
 def states_strip(left: float, top: float, w: float) -> str:
-    """The five states of breakdown, each a yard's corner by its gate, how often, and how much of the fence is gone."""
+    """The five states of breakdown, each a yard's corner by its gate."""
     states = [("kept", "KEPT", "15%", "0"), ("overgrown", "OVERGROWN", "30%", "12%"), ("sunken", "SUNKEN", "20%", "20%"),
               ("collapsed", "COLLAPSED", "20%", "45%"), ("nearly_gone", "NEARLY GONE", "15%", "85%")]
     cw = (w - 80) / 5
@@ -261,9 +258,7 @@ def states_strip(left: float, top: float, w: float) -> str:
         x = 40 + i * cw
         out.append(f'<img class="abs" src="{uri}" style="left:{x + 4}px; top:26px; width:{cw - 8}px; z-index:5;" />'
                    f'<div class="abs" style="left:{x}px; top:{30 + (cw - 8) * ih / iw:.0f}px; width:{cw}px; text-align:center;">'
-                   f'{kw(name, 14)}<div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-top:2px;">'
-                   f'{num(share, 18, T.head)}<span style="display:inline-flex; align-items:center; gap:2px;">{px(tile("block/iron_bars"), 18, "opacity:.5;")}'
-                   f'{num("−" + gone if gone != "0" else "0", 15, T.accent)}</span></div></div>')
+                   f'{kw(name, 14)}</div>')
         if i < 4:
             out.append(f'<div class="abs" style="left:{x + cw - 16}px; top:{18 + (cw - 8) * ih / iw / 2:.0f}px; z-index:6;">{gk.arrow("#9AA7A6", 30)}</div>')
     return (f'<div class="abs" style="left:{left}px; top:{top}px; width:{w}px; height:210px;">'
@@ -443,14 +438,14 @@ def section_card(left: float, top: float, w: float, h: float) -> str:
 
 def noble_card(left: float, top: float, w: float, h: float) -> str:
     """The noble dead in burial finery (the gems page's sleeper at its own scale): armour and gems in the sarcophagus
-    and the side halls, the metals."""
+    always, in the side halls sometimes; the metals."""
     dead_uri, _ = gk.render("gy_noble_dead")
     gem = _tint_gem_uri("gem", (196, 40, 60))
     glint = lambda size: (f'<svg width="{size}" height="{size}" viewBox="0 0 20 20"><path d="M10,0 L12.4,7.6 L20,10 L12.4,12.4 L10,20 L7.6,12.4 L0,10 L7.6,7.6 Z" '  # noqa: E731
                           f'fill="#FFFFFF" stroke="{T.ink}" stroke-width="1.2"/></svg>')
     cell = lambda t: f'<div style="text-align:center;">{num(t, 17)}</div>'  # noqa: E731
     lid = px(tile("block/smooth_stone_slab_side"), 24, "border:1.6px solid " + T.ink + "; height:12px; object-fit:cover; object-position:top;")
-    metals = "".join(row(px(gk.item(f"{m}_chestplate"), 20), num(p, 14), gap=2) for m, p in (("golden", "15%"), ("chainmail", "40%"), ("iron", "45%")))
+    metals = "".join(px(gk.item(f"{m}_chestplate"), 22) for m in ("golden", "chainmail", "iron"))
     return gk.card(left, top, w, h, "NOBLE DEAD", px(gem, 22), alt=True, body=f'''
       <div class="abs" style="left:0; top:42px; width:{w}px; height:84px;">
         <img src="{dead_uri}" style="position:absolute; left:{w / 2 - 60}px; top:10px; width:121px;" />
@@ -459,24 +454,24 @@ def noble_card(left: float, top: float, w: float, h: float) -> str:
       <div class="abs" style="left:12px; top:132px; display:grid; grid-template-columns:40px 62px 62px auto; gap:3px 6px; align-items:center;">
         <span></span><div style="text-align:center;">{px(gk.item("iron_chestplate"), 24)}</div><div style="text-align:center;">{px(gem, 22)}</div>
         <div>{page_tab("gems")}</div>
-        {lid}{cell("100%")}{cell("100%")}<span></span>
-        {px(tile("block/polished_andesite"), 24, "border:1.6px solid " + T.ink + ";")}{cell("45%")}{cell("35%")}
-        <div style="display:flex; align-items:center; gap:2px;">{px(gem, 14)}{num("70%", 14)}</div></div>
+        {lid}{cell("✓")}{cell("✓")}<span></span>
+        {px(tile("block/polished_andesite"), 24, "border:1.6px solid " + T.ink + ";")}{cell("?")}{cell("?")}<span></span></div>
       <div class="abs" style="left:10px; top:{h - 34}px; display:flex; gap:7px;">{metals}</div>''')
 
 
 def crypts_card(left: float, top: float, w: float, h: float) -> str:
-    """The three crypts side by side: the yards they lie under, their dead, statue, chest and what the chest may hold."""
+    """The three crypts side by side: their walls, the yards they lie under, their dead; what the chests hold is mostly
+    left to find (a few things and "???"), with the tabs to the pages that answer it."""
     shred, talisman, warding = ta("relic_map_shred_4"), ta("grave_talisman"), ta("totem_of_warding")
     statue = gk.render("tr_statue_warding")[0]
     zombie = gk.render("undead_lying_zombie")[0]
+    q = "?"
     cols = [
-        ("PAUPER", ["cobblestone", "packed_mud", "bone_block_side"], ("S", "M"), "~20", "35%", "2-5", ["bone", "rotten_flesh", "coal"],
-         "—", "15%", ""),
-        ("FAMILY", ["stone_bricks", "mossy_stone_bricks", "polished_andesite"], ("S", "M", "L"), "~6", "65%", "3-6",
-         ["candle", "gold_nugget", "iron_ingot"], "15%", "35%", ""),
-        ("NOBLE", ["polished_andesite", "chiseled_stone_bricks", "stone_bricks"], ("M", "L"), "~11", "85% ×3", "2 × 3-6 +1",
-         ["gold_ingot", "diamond", "golden_apple", "enchanted_book"], "25%", "50%", "12%"),
+        ("PAUPER", ["cobblestone", "packed_mud", "bone_block_side"], ("S", "M"), "~20", q, ["bone", "rotten_flesh"], False, "—", q),
+        ("FAMILY", ["stone_bricks", "mossy_stone_bricks", "polished_andesite"], ("S", "M", "L"), "~6", q,
+         ["candle", "gold_nugget"], False, q, q),
+        ("NOBLE", ["polished_andesite", "chiseled_stone_bricks", "stone_bricks"], ("M", "L"), "~11", "≤3", ["gold_ingot", "diamond"],
+         True, q, q),
     ]
     lab_w = 120
     cw = (w - lab_w - 70) / 3
@@ -487,7 +482,7 @@ def crypts_card(left: float, top: float, w: float, h: float) -> str:
                           ("chest", px(gk.block("chest")[0], 28)),
                           ("talisman", px(talisman, 26) + px(warding, 26)),
                           ("shred", px(shred, 26)))]
-    for i, (name, blocks, sizes, dead, st, rolls, loot, tal, shr, ward) in enumerate(cols):
+    for i, (name, blocks, sizes, dead, st, loot, more, tal, shr) in enumerate(cols):
         x = lab_w + 20 + i * cw
         wall = "".join(px(tile("block/" + b), 20, "border:1.4px solid " + T.ink + ";") for b in blocks)
         tags = "".join(f'<span style="font:900 13px Liberation Sans; border:1.8px solid {T.ink}; border-radius:3px; padding:0 4px; background:#fff;">{z}</span>' for z in sizes)
@@ -497,9 +492,9 @@ def crypts_card(left: float, top: float, w: float, h: float) -> str:
             f'<div class="abs" style="left:{x}px; top:46px; width:{cw - 8}px; display:flex; flex-direction:column; align-items:center; gap:4px;">'
             f'{kw(name, 16)}<div style="display:flex; align-items:center; gap:2px;">{wall}<span style="width:8px"></span>{tags}</div></div>'
             + c("dead", num(dead, 19)) + c("statue", num(st, 19, T.accent))
-            + c("chest", num(rolls, 15) + "".join(px(gk.item(it), 20) for it in loot))
-            + c("talisman", num(tal, 19) + (f'<span style="width:10px"></span>{num(ward, 19)}' if ward else ""))
-            + c("shred", num(shr, 19)))
+            + c("chest", "".join(px(gk.item(it), 22) for it in loot) + (num("???", 17, T.accent) if more else ""))
+            + c("talisman", num(tal, 19, "#8A9A9C"))
+            + c("shred", num(shr, 19, "#8A9A9C")))
     tab_x = w - 60
     out += [f'<div class="abs" style="left:{tab_x}px; top:{rows_y[k] + 6}px;">{page_tab(s_)}</div>'
             for k, s_ in (("dead", "undead"), ("statue", "totems"), ("talisman", "totems"), ("shred", "relic_vaults"))]

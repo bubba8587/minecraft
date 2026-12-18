@@ -9,8 +9,8 @@ TraderPostPiece, TraderPostVisits, TraderPosts):
              with its banner and lookout, lean-to, skull pike; room 1 under the fire with its banner, chest and guards,
              the stair tunnel up, the doorway down;
   kinds      six banners in CampKind's patterns and colours, each with its mob and ground (grass, snow, sand, mud);
-  sizes      small, medium, large: 45 / 35 / 20 %, banners 3 / 4-5 / 6, members with the leader 7 / 9 / 11, floors
-             2 / 2-3 / 3;
+  sizes      small, medium, large: banners 3 / 4-5 / 6, members with the leader 7 / 9 / 11, floors 2 / 2-3 / 3 (how
+             often each is picked, and the shred odds in its chests, are left out: "Leave things missing");
   hall       the leader's hall: dais, skull, banner, hoard; the leader 1.25x, 25 hearts (skeleton 20 x 2.5), iron helmet
              and chestplate, a Power II bow;
   banners    break every banner and it stops for good (the soul-flame ring); put one back and it is armed; a dead
@@ -273,7 +273,7 @@ def build_html() -> str:
     hall_body = f"""
       <img class="abs" src="{hall[0]}" style="left:12px; top:46px; width:238px;" />
       <div class="abs" style="left:14px; top:282px;">{row(gk.heart_row(25, t.ink), sprite(I["bow"], 26), num("II", 20), gap=10)}</div>
-      <div class="abs" style="left:14px; top:322px;">{row(sprite(I["iron_helmet"], 24), sprite(I["iron_chestplate"], 24), num("×1.25", 19), sprite(shred, 22), num("40%", 17), gap=7)}</div>"""
+      <div class="abs" style="left:14px; top:322px;">{row(sprite(I["iron_helmet"], 24), sprite(I["iron_chestplate"], 24), num("×1.25", 19), sprite(shred, 22), num("?", 18, RUST), gap=7)}</div>"""
     banner_body = f"""
       <div class="abs" style="left:14px; top:56px;">{row(crossed(flag("skeleton"), 24), crossed(flag("skeleton"), 24), crossed(flag("skeleton"), 24), gk.arrow(RUST, 34),
           sprite(soul, 30), sprite(soul, 30), gk.arcs(28, "#4FA8C0"), gap=6)}</div>
@@ -294,15 +294,14 @@ def build_html() -> str:
       {row(sprite(flag("skeleton"), 13, "margin:0 10px 0 6px;"), num("3 · 4–5 · 6", 21), gap=8)}
       {row(sprite(skull, 24), num("7 · 9 · 11", 21), gap=12)}
       {row(stairs_icon(24), num("2 · 2–3 · 3", 21), gap=12)}
-      {row(num("%", 22, RUST), num("45 · 35 · 20", 21), gap=14, extra="margin-left:4px;")}
     </div>"""
 
     left = f"""
     <div class="dusk"></div>
     {plaque()}
     <img class="abs" src="{hero[0]}" style="left:{HX}px; top:{HY}px; width:{HW}px; z-index:5;" />
-    {tag(HX + 430, HY + 232, HX + 316, HY + 276, row(sprite(shred, 22), num("30%", 17), page_tab(tab["relic_vaults"]), gap=5))}
-    {tag(HX + 80, HY + 456, HX + 182, HY + 412, row(sprite(shred, 22), num("30%", 17), gap=5))}
+    {tag(HX + 430, HY + 232, HX + 316, HY + 276, row(sprite(shred, 22), num("?", 18, RUST), page_tab(tab["relic_vaults"]), gap=5))}
+    {tag(HX + 80, HY + 456, HX + 182, HY + 412, row(sprite(shred, 22), num("?", 18, RUST), gap=5))}
     <div class="abs" style="left:282px; top:652px; z-index:8; background:{t.card}; border:2.4px solid {t.ink}; border-radius:8px; padding:4px 10px;">{cartographer}</div>
     {gk.card(22, 708, 540, 124, "BY NIGHT", moon(22), body=night)}
     {gk.card(604, 166, 262, 330, "WHOSE CAMP", sprite(flag("skeleton"), 12), body=kind_html + f'<div class="abs" style="left:14px; top:292px;">{gk.cipher(["THE [BANNER] TELLS"], DEEP)}</div>')}
