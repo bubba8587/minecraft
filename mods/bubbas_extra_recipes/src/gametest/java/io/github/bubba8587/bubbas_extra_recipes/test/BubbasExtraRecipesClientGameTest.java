@@ -30,6 +30,9 @@ public class BubbasExtraRecipesClientGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (ClientTests.run("glider-looks")) {
+			gliderLooks(context);
+		}
 		if (!ClientTests.run("glider")) {
 			return;
 		}
@@ -72,6 +75,63 @@ public class BubbasExtraRecipesClientGameTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		context.takeScreenshot("bubbas_extra_recipes-" + shot);
 		context.setScreen(() -> null);
+	}
+
+	/** Close-ups of the worn Glider on two mannequins, one standing and one gliding, from several sides, at 16x and 32x. */
+	private static void gliderLooks(ClientGameTestContext context) {
+		context.getInput().resizeWindow(960, 720);
+		setPack(context, PACK_32X, false);
+		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+			singleplayer.getConnection().waitForChunksRender();
+			var server = singleplayer.getServer();
+			BlockPos base = context.computeOnClient(mc -> mc.player.blockPosition());
+			int x = base.getX();
+			int y = base.getY();
+			int z = base.getZ();
+			server.runCommand("gamerule send_command_feedback false");
+			server.runCommand("gamerule spawn_mobs false");
+			server.runCommand("gamerule advance_time false");
+			server.runCommand("time set noon");
+			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x - 10, y, z - 10, x + 10, y + 12, z + 10));
+			server.runCommand("fill %d %d %d %d %d %d minecraft:grass_block".formatted(x - 10, y - 1, z - 10, x + 10, y - 1, z + 10));
+			String glider = "equipment:{chest:{id:\"bubbas_extra_recipes:glider\",count:1}},immovable:1b,NoGravity:1b,hide_description:1b,Invulnerable:1b";
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:mannequin %.2f %.2f %.2f {Rotation:[0f,0f],%s}", x + 0.5, (double) y, z + 0.5, glider));
+			server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:mannequin %.2f %.2f %.2f {Rotation:[0f,0f],pose:\"fall_flying\",FallFlying:1b,%s}", x + 0.5, y + 6.0, z + 0.5, glider));
+			server.runCommand("gamemode spectator @p");
+			context.runOnClient(mc -> mc.options.fov().set(50));
+			context.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+			for (boolean big : new boolean[] {false, true}) {
+				setPack(context, PACK_32X, big);
+				String pack = big ? "-32x" : "";
+				double cx = x + 0.5;
+				double cz = z + 0.5;
+				// Standing: the wings hang about 1.0 up, just behind the back.
+				view(context, server, cx, y + 1.5, cz - 2.6, 0.0F, 10.0F, "glider-looks-standing-back" + pack);
+				view(context, server, cx + 2.6, y + 1.4, cz - 0.3, 90.0F, 8.0F, "glider-looks-standing-side" + pack);
+				view(context, server, cx - 1.8, y + 1.8, cz - 1.9, -45.0F, 15.0F, "glider-looks-standing-quarter" + pack);
+				view(context, server, cx, y + 3.6, cz - 1.4, 0.0F, 60.0F, "glider-looks-standing-above" + pack);
+				view(context, server, cx, y + 1.3, cz + 2.6, 180.0F, 5.0F, "glider-looks-standing-front" + pack);
+				// Gliding: the body lies along +z about 6.3 up, the wings spread above the back.
+				view(context, server, cx, y + 7.3, cz - 3.0, 0.0F, 18.0F, "glider-looks-gliding-back" + pack);
+				view(context, server, cx + 3.8, y + 7.9, cz + 0.4, 90.0F, 22.0F, "glider-looks-gliding-side" + pack);
+				view(context, server, cx, y + 9.8, cz + 0.3, 0.0F, 89.0F, "glider-looks-gliding-above" + pack);
+				view(context, server, cx - 2.2, y + 7.8, cz - 2.0, -45.0F, 28.0F, "glider-looks-gliding-quarter" + pack);
+				view(context, server, cx, y + 3.6, cz + 0.3, 0.0F, -89.0F, "glider-looks-gliding-below" + pack);
+			}
+			context.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+			context.runOnClient(mc -> mc.options.fov().set(90));
+			setPack(context, PACK_32X, false);
+		}
+	}
+
+	/** A spectator's eye at x, y, z. */
+	private static void view(ClientGameTestContext context, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server,
+			double x, double eye, double z, float yaw, float pitch, String shot) {
+		double y = eye - 1.62;
+		server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
+		context.waitFor(mc -> Math.abs(mc.player.getX() - x) < 0.01 && Math.abs(mc.player.getZ() - z) < 0.01 && Math.abs(mc.player.getY() - y) < 0.01);
+		context.waitTicks(4);
+		context.takeScreenshot("bubbas_extra_recipes-" + shot);
 	}
 
 	/** A player in survival on the ground. */

@@ -124,7 +124,7 @@ What changed: each creeper pixel takes the closest colour (OKLch lightness match
 | `item/glider.png` | `item/elytra.png` |
 | `entity/equipment/wings/glider.png` | `entity/equipment/wings/elytra.png` |
 
-What changed: each region recoloured by lightness onto one of the recipe's materials (bamboo frame, phantom membrane, diamond accents, feather tips); the pixels and shading are Faithful 32x's elytra's.
+What changed: the elytra's silhouette and its membrane's light and shade kept; a bamboo frame (spar, crossbar, battens), phantom membrane colours, a diamond clasp and a feather fringe drawn over it at 32x.
 
 ### Bubba's Totems & Artifacts: Totem of Undying statue
 

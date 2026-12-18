@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 # dte:B16
-"""The Glider's textures: the item icon and the worn wings (agent-made, listed in docs/art-todo.md; derived from
+"""The Glider's textures: the item icon and the worn wings (agent-made, listed in docs/art-todo.md; built on
 vanilla's and Faithful 32x's elytra, credited in CREDITS.md). Needs Pillow.
 
   python mods/bubbas_extra_recipes/tools-local/make_glider_textures.py [vanilla_textures_dir]
 
-Vanilla's elytra (16x) and Faithful 32x's elytra (32x, from tools/faithful32.py) recoloured onto the recipe's
-materials: every pixel keeps its place and its shade, and each region of the elytra takes one material, the shade
-placed on that material's vanilla ramp by OKLab lightness.
-- Wings (64x32 sheet, ElytraModel's 10x20x2 box at 22,0): the leading side and the leading-edge column of the outer
-  face are a bamboo spar ending in a diamond cap (the tip-end face too), the shoulder-end face is bamboo, the wingtip
-  rows are feathers, the rest is phantom membrane.
-- Icon: the dark outline and yoke are bamboo, the dark clasp between the wings is a diamond, the bottom tips are
-  feathers, the inside is phantom membrane.
+Each texture is drawn from rules in 16x pixel units, evaluated at each pixel of the 16x grid and of the 32x grid,
+so the 32x has its own finer lines (no upscale). Vanilla's elytra (16x) and Faithful 32x's elytra (32x) give the
+silhouette and the membrane's grain; the materials take vanilla's own colours (bamboo, phantom membrane, feather,
+diamond).
+- Wings (64x32 sheet, ElytraModel: a 10x20x2 box at 22,0, drawn 1 pixel inflated, every face seen from both
+  sides): the back face (u 36-46) is the glider seen from behind or above: a bamboo spar down its leading edge, a
+  bamboo crossbar at the shoulder with a diamond clasp at the hinge, two reed battens fanning out over phantom
+  membrane with a darker hem on the trailing edge, and a fringe of feathers at the wingtip. The spar's outer side
+  (u 35) and the shoulder-end cap over spar and crossbar are painted on the back half of the box only, as vanilla's
+  elytra does, so it stays slim. The trailing edge's side (u 22) and the wingtip cap (u 34-44, v 0-2) are left
+  clear, so the membrane reads as a thin sheet and no plate floats at the tip.
+- Icon: vanilla's elytra icon silhouette: bamboo yoke with a diamond clasp, bamboo leading edges, a lavender hem on
+  the trailing edges, membrane inside and feather tips.
 """
 import sys
 from pathlib import Path
@@ -84,82 +89,150 @@ def on_ramp(t, ramp):
 	return from_oklab(labs[-1])
 
 
-def recolour(img, material_at, span=None):
-	"""Each opaque pixel onto the ramp material_at(x, y) names, by its lightness within the range of the pixels
-	given that material (span: (lo, hi) of t to use on that ramp per material, default the whole ramp)."""
-	img = img.convert("RGBA")
-	out = img.copy()
-	px, src = out.load(), img.load()
-	cells = [(x, y, material_at(x, y), oklab(src[x, y])[0]) for y in range(img.height) for x in range(img.width)
-		if src[x, y][3]]
-	bounds = {}
-	for _, _, ramp, L in cells:
-		lo, hi = bounds.get(id(ramp), (L, L))
-		bounds[id(ramp)] = (min(lo, L), max(hi, L))
-	for x, y, ramp, L in cells:
-		lo, hi = bounds[id(ramp)]
-		t = 0.5 if hi == lo else (L - lo) / (hi - lo)
-		a, b = (span or {}).get(id(ramp), (0.0, 1.0))
-		px[x, y] = on_ramp(a + t * (b - a), ramp) + (src[x, y][3],)
-	return out
+# --- Drawing helpers --------------------------------------------------------------------------------------------
+
+def grain(img, box):
+	"""Lightness of each opaque pixel of img inside box (x0, y0, x1, y1), scaled 0..1 over that box."""
+	a = img.convert("RGBA").load()
+	vals = {(x, y): oklab(a[x, y])[0] for y in range(box[1], box[3]) for x in range(box[0], box[2]) if a[x, y][3]}
+	lo, hi = min(vals.values()), max(vals.values())
+	return lambda x, y: (vals[(x, y)] - lo) / (hi - lo) if (x, y) in vals else 0.5
+
+
+def on_line(x, y, p, q, s):
+	"""Whether the pixel centred at (x, y) (16x units) lies on the thin 8-connected line p-q at scale s."""
+	dx, dy = q[0] - p[0], q[1] - p[1]
+	ln = (dx * dx + dy * dy) ** 0.5
+	k = ((x - p[0]) * dx + (y - p[1]) * dy) / (ln * ln)
+	if k < 0 or k > 1:
+		return False
+	d = abs((x - p[0]) * dy - (y - p[1]) * dx) / ln
+	return d * s < 0.5 * max(abs(dx), abs(dy)) / ln + 1e-6
 
 
 # --- Wings -----------------------------------------------------------------------------------------------------
 
-def wing_materials(img):
-	s = img.width // 64
-	a = img.load()
-	opaque = lambda x, y: 0 <= x < img.width and 0 <= y < img.height and a[x, y][3] > 0
-	face_rows = [y for y in range(2 * s, 22 * s) if any(opaque(x, y) for x in range(36 * s, 46 * s))]
-	last = max(face_rows)
+SPAR_END = 14.0  # the spar runs down the leading edge from the shoulder to here (back-face v, 16x units)
+FEATHERS = 15.5  # the feather fringe starts about here
+RIBS = [((1.0, 1.0), (9.6, 8.6)), ((1.0, 1.0), (6.2, 15.0))]  # reed battens from the hinge, back-face (u, v)
 
-	def material(x, y):
-		u, v = x / s, y / s
-		if v < 2:
-			return BAMBOO if u < 34 else DIAMOND
-		if u < 24:
-			return MEMBRANE
-		if u < 36:
-			return DIAMOND if y > last - s else BAMBOO
-		first = next(i for i in range(36 * s, 46 * s) if opaque(i, y))
-		if x < first + s:
-			return DIAMOND if y > last - 2 * s else BAMBOO
-		if v >= 20:
-			return FEATHER
-		return MEMBRANE
-	return material
+
+def wings(src):
+	s = src.width // 64
+	src = src.convert("RGBA")
+	sa = src.load()
+	g = grain(src, (36 * s, 2 * s, 46 * s, 22 * s))
+	out = Image.new("RGBA", src.size, (0, 0, 0, 0))
+	px = out.load()
+	U = lambda x: (x + 0.5) / s
+	face = lambda x, y: 36 * s <= x < 46 * s and 2 * s <= y < 22 * s and (sa[x, y][3] > 0 or (U(x) < 37 and U(y) < 2 + SPAR_END))
+	sub = lambda u: (u * s) % 1  # position across a 16x pixel at 32x: 0.25 or 0.75; 0.5 at 16x
+	bam = lambda t: on_ramp(t, BAMBOO)
+	for y in range(out.height):
+		for x in range(out.width):
+			u, v = U(x), U(y)
+			c = None
+			if 36 <= u < 46 and 2 <= v < 22:
+				if face(x, y):
+					c = back_face(x, y, u - 36, v - 2, s, face, g)
+			elif 35 <= u < 36 and 2 <= v < 2 + SPAR_END:
+				c = bam(0.08 if node(v - 2, s) else (0.3 if s == 1 or u < 35.5 else 0.42))  # the spar's outer side
+			elif 24 <= u < 34 and 0 <= v < 1:
+				if u >= 33:
+					c = on_ramp(0.85, BAMBOO)  # the spar's cut end
+				elif u >= 28:
+					c = bam(0.62)  # the crossbar's top
+			if c:
+				px[x, y] = tuple(c) + (255,)
+	return out
+
+
+def node(v, s):
+	"""A bamboo node ring across the spar (back-face v)."""
+	return any(n <= v < n + 1.0 / s for n in (4.5, 9.5))
+
+
+def back_face(x, y, u, v, s, face, g):
+	bam = lambda t: on_ramp(t, BAMBOO)
+	mem = lambda t: on_ramp(t, MEMBRANE)
+	if u < 1 and v < 1:
+		return on_ramp(0.75 if (s == 1 or (u < 0.5) != (v < 0.5)) else 0.45, DIAMOND) if s == 1 or u + v < 1.5 else on_ramp(0.3, DIAMOND)
+	if u < 1 and v < SPAR_END:
+		if node(v, s):
+			return bam(0.08)
+		if any(n + 1.0 / s <= v < n + 2.0 / s for n in (4.5, 9.5)):
+			return bam(0.95)
+		return bam(0.5 if s == 1 else (0.35 if u < 0.5 else 0.72))
+	if v < 1:
+		return bam(0.55 if s == 1 else (0.7 if v < 0.5 else 0.38))
+	tip = FEATHERS + (1.0 if int(u // 3) % 2 else 0.0) - 0.15 * u
+	if v >= tip:
+		return feather(u, v, s)
+	for p, q in RIBS:
+		if on_line(u, v, p, q, s):
+			return bam(0.82)
+	shade = 0.62 + 0.28 * (g(x, y) - 0.5) - 0.12 * max(0.0, 1 - v / 6)
+	if s > 1 and any(on_line(u, v - 1.0 / s, p, q, s) for p, q in RIBS):
+		shade -= 0.16  # the batten's shadow
+	right = not face(x + 1, y) or not face(x + 1, y - 1) or not face(x, y - 1)
+	if right and u > 1:
+		shade = 0.12  # the hem on the trailing edge
+	return mem(shade)
+
+
+def feather(u, v, s):
+	"""Feathers 3 units wide, leaning toward the tip: white vane, grey vane, a dark gap."""
+	k = (u - 0.25 * (v - FEATHERS)) % 3
+	if k < 1.0:
+		t = 1.0
+	elif k < 2.0:
+		t = 0.72
+	else:
+		t = 0.3 if s == 1 or k >= 2.5 else 0.55
+	if s == 2 and 0.5 <= k < 1.0:
+		t = 0.88
+	return on_ramp(t, FEATHER)
 
 
 # --- Icon ------------------------------------------------------------------------------------------------------
 
-def icon_materials(img):
-	s = img.width // 16
-	a = img.load()
-	rows = [y for y in range(img.height) if any(a[x, y][3] for x in range(img.width))]
-	top, bottom = min(rows), max(rows)
-	darkest = min((p for p in img.getdata() if p[3]), key=sum)
-	outline = sorted({p for p in img.getdata() if p[3]}, key=sum)[:2]
+def icon(src):
+	s = src.width // 16
+	src = src.convert("RGBA")
+	a = src.load()
+	g = grain(src, (0, 0, src.width, src.height))
+	out = Image.new("RGBA", src.size, (0, 0, 0, 0))
+	px = out.load()
+	op = lambda x, y: 0 <= x < src.width and 0 <= y < src.height and a[x, y][3] > 0
+	rows = [y for y in range(src.height) if any(a[x, y][3] for x in range(src.width))]
+	top = min(rows)
+	for y in range(src.height):
+		for x in range(src.width):
+			if not op(x, y):
+				continue
+			left = x < src.width / 2
+			u, v = (x + 0.5) / s, (y + 0.5) / s
+			uo = u if left else 16 - u  # mirrored to the left wing
+			step = -1 if left else 1  # toward the outside
+			outside = not op(x + step, y) or (not op(x, y - 1) and uo < 5)
+			inside = not op(x - step, y)
+			under = not op(x, y + 1)
+			if y < top + s:
+				c = on_ramp(0.7 if s == 1 or y == top else 0.4, DIAMOND) if abs(u - 8) < 1 else on_ramp(0.55 if y == top else 0.3, BAMBOO)
+			elif v >= 11:
+				c = on_ramp(0.0 if (outside or inside or under) else (1.0 if (int(u * s) + (y // s)) % 2 else 0.7), FEATHER)
+			elif outside:
+				c = on_ramp(0.5 if s == 1 or not op(x + 2 * step, y) else 0.25, BAMBOO)
+			elif inside or under:
+				c = on_ramp(0.0, MEMBRANE)
+			else:
+				c = on_ramp(0.35 + 0.55 * g(x, y), MEMBRANE)
+			px[x, y] = tuple(c) + (255,)
+	return out
 
-	def material(x, y):
-		p = a[x, y]
-		mid = abs(x + 0.5 - img.width / 2) <= 2 * s
-		if p == darkest and mid and y < top + s:
-			return DIAMOND
-		if p in outline:
-			return BAMBOO
-		if y > bottom - 2 * s - 1:
-			return FEATHER
-		return MEMBRANE
-	return material
 
-
-SPAN = {id(DIAMOND): (0.35, 1.0), id(FEATHER): (0.2, 1.0), id(BAMBOO): (0.05, 0.7)}
-WING_SPAN = {**SPAN, id(MEMBRANE): (0.3, 1.0)}
-
-
-def make(item, wings):
-	return (recolour(item, icon_materials(item.convert("RGBA")), SPAN),
-		recolour(wings, wing_materials(wings.convert("RGBA")), WING_SPAN))
+def make(item, wing_sheet):
+	return icon(item), wings(wing_sheet)
 
 
 def vanilla_dir(arg):
