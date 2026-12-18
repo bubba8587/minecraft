@@ -7,6 +7,8 @@ public final class ChiselTuning {
 	public static final int RUNES = 26;
 	/** A lit rune: a white layer over the block at this opacity, normal blend, glowing (emissive). */
 	public static final double LIT_OPACITY = 0.45;
+	/** Inside The Beginning every rune is lit, and its white layer is this opaque: near-white glyphs on any block. */
+	public static final double BEGINNING_LIT_OPACITY = 0.85;
 	/** Soft white halo on pixels bordering a lit rune: cardinal neighbours and diagonal-only corners. */
 	public static final double LIT_HALO_OPACITY = 0.14;
 	public static final double LIT_HALO_CORNER_OPACITY = 0.06;

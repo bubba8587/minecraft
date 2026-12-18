@@ -314,6 +314,41 @@ public class TheBeginningGameTest {
 		helper.succeed();
 	}
 
+	/** Bug: the sanctuary gates' runes must all be lit on the server (the client also lights them), keystones blank. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
+	public void revealedGateRunesAreLitAndKeystonesBlank(GameTestHelper helper) {
+		ServerLevel beginning = BeginningSanctuary.level(helper.getLevel().getServer());
+		if (beginning == null) {
+			helper.succeed();
+			return;
+		}
+		BeginningSanctuary.ensureReady(beginning);
+		BeginningSanctuary.onDimensionVisited(helper.getLevel().getServer(), BeginningTuning.NETHER_ID);
+		BeginningSanctuaryBuilder.CardinalGate gate = BeginningSanctuaryBuilder.gateForDimension(BeginningTuning.NETHER_ID);
+		for (Direction face : BeginningPatterns.facesFor(gate.axis())) {
+			for (BlockPos pos : BeginningPatterns.framePositions(gate.origin(), gate.axis())) {
+				Runes.Carving c = carving(beginning, pos, face);
+				helper.assertTrue(c != null && c.lit(), "gate rune not lit at " + pos + " " + face + ": " + c);
+			}
+			for (BlockPos kp : BeginningPatterns.keystonePositions(gate.origin(), gate.axis())) {
+				helper.assertTrue(carving(beginning, kp, face) == null, "keystone carved at " + kp + " " + face);
+			}
+		}
+		helper.succeed();
+	}
+
+	private static Runes.Carving carving(ServerLevel level, BlockPos pos, Direction face) {
+		List<Runes.Carving> list = level.getChunkAt(pos).getAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.RUNES);
+		if (list != null) {
+			for (Runes.Carving c : list) {
+				if (c.face() == face && c.pos().equals(pos)) {
+					return c;
+				}
+			}
+		}
+		return null;
+	}
+
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 80)
 	public void progressionStateAndApparitions(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();

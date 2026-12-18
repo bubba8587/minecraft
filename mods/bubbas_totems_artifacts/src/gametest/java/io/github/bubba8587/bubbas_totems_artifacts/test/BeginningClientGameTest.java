@@ -68,6 +68,12 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			context.waitTicks(15);
 			context.takeScreenshot("beginning-overworld-gate");
 
+			// Close up: the gate's runes glow near-white, the two keystones stay plain
+			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().connection.teleport(
+					0.5, BeginningTuning.PLAZA_Y + 2.6, -BeginningTuning.GATE_DISTANCE + 3.5, 180.0F, 4.0F));
+			context.waitTicks(10);
+			context.takeScreenshot("beginning-overworld-gate-near");
+
 			// Complete all 11 plinths + link Nether & End + trigger Finality, then view Finality Island & Totem of Unending
 			server.runOnServer(s -> {
 				ServerLevel beginning = BeginningSanctuary.level(s);

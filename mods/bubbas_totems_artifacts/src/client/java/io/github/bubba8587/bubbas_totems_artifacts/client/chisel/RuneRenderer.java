@@ -20,6 +20,7 @@ import io.github.bubba8587.bubbas_totems_artifacts.chisel.RuneGroove;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.RuneShade;
 import io.github.bubba8587.bubbas_totems_artifacts.chisel.Runes;
 import io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments;
+import io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.model.geom.builders.UVPair;
@@ -148,7 +149,7 @@ public final class RuneRenderer {
 	private static float lit(ClientLevel level, Runes.Carving c, float step, Map<LitKey, Float> seen) {
 		LitKey key = new LitKey(c.pos(), c.face());
 		float target = c.lit() || level.hasNeighborSignal(c.pos())
-				|| io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning.isBeginning(level) ? 1.0F : 0.0F;
+				|| BeginningTuning.isBeginning(level) ? 1.0F : 0.0F;
 		float was = LIT.getOrDefault(key, target);
 		float now = was < target ? Math.min(target, was + step) : Math.max(target, was - step);
 		if (now > 0.0F) {
@@ -194,6 +195,8 @@ public final class RuneRenderer {
 		}
 		float strength = ChiselTuning.strength(Math.sqrt(distSq));
 		float lit = lit(level, c, step, seen);
+		float litOpacity = (float) (BeginningTuning.isBeginning(level)
+				? ChiselTuning.BEGINNING_LIT_OPACITY : ChiselTuning.LIT_OPACITY);
 		float ox = (float) (pos.getX() - cam.x);
 		float oy = (float) (pos.getY() - cam.y);
 		float oz = (float) (pos.getZ() - cam.z);
@@ -238,7 +241,7 @@ public final class RuneRenderer {
 						carve[i] = Math.clamp(Math.round(multiply * 127.5F), 0, 255);
 						glow[i] = 255;
 					}
-					glow[3] = Math.clamp(Math.round((float) ChiselTuning.LIT_OPACITY * lit * strength * 255.0F), 0, 255);
+					glow[3] = Math.clamp(Math.round(litOpacity * lit * strength * 255.0F), 0, 255);
 				} else {
 					if (isLip) {
 						carve = new int[3];

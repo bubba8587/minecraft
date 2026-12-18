@@ -28,6 +28,18 @@ class RuneShadeTest {
 			{ "grass_block_top", 0.3318f, 0.4325f, 0.2037f },
 	};
 
+	/** Bug: in The Beginning the runes must read as glowing white (TUNIC's glyphs), not the soft lit veil used elsewhere. */
+	@Test
+	void beginningRunesAreNearWhiteOnEveryBlock() {
+		float a = (float) ChiselTuning.BEGINNING_LIT_OPACITY;
+		for (Object[] row : BLOCKS) {
+			float[] c = RuneShade.shaded(new float[] { (float) row[1], (float) row[2], (float) row[3] });
+			float[] lit = { c[0] * (1 - a) + a, c[1] * (1 - a) + a, c[2] * (1 - a) + a };
+			assertTrue(RuneShade.lightness(lit) >= 85, row[0] + ": a Beginning rune is near white, L* " + RuneShade.lightness(lit));
+		}
+		assertTrue(ChiselTuning.BEGINNING_LIT_OPACITY > ChiselTuning.LIT_OPACITY, "brighter than a lit rune elsewhere");
+	}
+
 	@Test
 	void carvingsDarkenKeepingHueAndLitRunesBrighten() {
 		StringBuilder table = new StringBuilder("| Block (on a side face) | L* | Carved | Lit |\n|---|---|---|---|\n");
