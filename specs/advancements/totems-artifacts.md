@@ -18,7 +18,7 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 | **Dig Here** | Enter a relic vault | goal | — | `deepslate_tiles` | X Marks the Spot |
 | **Fortune and Glory** | Loot a grand relic vault, the one a nine-piece map leads to | challenge | 100 | `diamond_block` | Dig Here |
 | **Skeletons in the Closet** | Loot the hidden vault behind a noble crypt *(cross-mod: Reworked Mobs)* | goal, hidden | — | `chiseled_stone_bricks` | Dig Here |
-| **Totem Pole** | Collect all eleven totems | challenge | 100 | `totem_of_the_end` | Dig Here |
+| **Totem Pole** | Collect all twelve totems, including the Totem of Undying | challenge | 100 | `totem_of_the_end` | Dig Here |
 | **Can't Take It With You** | Die carrying a Totem of Keeping and keep everything | goal | — | `totem_of_keeping` | Totems & Artifacts |
 | **Seek and Ye Shall Find** | Reach the place a Totem of Seeking points to | task | — | `totem_of_seeking` | Totems & Artifacts |
 | **Blink and You'll Miss It** | Teleport with a Totem of the End | task | — | `totem_of_the_end` | Totems & Artifacts |
@@ -53,7 +53,7 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 - `relic_vault`: **V** `location` with player condition `bubbas_totems_artifacts:in_relic_vault` (in any relic vault's room, crypt vaults included; `specs/totems-artifacts/relics.md`)
 - `grand_vault`: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_grand`
 - `crypt_vault` *(cross-mod: Reworked Mobs)*: **V** `player_generates_container_loot` `bubbas_totems_artifacts:chests/relic_vault_crypt`
-- `all_totems`: **V** `inventory_changed` (one criterion per totem, all 11 required)
+- `all_totems`: **V** `inventory_changed` (one criterion per totem, all 12 required: the 11 player-filled sanctuary plinth totems including `minecraft:totem_of_undying` plus `totem_of_the_beginning`; excludes `totem_of_unending` and `totem_of_sifting`)
 - `weathered_gate`: **V** `location` in structure `bubbas_totems_artifacts:weathered_gate`
 - `echo_slain`: **V** `player_killed_entity` `bubbas_totems_artifacts:echo`
 - `cool_kids`: **V** `inventory_changed` (`echo_helmet`, `echo_chestplate`, `echo_leggings`, `echo_boots`, all 4 required)

@@ -157,6 +157,30 @@ public class AdvancementGameTest {
 			level.setBlock(bannerPos, Blocks.AIR.defaultBlockState(), 3);
 			io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.recheck(level, site);
 			helper.assertTrue(done(player, hauntedCleared), "clearing a haunted camp didn't award Laid to Rest");
+
+			// Totem Pole: 11 player-filled plinths (including Undying) plus Beginning; excludes Unending
+			AdvancementHolder allTotems = advancement(helper, "all_totems");
+			player.getInventory().clearContent();
+			int slot = 0;
+			for (var plinth : io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuaryBuilder.PLINTHS) {
+				if (plinth.type() != TotemType.SIFTING && plinth.type() != TotemType.UNDYING) {
+					ItemStack stack = new ItemStack(plinth.type().item());
+					player.getInventory().setItem(slot++, stack);
+					net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), stack);
+				}
+			}
+			ItemStack beginning = new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.TOTEM_OF_THE_BEGINNING);
+			player.getInventory().setItem(slot++, beginning);
+			net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), beginning);
+			ItemStack unending = new ItemStack(io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems.TOTEM_OF_UNENDING);
+			player.getInventory().setItem(slot++, unending);
+			net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), unending);
+			helper.assertFalse(done(player, allTotems), "all_totems shouldn't finish before Totem of Undying");
+
+			ItemStack undying = new ItemStack(Items.TOTEM_OF_UNDYING);
+			player.getInventory().setItem(slot, undying);
+			net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), undying);
+			helper.assertTrue(done(player, allTotems), "all_totems didn't finish with the 12 sanctuary totems");
 		} finally {
 			level.setBlock(bannerPos, Blocks.AIR.defaultBlockState(), 3);
 			io.github.bubba8587.bubbas_reworked_mobs.camp.CampSites.forgetIn(level, box);

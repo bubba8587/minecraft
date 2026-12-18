@@ -68,6 +68,54 @@ class BeginningPlinthsTest {
 		}
 	}
 
+	@Test
+	void totemPoleMatchesSanctuaryWithoutUnending() throws Exception {
+		com.google.gson.JsonObject adv;
+		try (var in = BeginningPlinthsTest.class.getResourceAsStream("/data/bubbas_totems_artifacts/advancement/all_totems.json")) {
+			org.junit.jupiter.api.Assertions.assertNotNull(in, "all_totems.json missing");
+			adv = com.google.gson.JsonParser.parseReader(
+					new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+		}
+		com.google.gson.JsonObject criteria = adv.getAsJsonObject("criteria");
+		Set<String> actual = new HashSet<>();
+		for (String name : criteria.keySet()) {
+			var item = criteria.getAsJsonObject(name)
+					.getAsJsonObject("conditions")
+					.getAsJsonArray("items").get(0).getAsJsonObject()
+					.get("items").getAsString();
+			actual.add(item);
+		}
+		Set<String> required = new HashSet<>();
+		for (var el : adv.getAsJsonArray("requirements")) {
+			var group = el.getAsJsonArray();
+			assertEquals(1, group.size(), "each totem should be required individually");
+			required.add(group.get(0).getAsString());
+		}
+		assertEquals(criteria.keySet(), required, "all_totems must require every criterion");
+
+		Set<String> expected = new HashSet<>();
+		for (var p : BeginningSanctuaryBuilder.PLINTHS) {
+			if (p.type() != TotemType.SIFTING) {
+				expected.add(itemId(p.type()));
+			}
+		}
+		expected.add(itemId(TotemType.BEGINNING));
+
+		assertEquals(12, expected.size());
+		assertEquals(expected, actual);
+		assertTrue(!actual.contains("bubbas_totems_artifacts:totem_of_unending"), "all_totems must exclude Unending");
+		assertTrue(!actual.contains("bubbas_totems_artifacts:totem_of_sifting"), "all_totems must exclude Sifting");
+	}
+
+	private static String itemId(TotemType type) {
+		return switch (type) {
+			case UNDYING -> "minecraft:totem_of_undying";
+			case BEGINNING -> "bubbas_totems_artifacts:totem_of_the_beginning";
+			case END -> "bubbas_totems_artifacts:totem_of_the_end";
+			default -> "bubbas_totems_artifacts:totem_of_" + type.getSerializedName();
+		};
+	}
+
 	private static long key(int x, int z) {
 		return ((long) x << 32) | (z & 0xFFFFFFFFL);
 	}

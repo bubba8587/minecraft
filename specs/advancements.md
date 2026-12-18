@@ -67,4 +67,4 @@ One page per mod, each advancement with its frame, trigger and hook:
 1. **Tabs:** Reworked Mobs has 2 own tabs; Totems & Artifacts, Infused Gems and World Tweaks 1 each; Beacons, Mining and Extra Recipes sit in vanilla tabs.
 2. **XP:** 50–100 on challenges, none on tasks and goals.
 3. **Extra Recipes datapack:** the 4 vanilla-trigger advancements ship in the standalone datapack too.
-4. **Totem Pole:** all 11 totems.
+4. **Totem Pole:** all 12 pre-Finality sanctuary totems (the 11 player-filled plinth totems including Undying plus the Beginning; leaves out Unending and Sifting; updated 2026-12-18).

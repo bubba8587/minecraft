@@ -110,6 +110,16 @@
           }
         ]
       }
+    },
+    "totem_of_undying": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:totem_of_undying"
+          }
+        ]
+      }
     }
   },
   "display": {
@@ -154,6 +164,9 @@
     ],
     [
       "totem_of_the_end"
+    ],
+    [
+      "totem_of_undying"
     ],
     [
       "totem_of_warding"

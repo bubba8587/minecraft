@@ -94,7 +94,7 @@ side: client and server
 
 ## Advancements
 
-- The mod has its own **Totems & Artifacts** advancement tab: finding totems, setting down statues, following relic maps to their vaults, and a few hidden ones. Collecting all eleven totems is a challenge.
+- The mod has its own **Totems & Artifacts** advancement tab: finding totems, setting down statues, following relic maps to their vaults, and a few hidden ones. Collecting all twelve totems (including the Totem of Undying, leaving out Unending) is a challenge.
 
 ## Installation
 

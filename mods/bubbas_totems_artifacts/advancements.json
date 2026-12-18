@@ -210,7 +210,7 @@
 		{
 			"id": "all_totems",
 			"title": "Totem Pole",
-			"description": "Collect all eleven totems",
+			"description": "Collect all twelve totems, including the Totem of Undying",
 			"icon": "bubbas_totems_artifacts:totem_of_the_end",
 			"parent": "relic_vault",
 			"frame": "challenge",
@@ -322,6 +322,16 @@
 						"items": [
 							{
 								"items": "bubbas_totems_artifacts:totem_of_north_wind"
+							}
+						]
+					}
+				},
+				"totem_of_undying": {
+					"trigger": "minecraft:inventory_changed",
+					"conditions": {
+						"items": [
+							{
+								"items": "minecraft:totem_of_undying"
 							}
 						]
 					}
