@@ -172,9 +172,9 @@ MOD_RES = REPO / "mods" / "bubbas_field_guide" / "src" / "main" / "resources" / 
 # Not under textures/: illustrations at one size, with no 32x twin (specs/textures.md)
 MOD_PAGES = MOD_RES / "field_guide" / "pages"
 MOD_INDEX = MOD_RES / "field_guide" / "pages.json"
-# 704 x 896: multiples of 16 so the game can mipmap them when it draws them small; the 1836 x 2344 page box at 0.38x
-MOD_PAGE_SIZE = (704, 896)
-MOD_PAGE_COLOURS = 64
+# 1024 x 1312: multiples of 16 for mipmaps; the 1836 x 2344 page box at 0.56x, pixel for pixel at 1440p
+MOD_PAGE_SIZE = (1024, 1312)
+MOD_PAGE_COLOURS = 256
 
 
 def export_mod() -> list[str]:
@@ -192,8 +192,8 @@ def export_mod() -> list[str]:
             if img is None:
                 continue
             n = e.pages[k]
-            small = img.resize(MOD_PAGE_SIZE, Image.LANCZOS).quantize(MOD_PAGE_COLOURS, method=Image.Quantize.MEDIANCUT,
-                                                                       dither=Image.Dither.NONE)
+            small = img.convert("RGB").resize(MOD_PAGE_SIZE, Image.LANCZOS).quantize(
+                MOD_PAGE_COLOURS, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG)
             buf = io.BytesIO()
             small.save(buf, "PNG", optimize=True)
             data = buf.getvalue()

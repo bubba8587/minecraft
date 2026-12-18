@@ -1,8 +1,8 @@
 {
   "_comment": "Written by python3 tools/posters/book.py export-mod; unlocks live in unlocks.json beside it.",
   "page_size": [
-    704,
-    896
+    1024,
+    1312
   ],
   "locked": {
     "paper": "#E2DCCE",
