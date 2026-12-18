@@ -71,6 +71,12 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 - While the totem has charge, right-clicking with it while holding a block in your other hand places the block instead of opening a gate.
 - The charge stays on the totem, wherever it goes. It isn't spent in creative mode or in [[The Beginning]] (blocks placed there come back to you anyway).
 
+### Never lost
+
+- There is only one in each world, so it can't be lost by accident. Dropped, it never despawns, and fire, lava, cactus, lightning and explosions don't destroy it. Blowing up its statue always drops it.
+- If it falls out of the world, it stands again on its pedestal on Finality Island, charge and all (or lies on the central plaza if something else stands there).
+- Set down as a statue and picked back up, it keeps its charge and name.
+
 ## See also
 
 - [[Echo Gear]]

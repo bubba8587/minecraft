@@ -189,12 +189,14 @@ public class BeginningState extends SavedData {
 		return false;
 	}
 
-	public boolean removeExpiredTempPortals(Identifier dimension, long gameTime, java.util.function.Consumer<BlockPos> onExpire) {
+	/** Clears expired pocket gates of a dimension; one with a block in an unloaded chunk waits until it is loaded. */
+	public boolean removeExpiredTempPortals(Identifier dimension, long gameTime, java.util.function.Predicate<BlockPos> loaded,
+			java.util.function.Consumer<BlockPos> onExpire) {
 		boolean changed = false;
 		var it = tempPortals.iterator();
 		while (it.hasNext()) {
 			TempPortal tp = it.next();
-			if (tp.dimension().equals(dimension) && gameTime >= tp.expiresAt()) {
+			if (tp.dimension().equals(dimension) && gameTime >= tp.expiresAt() && tp.blocks().stream().allMatch(loaded)) {
 				for (BlockPos pos : tp.blocks()) {
 					onExpire.accept(pos);
 				}

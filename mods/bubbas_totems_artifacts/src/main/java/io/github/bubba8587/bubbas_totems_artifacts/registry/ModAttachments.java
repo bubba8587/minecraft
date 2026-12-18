@@ -22,6 +22,9 @@ public final class ModAttachments {
 	/** On a chunk: the relic vault rune panels with a cell in it (relic/RunePanel). */
 	public static final AttachmentType<List<RunePanel>> RUNE_PANELS = AttachmentRegistry.createPersistent(BubbasTotemsArtifacts.id("rune_panels"),
 			RunePanel.CODEC.listOf());
+	/** On a chunk: the totems its statues were set down from, when they carry data (statue/StatueStacks). */
+	public static final AttachmentType<List<io.github.bubba8587.bubbas_totems_artifacts.statue.StatueStacks.Kept>> STATUE_STACKS = AttachmentRegistry.createPersistent(
+			BubbasTotemsArtifacts.id("statue_stacks"), io.github.bubba8587.bubbas_totems_artifacts.statue.StatueStacks.Kept.CODEC.listOf());
 	/** On a dropped item: the entity id of the Totem of Gathering holder pulling it (gathering/GatherMotion). */
 	public static final AttachmentType<Integer> PULLED_BY = AttachmentRegistry.create(BubbasTotemsArtifacts.id("pulled_by"),
 			builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));

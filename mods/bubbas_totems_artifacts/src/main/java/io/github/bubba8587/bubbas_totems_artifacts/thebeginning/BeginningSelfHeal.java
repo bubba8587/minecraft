@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * (specs/totems-artifacts/the-beginning.md).
  */
 public final class BeginningSelfHeal {
-	private record PendingPlaced(BlockPos pos, @Nullable UUID playerId, ItemStack returnStack, boolean creative, long dueTick) {
+	private record PendingPlaced(BlockPos pos, @Nullable UUID playerId, ItemStack returnStack, boolean giveBack, long dueTick) {
 	}
 
 	private record PendingRestore(BlockPos pos, BlockState state, List<Runes.Carving> runes, long dueTick) {
@@ -46,13 +46,18 @@ public final class BeginningSelfHeal {
 	 * sanctuary block (a slab onto a slab) or into a spot waiting to heal also comes back to its owner.
 	 */
 	public static void onPlayerPlaced(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player, ItemStack placedCopy) {
+		onPlayerPlaced(level, pos, player, placedCopy, true);
+	}
+
+	/** As above; {@code paidWithItem} false when the block cost no item (creative, or paid with Unending charge): nothing comes back. */
+	public static void onPlayerPlaced(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player, ItemStack placedCopy, boolean paidWithItem) {
 		if (!BeginningTuning.isBeginning(level)) {
 			return;
 		}
 		BlockPos immutable = pos.immutable();
-		boolean creative = player != null && player.isCreative();
+		boolean giveBack = paidWithItem && (player == null || !player.hasInfiniteMaterials());
 		UUID id = player != null ? player.getUUID() : null;
-		PENDING_PLACED.put(immutable, new PendingPlaced(immutable, id, placedCopy.copyWithCount(1), creative,
+		PENDING_PLACED.put(immutable, new PendingPlaced(immutable, id, placedCopy.copyWithCount(1), giveBack,
 				level.getGameTime() + BeginningTuning.SELF_HEAL_TICKS));
 	}
 
@@ -78,31 +83,66 @@ public final class BeginningSelfHeal {
 			if (canonical == null) {
 				return false;
 			}
-			if (!placed.creative()) {
+			if (placed.giveBack()) {
 				returnItem(level, immutable, placed.playerId(), placed.returnStack().copy());
 			}
 			PENDING_RESTORE.put(immutable, new PendingRestore(immutable, canonical, List.of(),
 					level.getGameTime() + BeginningTuning.SELF_HEAL_TICKS));
 			return true;
 		}
+		// A stray block (pushed, fallen or left here): it breaks without drops and stays gone
+		BlockState canonical = canonical(level, immutable);
+		if (canonical == null) {
+			return true;
+		}
 		// Snapshot any runes on this block before it is cleared.
 		List<Runes.Carving> savedRunes = snapshotRunes(level, immutable);
-		PENDING_RESTORE.put(immutable, new PendingRestore(immutable, oldState, savedRunes,
+		BlockState restoreTo = oldState.is(canonical.getBlock()) ? oldState : canonical;
+		PENDING_RESTORE.put(immutable, new PendingRestore(immutable, restoreTo, savedRunes,
 				level.getGameTime() + BeginningTuning.SELF_HEAL_TICKS));
 		return true;
 	}
 
-	/**
-	 * An explosion in The Beginning breaks nothing the normal way: sanctuary blocks vanish without drops and ripple back
-	 * like a player's break, statues and blocks waiting to go back to their placer stay. Returns the blocks left to blow.
-	 */
+	/** A block destroyed without a player in The Beginning drops nothing; true when handled (vanilla's destroy is skipped). */
+	public static boolean onDestroyBlock(ServerLevel level, BlockPos pos) {
+		if (!BeginningTuning.isBeginning(level)) {
+			return false;
+		}
+		BlockState state = level.getBlockState(pos);
+		if (state.isAir() || state.is(ModBlocks.TOTEM_STATUE)) {
+			return false;
+		}
+		BlockPos immutable = pos.immutable();
+		PendingPlaced placed = PENDING_PLACED.get(immutable);
+		BlockState canonical = canonical(level, immutable);
+		if (placed != null && canonical == null) {
+			return false;
+		}
+		if (canonical == null) {
+			level.setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			return true;
+		}
+		if (placed != null) {
+			PENDING_PLACED.remove(immutable);
+			if (placed.giveBack()) {
+				returnItem(level, immutable, placed.playerId(), placed.returnStack().copy());
+			}
+		}
+		if (!PENDING_RESTORE.containsKey(immutable)) {
+			PENDING_RESTORE.put(immutable, new PendingRestore(immutable, state.is(canonical.getBlock()) && placed == null ? state : canonical,
+					snapshotRunes(level, immutable), level.getGameTime() + BeginningTuning.SELF_HEAL_TICKS));
+		}
+		level.setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		return true;
+	}
+
+	/** An explosion in The Beginning drops nothing: sanctuary blocks heal, strays go; returns the blocks left to blow (none). */
 	public static List<BlockPos> onExplosion(ServerLevel level, net.minecraft.world.level.Explosion.BlockInteraction interaction,
 			List<BlockPos> blocks) {
 		if (blocks.isEmpty() || !BeginningTuning.isBeginning(level) || (interaction != net.minecraft.world.level.Explosion.BlockInteraction.DESTROY
 				&& interaction != net.minecraft.world.level.Explosion.BlockInteraction.DESTROY_WITH_DECAY)) {
 			return blocks;
 		}
-		List<BlockPos> left = new ArrayList<>();
 		long due = level.getGameTime() + BeginningTuning.SELF_HEAL_TICKS;
 		for (BlockPos pos : blocks) {
 			BlockState state = level.getBlockState(pos);
@@ -110,17 +150,17 @@ public final class BeginningSelfHeal {
 				continue;
 			}
 			BlockState canonical = canonical(level, pos);
+			BlockPos immutable = pos.immutable();
 			if (canonical == null) {
-				left.add(pos);
+				level.setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 				continue;
 			}
-			BlockPos immutable = pos.immutable();
 			if (!PENDING_RESTORE.containsKey(immutable)) {
 				PENDING_RESTORE.put(immutable, new PendingRestore(immutable, canonical, snapshotRunes(level, immutable), due));
 			}
 			level.setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}
-		return left;
+		return List.of();
 	}
 
 	private static List<Runes.Carving> snapshotRunes(ServerLevel level, BlockPos pos) {
@@ -203,7 +243,8 @@ public final class BeginningSelfHeal {
 	/** Takes a placed block back (to the sanctuary's block, or air) and gives its item back. */
 	private static void returnPlaced(ServerLevel level, PendingPlaced entry) {
 		BlockState current = level.getBlockState(entry.pos());
-		if (current.is(ModBlocks.TOTEM_STATUE)) {
+		// Only a block still standing comes back: a golem or Wither built from it, or a block that broke, took it
+		if (current.is(ModBlocks.TOTEM_STATUE) || current.getBlock().asItem() != entry.returnStack().getItem()) {
 			return;
 		}
 		BlockState canonical = canonical(level, entry.pos());
@@ -216,7 +257,7 @@ public final class BeginningSelfHeal {
 			}
 			playHealEffects(level, entry.pos());
 		}
-		if (!entry.creative() && !entry.returnStack().isEmpty()) {
+		if (entry.giveBack()) {
 			returnItem(level, entry.pos(), entry.playerId(), entry.returnStack().copy());
 		}
 	}
