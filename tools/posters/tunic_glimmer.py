@@ -9,13 +9,14 @@ Layers, all true to specs/world-tweaks/glimmer.md and WorldTweaksTuning.GLIMMER_
              (right-click: stay and keep the light, again: follow); in the dark, step by step: the owner still 2 s in
              light 7 or less, an open dark spot within 6, the search there, the light in three steps 5 / 10 / 15;
              open beats a corner; two Glimmers never closer than 4, their light between them; walking off past 12
-             puts the light out; nothing scares it;
+             puts the light out and it follows, but one told to stay keeps it;
   details    textures are the four stages (pale while moving, brighter each step); 10 hearts; 2 s; 15 ticks a step;
              the light row between two neighbours is the light's own falloff (15 14 13 14 15);
   blurb      "Golden allay that follows its owner into dark places. Settles where they stop and becomes a light."
              (the spec's own first line);
-  no secrets a helper, so the page teaches warmly; one note points at the wild ones, which are real (glimmer.md
-             "Wild Glimmers"), without saying where.
+  split      left (its first unlock, a Glimmer made): the cave, the blurb, how to make one, its orders; right (its
+             first light set): the search and light in three numbered steps, where it settles, neighbours, walking off;
+  no secrets a helper, so the page teaches warmly and carries no note (wild Glimmers belong to the Beginning's pages).
 """
 from __future__ import annotations
 
@@ -29,19 +30,14 @@ sys.path.insert(0, str(HERE / "model3d"))
 sys.path.insert(0, str(HERE))
 
 import book  # noqa: E402
-import guidebook as gb  # noqa: E402
 import guidekit as gk  # noqa: E402
-from tunic_stoker import mark, title_css  # noqa: E402
+from tunic_stoker import title_css  # noqa: E402
 from tunic_tether import steve_face  # noqa: E402
 
 PAGES = book.pages("glimmer")
 LINKS: dict = {}
 
-NOTES = [
-    gb.Note("one with<br>no owner...?", 560, 330, size=30, rotate=-6.0, dark=True,
-            source='specs/world-tweaks/glimmer.md "Wild Glimmers": ownerless Glimmers that light spots on their own and never '
-                   'listen to a player (GlimmerEntity.makeWild)'),
-]
+NOTES: list = []
 
 T = gk.Theme(
     ink="#2A2418", accent="#D69A1E", deep=(132, 92, 14), head="#B88418", head2="#5A5470", border="#4A3A1C",
@@ -100,14 +96,12 @@ def left_page(R: dict, I: dict) -> str:
     <div class="abs oran" style="left:56px; top:52px; z-index:7; color:#F6E6B4; text-shadow:0 0 18px rgba(0,0,0,.9);">
       <div style="font-size:34px; letter-spacing:2px; margin-left:3px;">THE</div>
       <div style="font-size:92px; letter-spacing:2px; margin-top:-4px;">GLIMMER</div></div>
-    <div class="abs" style="left:58px; top:214px; width:420px; z-index:7;">{c(["IT FOLLOWS ITS OWNER", "INTO DARK PLACES"])}</div>
 
     {gk.blurb("GLIMMER", "Golden allay that follows its owner into dark places. Settles where they stop and becomes a light.", 470, 560, 400)}
 
-    <div class="strip" style="left:56px; top:770px; width:806px; height:62px; z-index:5;">
+    <div class="strip" style="left:56px; top:770px; width:470px; height:62px; z-index:5;">
       {gk.heart_row(10, T.ink)}
       {row(px(I["light_15"], 34), num("15"), gap=8)}
-      {row(px(I["clock_00"], 32), num("2 s"), gap=8)}
     </div>
 
     {gk.card(56, 858, 470, 270, "BUILD", overflow=True, body=f'''
@@ -162,71 +156,72 @@ def spot_map() -> str:
             f'<circle cx="{bad[0]}" cy="{bad[1]}" r="9" fill="none" stroke="#C4344C" stroke-width="2.6" stroke-dasharray="3,3"/></svg>')
 
 
+def step_badge(n: int) -> str:
+    """A numbered step, the manual's white-on-ink circle."""
+    return (f'<span style="display:inline-flex; width:40px; height:40px; border-radius:50%; background:{T.ink}; color:#FFF6DC;'
+            f' align-items:center; justify-content:center; font:900 24px Liberation Sans; box-shadow:2px 2px 0 rgba(0,0,0,.18);">{n}</span>')
+
+
 def right_page(R: dict, I: dict) -> str:
     c = lambda lines, col=T.deep: gk.cipher(lines, col)  # noqa: E731
     steve = I["steve"]
-    step = lambda name, lv: (f'<div style="display:flex; flex-direction:column; align-items:center; gap:4px;">'  # noqa: E731
-                             f'{inline(R, name, 84)}{num(str(lv), 26)}</div>')
-    tick = f'<span style="font:700 15px Liberation Sans; color:{T.ink}; opacity:.8;">¾ s</span>'
+    stepfig = lambda name, lv, w: (f'<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">'  # noqa: E731
+                                   f'{inline(R, name, w)}{num(str(lv), 28)}</div>')
+    tick = f'<span style="font:700 16px Liberation Sans; color:{T.ink}; opacity:.75; margin-bottom:34px;">¾ s</span>'
+    divider = lambda left: (f'<div class="abs" style="left:{left}px; top:64px; width:0; height:250px;'  # noqa: E731
+                            f' border-left:2.4px dashed {T.border}; opacity:.35;"></div>')
     return f"""
-    {gk.card(40, 40, 838, 412, "IN THE DARK", overflow=True, body=f'''
-      <div class="abs" style="left:26px; top:66px; display:flex; flex-direction:column; align-items:center; gap:8px;">
-        {px(steve, 46, f"border:2px solid {T.ink};")}
-        {row(px(I["clock_00"], 30), num("2 s", 22), gap=6)}
-        {row(px(I["light_07"], 26), num("≤ 7", 22), gap=6)}</div>
-      <svg class="abs" style="left:110px; top:84px; z-index:5;" width="300" height="160" viewBox="0 0 300 160">
-        <path d="M10,110 C80,20 170,10 236,62" fill="none" stroke="{T.accent}" stroke-width="3.4" stroke-dasharray="9,7"/>
-        <polygon points="230,48 252,70 226,74" fill="{T.accent}"/></svg>
-      {fig(R, "gl_fly", 150, 56, 96)}
-      <svg class="abs" style="left:268px; top:118px; z-index:4;" width="150" height="120" viewBox="0 0 150 120">
-        <path d="M75,60 C110,20 140,60 105,82 C70,104 30,90 44,58 C58,26 98,40 92,70 C86,92 54,84 62,62"
+    {gk.card(40, 40, 838, 392, "IN THE DARK", overflow=True, body=f'''
+      <div class="abs" style="left:18px; top:62px;">{step_badge(1)}</div>
+      <div class="abs" style="left:66px; top:108px; display:flex; flex-direction:column; align-items:center; gap:12px;">
+        {px(steve, 64, f"border:2.4px solid {T.ink};")}
+        {row(px(I["clock_00"], 30), num("2 s", 24), gap=6)}
+        {row(px(I["light_07"], 28), num("≤ 7", 24), gap=6)}</div>
+      {divider(214)}
+      <div class="abs" style="left:228px; top:62px;">{step_badge(2)}</div>
+      {fig(R, "gl_fly", 254, 84, 118)}
+      <svg class="abs" style="left:300px; top:96px; z-index:5;" width="170" height="210" viewBox="0 0 170 210">
+        <path d="M40,90 C60,150 90,170 112,150" fill="none" stroke="{T.accent}" stroke-width="3.4" stroke-dasharray="9,7"/>
+        <polygon points="104,138 126,148 108,164" fill="{T.accent}"/>
+        <path d="M128,176 C160,150 168,196 140,202 C112,208 96,188 112,170 C128,152 156,166 146,190"
           fill="none" stroke="#9A8A60" stroke-width="2.4" stroke-dasharray="3,5"/>
-        <circle cx="75" cy="62" r="5" fill="{GOLD}" stroke="{T.ink}" stroke-width="1.6"/></svg>
-      <div class="abs" style="left:440px; top:74px; display:flex; align-items:flex-end; gap:10px;">
-        {step("gl_stage1", 5)}{tick}{step("gl_stage2", 10)}{tick}{step("gl_stage3", 15)}</div>
-      <div class="abs" style="left:26px; top:262px; width:400px;">{c(["STAND STILL WHERE IT IS DARK", "IT FINDS AN OPEN SPOT", "NO MORE THAN [6] FROM YOU"])}</div>
-      <div class="abs" style="left:440px; top:262px; width:380px;">{c(["IT SEARCHES THERE A WHILE", "THEN SETTLES AND LIGHTS", "IT IN THREE STEPS"], SLATE)}</div>''')}
+        <circle cx="130" cy="184" r="7" fill="{GOLD}" stroke="{T.ink}" stroke-width="1.8"/></svg>
+      <div class="abs" style="left:250px; top:262px;">{row(px(steve, 26, f"border:2px solid {T.ink};"), num("≤ 6", 24), gap=6)}</div>
+      {divider(478)}
+      <div class="abs" style="left:492px; top:62px;">{step_badge(3)}</div>
+      <div class="abs" style="left:500px; top:146px; display:flex; align-items:flex-end; gap:4px;">
+        {stepfig("gl_stage1", 5, 70)}{tick}{stepfig("gl_stage2", 10, 82)}{tick}{stepfig("gl_stage3", 15, 96)}</div>
+      <div class="abs" style="left:24px; top:328px;">{c(["STAND STILL IN THE DARK AND IT FINDS AN OPEN SPOT NEAR YOU"])}</div>
+      <div class="abs" style="left:24px; top:356px;">{c(["IT SEARCHES THERE A WHILE THEN LIGHTS IT IN THREE STEPS"], SLATE)}</div>''')}
 
-    {gk.card(40, 478, 400, 410, "A SPOT", alt=True, body=f'''
-      <div class="abs" style="left:35px; top:56px;">{spot_map()}</div>
-      <div class="abs" style="left:22px; top:350px;">{c(["OPEN AND DARK BEATS A CORNER"], SLATE)}</div>''')}
+    {gk.card(40, 458, 400, 432, "A SPOT", alt=True, body=f'''
+      <div class="abs" style="left:35px; top:66px;">{spot_map()}</div>
+      <div class="abs" style="left:22px; top:376px;">{c(["OPEN AND DARK BEATS A CORNER"], SLATE)}</div>''')}
 
-    {gk.card(460, 478, 418, 410, "MORE THAN ONE", body=f'''
-      <div class="abs" style="left:36px; top:66px; width:346px; display:flex; justify-content:space-between;">
-        {inline(R, "gl_stage3", 70)}{inline(R, "gl_stage3", 70)}</div>
-      <div class="abs" style="left:94px; top:162px;">{light_row([15, 14, 13, 14, 15])}</div>
-      <svg class="abs" style="left:94px; top:222px;" width="240" height="36" viewBox="0 0 240 36">
+    {gk.card(460, 458, 418, 432, "MORE THAN ONE", body=f'''
+      <div class="abs" style="left:30px; top:72px; width:358px; display:flex; justify-content:space-between;">
+        {inline(R, "gl_stage3", 84)}{inline(R, "gl_stage3", 84)}</div>
+      <div class="abs" style="left:94px; top:184px;">{light_row([15, 14, 13, 14, 15])}</div>
+      <svg class="abs" style="left:94px; top:244px;" width="240" height="36" viewBox="0 0 240 36">
         <path d="M23,6 L23,22 L207,22 L207,6" fill="none" stroke="{T.ink}" stroke-width="2.4"/></svg>
-      <div class="abs" style="left:186px; top:252px;">{num("4", 28)}</div>
-      <div class="abs" style="left:24px; top:306px;">{c(["NEVER A SPOT WITHIN [4]", "OF ANOTHER GLIMMERS"])}</div>''')}
+      <div class="abs" style="left:186px; top:274px;">{num("4", 28)}</div>
+      <div class="abs" style="left:24px; top:350px;">{c(["NEVER A SPOT WITHIN [4]", "OF ANOTHER GLIMMERS"])}</div>''')}
 
-    {gk.card(40, 914, 470, 210, "WALK AWAY", body=f'''
-      <div class="abs" style="left:22px; top:62px;">{row(inline(R, "gl_stage3", 46), gk.arrow(T.accent, 40), num("12", 26),
-                                                          gk.arrow(T.accent, 40), px(steve, 34, f"border:2px solid {T.ink};"), gap=8)}</div>
-      <div class="abs" style="left:22px; top:120px;">{c(["WALK OFF AND ITS LIGHT GOES OUT"], SLATE)}</div>''')}
-
-    {gk.card(530, 914, 348, 210, "NO FEAR", alt=True, body=f'''
-      <div class="abs" style="left:22px; top:58px;">{row(px(I["zombie"], 34, f"border:2px solid {T.ink};"), px(I["water_bucket"], 36),
-                                                          px(I["iron_sword"], 34), mark(True, 30), gap=12)}</div>
-      <div class="abs" style="left:22px; top:120px;">{c(["IT CARRIES ON ALL THE SAME"], SLATE)}</div>''')}
+    {gk.card(40, 916, 838, 210, "WALK AWAY", body=f'''
+      <div class="abs" style="left:24px; top:62px;">{row(inline(R, "gl_stage3", 54), gk.arrow(T.accent, 40), num("12", 26),
+                                                          gk.arrow(T.accent, 40), px(steve, 36, f"border:2px solid {T.ink};"), gk.arrow(T.ink, 30),
+                                                          inline(R, "gl_fly", 58), gap=8)}</div>
+      <div class="abs" style="left:24px; top:136px;">{c(["IT PUTS ITS LIGHT OUT AND FOLLOWS"], SLATE)}</div>
+      {divider(450).replace("top:64px; width:0; height:250px;", "top:58px; width:0; height:120px;")}
+      <div class="abs" style="left:476px; top:62px;">{row(gk.mouse(T), inline(R, "gl_stage3", 54), gk.arrow(T.accent, 40), px(steve, 36, f"border:2px solid {T.ink};"), gap=10)}</div>
+      <div class="abs" style="left:476px; top:136px;">{c(["TOLD TO STAY IT KEEPS IT"], SLATE)}</div>''')}
 """
-
-
-def zombie_face() -> str:
-    import base64
-    import io
-    import vanilla_jar
-    face = vanilla_jar.open_image("textures/entity/zombie/zombie.png").convert("RGBA").crop((8, 8, 16, 16))
-    buf = io.BytesIO()
-    face.save(buf, format="PNG")
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
 def render_glimmer_poster(out_png: Path = REPO / "build/posters/glimmer_poster.png") -> Path:
     R = {k: gk.render(k) for k in ("gl_cave", "gl_allay", "gl_stage0", "gl_stage1", "gl_stage2", "gl_stage3", "gl_fly")}
-    I = {k: gk.item(k) for k in ("light_15", "light_07", "clock_00", "glowstone_dust", "water_bucket", "iron_sword")}
+    I = {k: gk.item(k) for k in ("light_15", "light_07", "clock_00", "glowstone_dust")}
     I["steve"] = steve_face()
-    I["zombie"] = zombie_face()
     html = gk.spread("The Glimmer", T, PAGES, left_page(R, I), right_page(R, I), NOTES)
     return gk.render_spread(html.replace("</head>", title_css() + "</head>", 1), out_png)
 

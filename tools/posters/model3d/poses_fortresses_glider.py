@@ -10,7 +10,8 @@
                      a prismarine brick band at the top of each pillar fill, sand piled round the pillars' feet;
   fg_glide           a player gliding level on the Glider: HumanoidModel's flight pose (head -pi/4, limbs still), the
                      body tipped -90 - pitch as AvatarRenderer turns it, vanilla's ElytraModel wings spread as
-                     ElytraAnimationState holds them in level flight (x pi/9, z -pi/2) under the Glider's own wings.
+                     ElytraAnimationState holds them in level flight (x pi/9, z -pi/2) under the Glider's own wings; seen
+                     from behind and a little above, as the third-person camera shows flight.
 
   python3 tools/posters/model3d/poses_fortresses_glider.py [name ...]   # -> build/posters/renders_tunic/fg_*.png
 """
@@ -166,6 +167,8 @@ def glide() -> pf.FScene:
     return s
 
 
+GLIDE_VIEW = (172, 28)   # camera: behind and a little above
+
 CAMERAS = {
     "fg_nether_bridge": dict(eye=(-9.5, 7.5, 21.0), target=(2.0, 0.6, 9.0), ortho=11.5, size=(1300, 1000), scale=0.25),
     "fg_sea_bridge": dict(eye=(-9.5, 7.5, 21.0), target=(2.0, 0.6, 9.0), ortho=11.5, size=(1300, 1000), scale=0.25),
@@ -206,9 +209,11 @@ def render(only: set[str] | None = None) -> dict:
         apply_tunic_filter(raw, out_tunic / f"{name}.png", outline_size=3, halftone_spacing=5, bloom=False)
         done[name] = out_tunic / f"{name}.png"
     if not only or "fg_glide" in only:
-        job = {"name": "fg_glide", "modelSpec": glide().spec(), "pose": {}, "glow": 1.0, "yawDeg": 168, "pitchDeg": 62,
-               "distance": 160, "target": [0, 4, 0], "fovDeg": 22}
+        job = {"name": "fg_glide", "modelSpec": glide().spec(), "pose": {}, "glow": 1.0, "yawDeg": GLIDE_VIEW[0], "pitchDeg": GLIDE_VIEW[1],
+               "distance": 160, "target": [0, 22, -4], "fovDeg": 22}
         done |= render_golem_batch([job], out_raw, out_tunic, size=1000)
+        im = Image.open(done["fg_glide"])
+        im.crop(im.getbbox()).save(done["fg_glide"])
     return done
 
 

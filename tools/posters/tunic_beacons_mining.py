@@ -14,12 +14,13 @@ Beacons (left page), true to specs/reworked-beacons.md and ReworkedBeaconsTuning
 Mining (right page), true to specs/reworked-mining.md and MiningTuning:
   pictures   seconds per block for a wooden, iron and diamond pickaxe on stone and deepslate, vanilla's beside it; the tink and cloud of a
              block that won't drop; Efficiency V and Unbreaking; a few finds from stone and deepslate and a gap, the
-             diamond; True Unbreaking, its crypt and "???" for the rest; the quartz set;
+             diamond; True Unbreaking, its crypt and "???" for the rest; Parasitic beside it (a heart for durability, at the
+             table, never with True Unbreaking or Mending); the quartz set;
   numbers    the curve (MiningReports.curve); Efficiency V on deepslate; Unbreaking III lasts x7 (vanilla x4); three quartz pieces and "...?";
              a few base blocks and a gap beside Wanderite; finds
              1 in 200 stone, 1 in 125 deepslate, Fortune doubles each level; True Unbreaking 20 % in noble crypts; quartz 1.6x on Nether blocks, 220 uses (iron 250);
   secrets    a diamond can come out of plain deepslate.
-Links (LINKS): quartz gear in lava treasure (lava_fishing), a blast's finds in stone (creepers_drowned).
+Links (LINKS): Parasitic on the Glider (fortresses_glider), quartz gear in lava treasure (lava_fishing), a blast's finds in stone (creepers_drowned).
 Proposed (PROPOSED_LINKS): Wanderite as a beacon base (wander), gems and totems in the slot (gems, totems), the
 Fabricator's paired beacon (fabricators, not built: "?" and an arrow box), True Unbreaking in noble crypts
 (graveyards), Haste gems on the mining curve (gems).
@@ -47,7 +48,7 @@ import vanilla_jar  # noqa: E402
 PAGES = book.pages("beacons_mining")
 LINKS = {"lava_treasure_quartz": "lava_fishing", "blast_finds": "creepers_drowned", "wanderite_beacon_base": "wander",
          "gems_in_beacons": "gems", "totems_in_beacons": "totems", "true_unbreaking_crypts": "graveyards", "haste_mining": "gems",
-         "fabricator_pair": "fabricators"}
+         "fabricator_pair": "fabricators", "parasitic_glider": "fortresses_glider"}
 PROPOSED_LINKS: dict = {}
 
 MINING = REPO / "mods/bubbas_reworked_mining/src/main/resources/assets/bubbas_reworked_mining/textures/item"
@@ -73,7 +74,7 @@ GREEN = "#3C8A4A"
 GOLD = "#C9A227"
 
 NOTES = [
-    gb.Note("a diamond,<br>from plain<br>deepslate!?", 1386, 1044, size=24, rotate=-4.0,
+    gb.Note("a diamond,<br>from plain<br>deepslate!?", 1306, 1030, size=24, rotate=-4.0,
             source='specs/reworked-mining.md "Rare finds in plain stone": deepslate finds weigh a diamond 1 in 100 '
                    '(DEEPSLATE_FIND_DIAMOND); about once per 12,500 deepslate blocks'),
 ]
@@ -213,6 +214,12 @@ def burst(size: int = 28) -> str:
             f' stroke-linejoin="round"/><polygon points="{inner}" fill="#FFD36A"/></svg>')
 
 
+def heart(size: int = 24) -> str:
+    """One heart of health."""
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.6-9.2C.9 8.6 3.1 5 6.8 5c2.1 0 3.8 1.2 5.2 2.9'
+            f'C13.4 6.2 15.1 5 17.2 5c3.7 0 5.9 3.6 4.4 6.8C19.5 16.3 12 21 12 21z" fill="#E0483E" stroke="{T.ink}" stroke-width="1.8"/></svg>')
+
+
 def item_card(name: str, left: float, top: float, width: float, height: float, body: str, label_left: float) -> str:
     """TUNIC p.17's item card: a framed panel, its name on a raised label sitting on the top edge."""
     return (f'<div class="abs" style="left:{left}px; top:{top}px; width:{width}px; height:{height}px; z-index:4; background:{T.card};'
@@ -331,6 +338,7 @@ def build_html() -> str:
     for q in ("sword", "shovel", "pickaxe", "axe", "hoe", "helmet", "chestplate", "leggings", "boots"):
         I[f"quartz_{q}"] = tex(MINING / f"quartz_{q}.png")
     chest = gk.block("chest")[0]
+    table = gk.block("enchanting_table")[0]
     arrow = gk.arrow(T.accent, 34)
     cdeep = lambda lines: gk.cipher(lines, DEEP)  # noqa: E731
     beacon3d = gk.block("beacon")[0]
@@ -440,25 +448,27 @@ def build_html() -> str:
       <div class="abs" style="left:14px; top:180px;">{row(px(I["quartz_pickaxe"], 30), f'<span style="transform:scaleX(-1); display:inline-block;">{gk.arrow(T.accent, 22)}</span>',
           px(I["lava_bucket"], 26), px(I["fishing_rod"], 26), tab("lava_fishing"), gap=6)}</div>''')}
 
-    {gk.card(52, 832, 548, 298, "FINDS", px(I["iron_nugget"], 22), overflow=True, body=f'''
+    {gk.card(52, 832, 482, 298, "FINDS", px(I["iron_nugget"], 22), overflow=True, body=f'''
       <div class="abs" style="left:12px; top:50px;">{row(px(I["stone"], 20, f"border:1.5px solid {T.ink};"), num("1:200", 17), gap=5)}</div>
-      <div class="abs" style="left:208px; top:50px;">{row(px(I["deepslate"], 20, f"border:1.5px solid {T.ink};"), num("1:125", 17), gap=5)}</div>
+      <div class="abs" style="left:176px; top:50px;">{row(px(I["deepslate"], 20, f"border:1.5px solid {T.ink};"), num("1:125", 17), gap=5)}</div>
       <div class="abs" style="left:12px; top:92px;">{finds_few(["iron_nugget", "gold_nugget"], I)}</div>
-      <div class="abs" style="left:208px; top:92px;">{finds_few(["iron_nugget"], I)}</div>
-      <div class="abs" style="left:208px; top:142px;">{row(px(I["deepslate"], 22, f"border:1.5px solid {T.ink};"), gk.arrow(T.accent, 24), px(I["diamond"], 30, "filter:drop-shadow(0 0 3px #fff);"), num("!", 20, T.accent), gap=6)}</div>
-      <div class="abs" style="left:12px; top:204px;">{cdeep(["STONE KEEPS A LITTLE [ORE] IN IT"])}</div>
-      <div class="abs" style="left:412px; top:52px; display:flex; flex-direction:column; gap:7px;">
+      <div class="abs" style="left:176px; top:92px;">{finds_few(["iron_nugget"], I)}</div>
+      <div class="abs" style="left:176px; top:142px;">{row(px(I["deepslate"], 22, f"border:1.5px solid {T.ink};"), gk.arrow(T.accent, 24), px(I["diamond"], 30, "filter:drop-shadow(0 0 3px #fff);"), num("!", 20, T.accent), gap=6)}</div>
+      <div class="abs" style="left:12px; top:204px;">{cdeep(["A LITTLE [ORE] IN STONE"])}</div>
+      <div class="abs" style="left:350px; top:52px; display:flex; flex-direction:column; gap:7px;">
         {row(px(I["book"], 22), kw("FORTUNE", 12), gap=4)}
         {row(num("×2", 17), num("×4", 17), num("×8", 17), gap=7)}
         {row(px(I["book"], 22), kw("SILK", 12), cross(18), gap=4)}
         {row(px(I["stone"], 26, f"border:1.5px solid {T.ink};"), burst(22), tab("creepers_drowned"), gap=4)}</div>''')}
 
-    {gk.card(616, 832, 250, 298, "TRUE UNBREAKING", "", overflow=True, body=f'''
-      <div class="abs" style="left:14px; top:52px;">{row(px(I["book"], 32), num("∞", 30), px(I["book"], 22), kw("MENDING", 12), cross(18), gap=6)}</div>
-      <div class="abs" style="left:14px; top:96px;">{cdeep(["NEVER WEARS", "ONLY FOUND"])}</div>
-      <div class="abs" style="left:14px; top:160px; display:flex; flex-direction:column; gap:3px;">
-        {row(px(chest, 24), kw("CRYPT", 12), num("20%", 18), tab("graveyards"), gap=5)}
-        {row(num("???", 18, T.border), gap=6)}</div>''')}
+    {gk.card(550, 832, 316, 140, "TRUE UNBREAKING", "", overflow=True, body=f'''
+      <div class="abs" style="left:14px; top:54px;">{row(px(I["book"], 30), num("∞", 28), px(I["book"], 22), kw("MENDING", 12), cross(18), gap=6)}</div>
+      <div class="abs" style="left:14px; top:98px;">{row(px(chest, 24), kw("CRYPT", 12), num("20%", 18), tab("graveyards"), num("???", 18, T.border), gap=6)}</div>''')}
+
+    {gk.card(550, 990, 316, 140, "PARASITIC", "", alt=True, overflow=True, body=f'''
+      <div class="abs" style="left:14px; top:54px;">{row(px(I["book"], 30), heart(24), num("−", 22), gk.arrow(T.accent, 26), px(I["iron_pickaxe"], 28), num("+", 22),
+                                                          tab("fortresses_glider", late=True), gap=6)}</div>
+      <div class="abs" style="left:14px; top:98px;">{row(px(table, 26), tick(18), num("∞", 20), cross(18), px(I["book"], 22), kw("MENDING", 12), cross(18), gap=6)}</div>''')}
     """
     html = gk.spread("Beacons | Mining", T, PAGES, left, right, NOTES)
     html = html.replace("</head>", font_css() + "</head>", 1)
