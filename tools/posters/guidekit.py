@@ -162,6 +162,22 @@ def sketch(src, faint: bool = False, seed: int = 0, line: str = "#4A4A52", weigh
     out.save(buf, format="PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii"), (w, h)
 
+def sketch_sprite(src: str, px: int = 320, seed: int = 0, faint: bool = False, weight: float = 1.0,
+                  line: str = "#4A4A52") -> str:
+    """A pencil trace of a flat sprite (an item or banner texture, as a data uri): the sprite blown up with hard
+    pixels to px wide, then sketch()ed, so a thing glimpsed reads by its outline. Returns the data uri."""
+    import io
+    im = Image.open(io.BytesIO(base64.b64decode(src.split(",", 1)[1]))).convert("RGBA")
+    pad = max(1, im.width // 8)
+    framed = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    framed.paste(im, (pad, pad))
+    big = framed.resize((px, round(px * framed.height / framed.width)), Image.NEAREST)
+    buf = io.BytesIO()
+    big.save(buf, format="PNG")
+    return sketch("data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii"),
+                  faint=faint, seed=seed, line=line, weight=weight)[0]
+
+
 def stand(block_img: tuple[str, tuple[int, int]], fig: tuple[str, tuple[int, int]], left: float, top: float,
           block_w: float, fig_w: float, top_face: float = 0.24) -> str:
     """A figure standing on a block: the block at (left, top), the figure's feet on the middle of its top face, in front."""

@@ -11,7 +11,7 @@ whose cairns are CairnDesign ported line for line and checked block for block ag
              faint and unnamed); one cairn growing (its later stages traced) night by night with builders carrying its blocks; the trade at the pad
              in four steps; a dug hole and an enderman bringing the grass that was taken; farmland jumped back to dirt;
              an angry enderman and a busy one;
-  numbers    sites at most one per 384 x 384, 128 apart; the cap 2 to 8 as it grows; 1-2 blocks a night at first, ~32
+  numbers    sites few and far apart (one per 384 x 384, 128 apart, drawn as a scatter, not printed); the cap 2 to 8 as it grows; 1-2 blocks a night at first, ~32
              nights for this 64-block one; the stare 2-4 s, back in 4-10 s, nobody within 16; holes within 48, 12 deep;
              anger within 24; a vigil of 8 refilling ~4 a minute, a vanilla enderman 0-1 pearl;
   secrets    the tallest rod lies on its side pointing to the stronghold (the note); 3 in 10 finished cairns leave an
@@ -220,7 +220,8 @@ def key_card(left: float, top: float, w: float, h: float) -> str:
 
 
 def sites_card(left: float, top: float, w: float, h: float) -> str:
-    """Where cairns are: at most one in each 384 x 384, 128 apart, on dry flat ground; a finished one shimmers far off."""
+    """Where cairns are: few and far apart (the grid's real spacing, at most one per 384 x 384 and 128 apart, is drawn,
+    not printed: "Leave things missing"), on dry flat ground; a finished one shimmers far off."""
     cell = 26
     grid = "".join(f'<div class="abs" style="left:{i * cell}px; top:{j * cell}px; width:{cell}px; height:{cell}px; border:1.4px solid rgba(33,27,43,.35);"></div>'
                    for i in range(3) for j in range(3))
@@ -228,8 +229,7 @@ def sites_card(left: float, top: float, w: float, h: float) -> str:
                    for x, y in ((8, 10), (40, 14), (62, 6), (12, 36), (36, 60), (64, 44)))
     return gk.card(left, top, w, h, "WHERE THEY STAND", px(tile("block/purpur_block"), 20), alt=True, body=f'''
       <div class="abs" style="left:18px; top:54px; width:{3 * cell}px; height:{3 * cell}px;">{grid}{dots}</div>
-      <div class="abs" style="left:112px; top:52px; line-height:1.25;">{num("≤1", 19)} {kw("PER")} {num("384×384", 17)}<br>
-        {num("≥128", 19)} {kw("APART")}</div>
+      <div class="abs" style="left:112px; top:48px;">{gk.cipher(["FEW AND", "FAR APART"], EARTH)}</div>
       <div class="abs" style="left:112px; top:108px;">{row(px(tile("block/grass_block_top", (0x79, 0xC0, 0x5A)), 20, "border:1.4px solid " + T.ink + ";"), kw("DRY, FLAT"))}</div>
       <div class="abs" style="left:16px; top:146px;">{row(px(tile("item/clock_32"), 24), glitter_inline(), num("≤96", 18), gap=6)}</div>
       <div class="abs" style="left:16px; top:{h - 44}px;">{gk.cipher(["[SHIMMERS] WHEN DONE"], EARTH)}</div>''')

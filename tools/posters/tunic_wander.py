@@ -15,7 +15,7 @@ It teaches and hints only by showing; every line is true to specs/wanderings/ (R
   far off    a weathered gate in fog behind the summit: a crumbled 5-wide frame, a few rune stones standing, a "?" in
              its empty opening and an arrow box to the Beginning (WeatheredGatePiece; poses_fragments);
   visitors   the Wandering Trader, Explorer, Apothecary and Drover each show 3 Wanderite trades per visit; the Explorer's
-             and Apothecary's real rows and prices (visitors.md "Wanderite trades"), the other two "???"; the
+             and two of the Apothecary's rows and prices then "...?" (visitors.md "Wanderite trades"), the other two "???"; the
              Apothecary's gems 3 and 4, with a tab to Infused Gems.
 The "Seen It All" checklist of every kind is in the back of the book (tunic_checklists.py).
 """
@@ -294,18 +294,19 @@ def build_html() -> str:
 
     egg = lambda n: gk.b64(WA / f"item/{n}_spawn_egg.png")  # noqa: E731
     gem_rare, gem_travel = _tint_gem_uri("gem", (196, 76, 214)), _tint_gem_uri("gem", SPEED)
-    # two visitors' trades seen, two left as "???" ("Leave things missing")
+    # two visitors' trades seen (a few of the Apothecary's, then "...?"), two left as "???" ("Leave things missing")
     visitors = [(gk.item("wandering_trader_spawn_egg"), "TRADER", None),
                 (egg("wandering_explorer"), "EXPLORER", [(gk.item("coast_armor_trim_smithing_template"), 4)]),
-                (egg("wandering_apothecary"), "APOTHECARY", [(gk.item("golden_apple"), 6), (gk.item("potion"), 2), (gem_rare, 3), (gem_travel, 4)]),
+                (egg("wandering_apothecary"), "APOTHECARY", [(gem_rare, 3), (gem_travel, 4)]),
                 (egg("wandering_drover"), "DROVER", None)]
     vis_html = ""
     for i, (e, name, trades) in enumerate(visitors):
         t = ("".join(f'<div style="display:flex; align-items:center; gap:4px;">{px(it, 42)}<span class="kw" style="font-size:18px; color:{ink};">{n}</span>{px(wanderite, 24)}</div>' for it, n in trades)
+             + (f'<span style="font:900 24px Liberation Sans; color:{ink}; opacity:.6;">…?</span>' if len(trades) > 1 else "")
              if trades else f'<span style="font:400 54px/1 Oranienbaum, serif; color:{ink}; opacity:.55; margin-top:14px;">???</span>')
         vis_html += (f'<div class="abs" style="left:{18 + i * 196}px; top:62px; width:180px; display:flex; flex-direction:column; align-items:center; gap:8px;">'
                      f'{px(e, 72)}<span class="kw" style="font-size:16px; color:{ink};">{name}</span>{t}</div>')
-    vis_html += f'<div class="abs" style="left:{18 + 2 * 196 + 150}px; top:{62 + 72 + 8 + 20 + 8 + 2 * 50 + 30}px;">{page_tab(book.page("gems"))}</div>'
+    vis_html += f'<div class="abs" style="left:{18 + 2 * 196 + 150}px; top:{62 + 72 + 8 + 20 + 8 + 30}px;">{page_tab(book.page("gems"))}</div>'
 
     right = f"""
     {gk.card(56, 44, 395, 590, "SUMMIT", px(gk.item("lantern"), 22), body=f'''

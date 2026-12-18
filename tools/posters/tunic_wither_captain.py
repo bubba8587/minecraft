@@ -7,8 +7,9 @@ Layers, all true to specs/wither-captain.md, specs/soulfire.md, CaptainTuning, C
   pictures   the captain mid-swing (vanilla SkeletonModel's aggressive swing), the call (CaptainPose's summoning pose,
              two Soulfire Blazes 2-3.5 out and 1.5 up), the soul lava and its bucket, the spoils;
   numbers    60 hearts (120 health), base attack 5 with Wither, a quarter of the damage while calling, 1-3 blazes a
-             beat for each fighter, 4 live at most (+2 a fighter), 3-5 pools, 1-2 shards, 4 shards a star, helm 1 in 4,
-             skull 32% (+4% a Looting level), 1 in 50 fortress wither skeletons, never two within 48;
+             beat for each fighter, 4 live at most (+2 a fighter), 4 shards a star, a skull about 1 in 3 (the one
+             surprising drop); the helm a pencil trace and "?", the shard count, his rarity and spacing left out
+             ("Leave things missing");
   secrets    real ones, shown and coded, never spelled out: a bucket keeps the soul lava that otherwise drains; outside
              the Nether only the warning comes; his blazes burn out when he dies; a Totem of Warding breaks the call;
              soul fire takes a Totem of Undying for nothing, and his helm carries Soulguard;
@@ -133,7 +134,7 @@ def build_html() -> str:
     </svg>
     <div class="splash" style="left:58px; top:70px;">WITHER<br/>CAPTAIN</div>
     <div class="abs" style="left:60px; top:330px; width:430px; z-index:7;">
-      {gk.cipher(["ONE IN FIFTY OF THE DEAD", "BORN IN A [FORTRESS]", "RISES A CAPTAIN", "NEVER TWO WITHIN FORTY EIGHT"], LIGHT)}
+      {gk.cipher(["NOW AND THEN ONE OF THE DEAD", "BORN IN A [FORTRESS]", "RISES A CAPTAIN"], LIGHT)}
     </div>
     <div class="abs" style="left:60px; top:530px; width:430px; z-index:7;">
       {gk.cipher(["HIS BLADE IS STONE", "HIS CUT IS [WITHER]", "HIS BANNER IS A BAR OF BLUE"], LILAC)}
@@ -147,7 +148,7 @@ def build_html() -> str:
       {gk.heart_row(60, "#0E0F14")}
       <div style="display:flex; align-items:center; gap:8px;">{sprite(I['stone_sword'], 34)}<span class="num">+5</span>{sprite(wither, 30)}</div>
       <div style="display:flex; align-items:center; gap:8px;">{sprite(skull, 28)}<span class="num">1 : 3</span></div>
-      <div style="display:flex; align-items:center; gap:8px;">{sprite(M['helm'], 34)}<span class="num">1 : 4</span></div>
+      <div style="display:flex; align-items:center; gap:6px;"><img src="{gk.sketch_sprite(M['helm'], seed=7, weight=7, line='#2A2A34')}" style="width:56px;" /><span class="num">?</span></div>
     </div>
 
     <!-- the call: when, how long, and what breaks it -->
@@ -202,10 +203,8 @@ def build_html() -> str:
 
     <!-- spoils -->
     {gk.card(476, 820, 386, 296, "SPOILS", sprite(M['shard'], 22), body=f'''
-      <div class="abs" style="left:24px; top:62px; display:flex; align-items:center; gap:8px;">
-        {sprite(M['shard'], 48)}<span class="num">×1–2</span></div>
-      <div class="abs" style="left:24px; top:132px; display:flex; align-items:center; gap:8px;">
-        {sprite(M['shard'], 36)}<span class="num">×4</span>{gk.arrow(SOUL, 44)}{sprite(I['nether_star'], 48)}{page_tab(gems)}</div>
+      <div class="abs" style="left:24px; top:84px; display:flex; align-items:center; gap:10px;">
+        {sprite(M['shard'], 52)}<span class="num">×4</span>{gk.arrow(SOUL, 50)}{sprite(I['nether_star'], 64)}{page_tab(gems)}</div>
       <div class="abs" style="left:24px; top:204px;">{gk.cipher(["A STAR THE SLOW WAY", "NO [WITHER] NEEDED"], DEEP)}</div>
     ''')}
     """

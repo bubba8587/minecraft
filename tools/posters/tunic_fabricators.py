@@ -13,12 +13,13 @@ for block (model3d/poses_fabricators.py), lit by its own light sources. True to 
              a mob); Mining Fatigue and Slowness from its beacon, 90 blocks sideways;
   secrets    (late page, the build cut open) the hidden spawner over the dripper's root (break it: stopped for good,
              the limp wake); the intake room above it, up twisting vines; one wrong chiseled tile over the reject
-             vault; three office chests and the jukebox looping disc 13; three chests buried to their lids; a powered
+             vault; three office chests (two of their finds and two
+             blanks: "Leave things missing") and the jukebox looping disc 13; three chests buried to their lids; a powered
              lodestone stops the sending and the limp pile up, 12 at most; step on the pad and ride up; the Warden
              wakes when you reach for the machine unsneaking (6 of the spawner, 5 and 4 of the beacons) and never
              digs away, it goes back to its window.
   links      proposed (PROPOSED_LINKS): the Fabricator's beacon gem, a Mining Fatigue gem that counts as a Fabricator
-             Heart and works in any beacon (beacons_mining p.42); office chests hold relic map shreds 25 %
+             Heart and works in any beacon (beacons_mining p.42); office chests hold relic map shreds (odds left out)
              (relic_vaults); expert cartographers sell the map for 20 emeralds and a compass (camps); a Totem of
              Warding over the drop point stops the drops (totems).
 """
@@ -230,16 +231,13 @@ def build_html() -> str:
       <div class="abs" style="left:18px; top:220px;">{gk.cipher(["IT NEVER DIGS AWAY", "IT GOES BACK TO", "ITS [WINDOW]"], DUSK)}</div>
     '''
     spoils = f'''
-      <div class="abs" style="left:16px; top:52px;">{row(sprite(chest, 28), num("×3", 20, "#16202A"), gk.arrow("#1E6A72", 22),
-          sprite(I["enchanted_book"], 26), sprite(I["totem_of_undying"], 26), sprite(I["golden_apple"], 26),
-          sprite(I["netherite_upgrade_smithing_template"], 26), gap=5)}</div>
-      <div class="abs" style="left:16px; top:100px;">{row(sprite(I["diamond"], 24), sprite(I["echo_shard"], 24), sprite(I["emerald"], 24),
-          sprite(I["music_disc_13"], 24), gap=6)}</div>
-      <div class="abs" style="left:16px; top:144px;">{row(sprite(harm, 26), num("1 : 3", 20, "#16202A"), sprite(shred, 26),
-          num("25%", 20, "#16202A"), page_tab(p["relic_vaults"]), gap=6)}</div>
-      <div class="abs" style="left:16px; top:192px;">{row(sprite(B["beacon"], 30), gk.arrow("#1E6A72", 22), sprite(heart, 32),
+      <div class="abs" style="left:16px; top:56px;">{row(sprite(chest, 30), num("×3", 20, "#16202A"), gk.arrow("#1E6A72", 22),
+          sprite(I["enchanted_book"], 30), sprite(I["diamond"], 30), '<span style="display:inline-flex; width:28px; height:28px; border:2px dashed #16202A; border-radius:4px; align-items:center; justify-content:center; font:900 16px Liberation Sans; color:#16202A;">?</span>', '<span style="display:inline-flex; width:28px; height:28px; border:2px dashed #16202A; border-radius:4px; align-items:center; justify-content:center; font:900 16px Liberation Sans; color:#16202A;">?</span>', gap=7)}</div>
+      <div class="abs" style="left:16px; top:116px;">{row(sprite(harm, 30), num("?", 22, "#16202A"), sprite(shred, 30),
+          num("?", 22, "#16202A"), page_tab(p["relic_vaults"]), gap=8)}</div>
+      <div class="abs" style="left:16px; top:178px;">{row(sprite(B["beacon"], 30), gk.arrow("#1E6A72", 22), sprite(heart, 32),
           page_tab(p["beacons_mining"]), gap=6)}</div>
-      <div class="abs" style="left:16px; top:240px;">{gk.cipher(["ITS [HEART] WORKS IN", "ANY BEACON"], DEEP)}</div>
+      <div class="abs" style="left:16px; top:228px;">{gk.cipher(["ITS [HEART] WORKS IN", "ANY BEACON"], DEEP)}</div>
     '''
     right = f"""
     <div class="abs" style="left:{SX}px; top:{SY}px; width:{SW}px; height:{sec_h:.0f}px; overflow:hidden; z-index:2;">

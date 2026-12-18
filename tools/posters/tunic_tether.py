@@ -9,6 +9,8 @@ client/golem/tether/TetherGolemModel.setupAnim:
              carries you, a mob or a boat), a cycle of up to 4 Lodestones, a covered Lodestone;
   details    every pose is setupAnim's own (model3d/poses_tether.py): bands spin fast following, slow parked;
              it hovers, never sits on its Lodestone; 10 hearts, 4 Lodestones, 3 s; 4.8 a second to your 4.3 walking;
+  blurb      "Golem of lodestone that always knows the way home. Carries you back along its line." (its tidy line
+             home, and the lead trip that carries a player along it);
   no secrets a helper, so the page teaches warmly and invents no mystery;
   cipher     enchanting-table text that says real things to whoever decodes it.
 """
@@ -88,9 +90,12 @@ def left_page(R: dict, B: dict, I: dict) -> str:
     m = gk.mouse(T)
     sm = gk.mouse(T, sneak=True)
     return f"""
-    <div class="abs" style="left:60px; top:104px; width:440px;">
-      {c(["IT FLOATS AND NEVER FALLS", "IT BREATHES UNDER WATER", "IT NEVER CROSSES [LAVA]", "BEHIND IT A LINE OF LIGHT",
-          "RUNS BACK TO ITS [LODESTONE]", "ITS BANDS SPIN FAST AS IT FOLLOWS"])}
+    {gk.blurb("TETHER GOLEM", "Golem of lodestone that always knows the way home. Carries you back along its line.", 56, 84, 410)}
+    <div class="abs" style="left:60px; top:282px; width:440px;">
+      {c(["BEHIND IT A LINE OF LIGHT", "RUNS BACK TO ITS [LODESTONE]"])}
+    </div>
+    <div class="abs" style="left:60px; top:380px; width:440px;">
+      {c(["IT FLOATS AND NEVER FALLS", "ITS BANDS SPIN FAST AS IT FOLLOWS"], SLATE)}
     </div>
 
     <svg class="abs" style="left:0; top:0;" width="918" height="1172" viewBox="0 0 918 1172">

@@ -9,7 +9,8 @@ Layers, all true to specs/world-tweaks/scuttler-golem.md, WorldTweaksTuning.SCUT
              ready barrel back), a blocked drop-off, adopting a patch;
   details    every pose is the animation's own (model3d/poses_scuttler.py): ribs upright round a barrel, splayed empty;
              both patches carry the same four runes in another order (an address has no order); the barrel goes under
-             the same ceiling rune at the far end; 10 hearts, 8 spots, 4 sculk;
+             the same ceiling rune at the far end; 10 hearts, 8 spots, 4 sculk (a spot's exact reach, 2-5 up and
+             within 5 of the patch, left to play: "Leave things missing");
   no secrets a helper, so the page teaches warmly and invents no mystery;
   cipher     enchanting-table text that says real things to whoever decodes it;
   links      the Chisel that carves its address, tab to the Relic Vaults' rune panel (LINKS).
@@ -180,7 +181,7 @@ def right_page(R: dict, B: dict, I: dict) -> str:
 
     {gk.card(480, 40, 398, 336, "BARREL SPOT", alt=True, body=f'''
       {spot(B, 34, 58, "A")}
-      <div class="abs" style="left:122px; top:60px;">{c(["ONE RUNE UNDER", "A [CEILING] BLOCK", "TWO TO FIVE UP", "FIVE FROM THE PATCH", "EIGHT SPOTS AT MOST"], SLATE)}</div>''')}
+      <div class="abs" style="left:122px; top:60px;">{c(["ONE RUNE UNDER", "A [CEILING] BLOCK", "NEAR THE PATCH"], SLATE)}</div>''')}
 
     {gk.card(40, 404, 838, 466, "THE ROUTE", f'<img class="px" src="{B["barrel"][0]}" style="width:22px;" />', overflow=True, body=f'''
       <div class="abs" style="left:26px; top:54px;">{c(["SAME FOUR RUNES IN ANY ORDER", "MAKE ONE PAIR"])}</div>

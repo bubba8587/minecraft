@@ -8,18 +8,19 @@ TraderPostPiece, TraderPostVisits, TraderPosts):
   camp       a small skeleton camp cut away (model3d/poses_camps.py): cold soul campfire, seats, fire chest, stilt tower
              with its banner and lookout, lean-to, skull pike; room 1 under the fire with its banner, chest and guards,
              the stair tunnel up, the doorway down;
-  kinds      six banners in CampKind's patterns and colours, each with its mob and ground (grass, snow, sand, mud);
-  sizes      small, medium, large: banners 3 / 4-5 / 6, members with the leader 7 / 9 / 11, floors 2 / 2-3 / 3 (how
-             often each is picked, and the shred odds in its chests, are left out: "Leave things missing");
+  kinds      CampKind's banners, unevenly known ("Somebody put this book together"): skeleton, zombie and husk with
+             their mob and ground, stray and bogged as pencil traces of their banners with a "?", frostbite a blank "?";
+  sizes      banners 3 to 6, floors 2 and up ("?"); members, the size table, how often each is picked and the shred
+             odds are left out ("Leave things missing");
   hall       the leader's hall: dais, skull, banner, hoard; the leader 1.25x, 25 hearts (skeleton 20 x 2.5), iron helmet
              and chestplate, a Power II bow;
   banners    break every banner and it stops for good (the soul-flame ring); put one back and it is armed; a dead
-             camp with a banner up refills 1 in 3 a day while nobody is within 96;
+             camp with a banner up refills in time while nobody is within 96 (the daily odds left out);
   fire       light its campfire and the camp is quiet while it burns;
-  patrols    by night an armed camp's patrols walk 320 blocks round it; the banner carrier drops a map 1 in 4;
+  patrols    by night an armed camp's patrols walk 320 blocks round it; the banner carrier may drop a map ("?");
   post       the stall, counter, rug, pen with two trader llamas, lit campfire (TraderPostPiece); the signpost's words;
   arrival    walking onto the plaza calls a wanderer 1 in 2, then the post rests 3 days; vanilla's daily trader comes to a
-             post within 96 unless a village bell is within 48; vanilla alone: about one every 2-3 weeks, a post about
+             post (the bell and range rule left out); vanilla alone: about one every 2-3 weeks, a post about
              every 6 days; the animals leave with their stay (2 days);
   secret     half the posts hide the trader's cache one under the rug (drawn as a dim shape, with the note);
   links      the cartographer's camp map, 8 emeralds and a compass (graveyards sells its own), shreds in camp chests (relic_vaults), four Warding statues (totems), the fire ward (undead), Nether outposts
@@ -248,12 +249,22 @@ def build_html() -> str:
     wander_late = book.pages("wander")[1]
 
     # ---------- left: monster camps ----------
-    kinds = [("skeleton", "grass"), ("zombie", "grass"), ("stray", "snow"), ("frostbite", "snow"), ("husk", "sand"), ("bogged", "mud")]
+    # camp kinds, unevenly known: seen, pencil-traced, or never seen
+    kinds = [("skeleton", "grass", "seen"), ("zombie", "grass", "seen"), ("husk", "sand", "seen"),
+             ("stray", "snow", "sketch"), ("bogged", "mud", "faint"), ("frostbite", "snow", "unknown")]
     kind_html = ""
-    for i, (k, ground) in enumerate(kinds):
+    for i, (k, ground, known) in enumerate(kinds):
         x, y = 14 + (i % 3) * 80, 54 + (i // 3) * 132
+        if known == "seen":
+            inner = f'{sprite(flag(k), 32)}{row(sprite(faces[k], 22), sprite(tiles[ground], 22), gap=4)}'
+        elif known == "unknown":
+            inner = (f'<div style="width:34px; height:66px; border:2px dashed {t.border}; border-radius:3px; display:flex; align-items:center;'
+                     f' justify-content:center; font:400 34px/1 Oranienbaum, serif; color:{t.ink}; opacity:.75;">?</div>')
+        else:
+            inner = (f'<img src="{gk.sketch_sprite(flag(k), px=200, seed=20 + i, faint=known == "faint", weight=7, line="#2E2A30")}" style="width:40px;" />'
+                     f'<span style="font:400 24px/1 Oranienbaum, serif; color:{t.ink};">?</span>')
         kind_html += (f'<div class="abs" style="left:{x}px; top:{y}px; width:74px; display:flex; flex-direction:column; align-items:center; gap:6px;">'
-                      f'{sprite(flag(k), 32)}{row(sprite(faces[k], 22), sprite(tiles[ground], 22), gap=4)}</div>')
+                      f'{inner}</div>')
 
     HX, HY, HW = 22, 166, 540
     compass = jar("item/compass_16")
@@ -265,7 +276,7 @@ def build_html() -> str:
                 f'<div class="abs" style="left:10px; top:10px; width:58px; height:54px; border:2.4px dashed {t.head2};"></div>{statues}'
                 f'<div class="abs" style="left:28px; top:26px;">{sprite(skull, 22)}</div></div>')
     night = f"""
-      <div class="abs" style="left:14px; top:50px;">{row(moon(30), sprite(flag("skeleton"), 14), num("320", 22), gk.arrow(RUST, 30), sprite(I["filled_map"], 30), num("1 : 4", 20), gap=8)}</div>
+      <div class="abs" style="left:14px; top:50px;">{row(moon(30), sprite(flag("skeleton"), 14), num("320", 22), gk.arrow(RUST, 30), sprite(I["filled_map"], 30), num("?", 20, RUST), gap=8)}</div>
       <div class="abs" style="left:300px; top:48px;">{ward_box}</div>
       <div class="abs" style="left:386px; top:52px;">{row(num("4", 22), page_tab(tab["totems"]), gap=6)}</div>
       <div class="abs" style="left:386px; top:86px;">{gk.cipher(["NO PATROLS"], DEEP)}</div>
@@ -278,7 +289,7 @@ def build_html() -> str:
       <div class="abs" style="left:14px; top:56px;">{row(crossed(flag("skeleton"), 24), crossed(flag("skeleton"), 24), crossed(flag("skeleton"), 24), gk.arrow(RUST, 34),
           sprite(soul, 30), sprite(soul, 30), gk.arcs(28, "#4FA8C0"), gap=6)}</div>
       <div class="abs" style="left:14px; top:122px;">{gk.cipher(["BREAK ALL AND", "IT NEVER RETURNS"], DEEP)}</div>
-      <div class="abs" style="left:14px; top:196px;">{row(sprite(flag("skeleton"), 16), gk.arrow(RUST, 30), sprite(I["clock_00"], 28), num("1 : 3", 21), gap=8)}</div>
+      <div class="abs" style="left:14px; top:196px;">{row(sprite(flag("skeleton"), 16), gk.arrow(RUST, 30), sprite(I["clock_00"], 28), gk.arrow(RUST, 30), sprite(skull, 26), gap=8)}</div>
       <div class="abs" style="left:100px; top:244px;">{gk.cipher(["[96] AWAY"], DEEP)}</div>"""
     fire_body = f"""
       <img class="abs" src="{fire_off[0]}" style="left:10px; top:58px; width:92px;" />
@@ -289,11 +300,9 @@ def build_html() -> str:
       <div class="abs" style="left:16px; top:244px;">{row(sprite(I["campfire"], 24), page_tab(tab["undead"]), gap=6)}</div>"""
     sizes = f"""
     <div class="strip" style="left:604px; top:508px; width:262px; height:188px; flex-direction:column; align-items:flex-start;
-      justify-content:center; gap:5px; padding:0 14px; z-index:8;">
-      {row(num("S", 17), num("M", 17), num("L", 17), gap=44, extra="margin-left:54px; opacity:.7;")}
-      {row(sprite(flag("skeleton"), 13, "margin:0 10px 0 6px;"), num("3 · 4–5 · 6", 21), gap=8)}
-      {row(sprite(skull, 24), num("7 · 9 · 11", 21), gap=12)}
-      {row(stairs_icon(24), num("2 · 2–3 · 3", 21), gap=12)}
+      justify-content:center; gap:22px; padding:0 30px; z-index:8;">
+      {row(sprite(flag("skeleton"), 13, "margin:0 10px 0 6px;"), num("3 … 6", 26), gap=8)}
+      {row(stairs_icon(24), num("2 … ?", 26), gap=12)}
     </div>"""
 
     left = f"""
@@ -332,8 +341,7 @@ def build_html() -> str:
       <div class="abs" style="left:16px; top:220px;">{row(days(14, 7), num("14–21", 18), gap=6)}</div>
       <div class="abs" style="left:16px; top:250px;">{gk.cipher(["[AT A POST]"], BLUE)}</div>
       <div class="abs" style="left:16px; top:284px;">{row(days(6, mark=True), num("6", 20, RUST), gap=6)}</div>
-      <div class="abs" style="left:16px; top:340px;">{row(sprite(I["bell"], 26), num("48", 20), num("›", 22), sprite(I["lantern"], 22), num("96", 20), gap=6)}</div>
-      <div class="abs" style="left:16px; top:384px;">{gk.cipher(["THE DAILY TRADER COMES HERE"], BLUE)}</div>"""
+      <div class="abs" style="left:16px; top:350px;">{gk.cipher(["THE DAILY TRADER COMES HERE"], BLUE)}</div>"""
     who = f"""
       <div class="abs" style="left:18px; top:58px;">{visitors}</div>
       <div class="abs" style="left:346px; top:76px;">{page_tab(wander_late)}</div>

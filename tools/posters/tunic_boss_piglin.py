@@ -6,8 +6,8 @@ warning plaque; his name is on his bestiary card), built with guidekit.
 Layers, all true to specs/boss-piglin.md, BossPiglinTuning, BossPiglinModel, ThroneDesign and the loot table:
   pictures   on his throne (ThroneDesign's blocks and cushions, BossPiglinModel's seated pose), urging and cheering
              his guards, fleeing, sat on a player's cushion square;
-  numbers    35 hearts (70 health), 2-5 gold ingots, 6-15 nuggets, a gold block 1 in 5, each armour piece 1 in 2,
-             the snout template 1 in 3, fights 10 s when hit seated, home after 60 s with nobody within 32, cornered
+  numbers    35 hearts (70 health); his gold (ingots, nuggets, a block) and the snout template only glimpsed, a "?"
+             and a pencil trace, no odds ("Leave things missing"); two of the four armrest snacks and "...?"; fights 10 s when hit seated, home after 60 s with nobody within 32, cornered
              within 2 for 1 s, a cushion square within 16;
   secrets    real ones: a snack on each armrest; he runs for a lit portal and takes everything with him, but the
              stair tunnel is too narrow (the one note asks why); one bribe from the barter table, then only slaps;
@@ -142,7 +142,7 @@ def build_html() -> str:
     {gk.blurb("BOSS PIGLIN", "Lord of a Nether outpost. Never gets up while his guards live. When they fall, he runs.", 56, 196, 400)}
     <div class="abs" style="left:60px; top:398px; width:430px; z-index:7;">
       {gk.cipher(["THE GREATER [OUTPOSTS]", "KEEP A THRONE OF GOLD", "AND A SNACK ON EACH ARM"], LIGHT)}
-      <div style="display:flex; gap:8px; margin:6px 0 0 0;">{sprite(I['gold_ingot'], 30)}{sprite(I['golden_carrot'], 30)}{sprite(I['gold_nugget'], 30)}{sprite(I['cooked_porkchop'], 30)}</div>
+      <div style="display:flex; gap:8px; margin:6px 0 0 0; align-items:center;">{sprite(I['golden_carrot'], 30)}{sprite(I['cooked_porkchop'], 30)}<span class="num" style="font-size:22px; color:{GOLD};">…?</span></div>
     </div>
     <div class="abs" style="left:60px; top:596px; width:430px; z-index:7;">
       {gk.cipher(["STRIKE HIM AND THE", "PIGLINS NEAR HIM ANGER"], ROSE)}
@@ -154,9 +154,7 @@ def build_html() -> str:
 
     <div class="strip" style="left:56px; top:780px; width:806px; height:62px; z-index:8;">
       {gk.heart_row(35, "#0E0F14")}
-      <div style="display:flex; align-items:center; gap:8px;">{sprite(I['gold_ingot'], 34)}<span class="num">×2–5</span></div>
-      <div style="display:flex; align-items:center; gap:8px;">{sprite(I['gold_nugget'], 30)}<span class="num">×6–15</span></div>
-      <div style="display:flex; align-items:center; gap:8px;">{sprite(gold_block, 30)}<span class="num">1 : 5</span></div>
+      <div style="display:flex; align-items:center; gap:10px;">{sprite(I['gold_ingot'], 34)}{sprite(I['gold_nugget'], 30)}{sprite(gold_block, 30)}<span class="num">?</span></div>
     </div>
 
     <!-- while they fight: urging and cheering; hit him and he gets up for 10 s, then sits again -->
@@ -221,10 +219,9 @@ def build_html() -> str:
 
     <!-- spoils -->
     {gk.card(536, 820, 326, 296, "SPOILS", sprite(I['gold_ingot'], 22), body=f'''
-      <div class="abs" style="left:24px; top:62px; display:flex; align-items:center; gap:10px;">
-        {sprite(I['golden_chestplate'], 46)}<span class="num">1 : 2</span></div>
-      <div class="abs" style="left:24px; top:130px; display:flex; align-items:center; gap:10px;">
-        {sprite(I['snout_armor_trim_smithing_template'], 46)}<span class="num">1 : 3</span></div>
+      <div class="abs" style="left:28px; top:74px;">{sprite(I['golden_chestplate'], 72)}</div>
+      <img class="abs" src="{gk.sketch_sprite(I['snout_armor_trim_smithing_template'], seed=4, weight=3.6, line='#3A2A20')}" style="left:136px; top:50px; width:140px;" />
+      <div class="abs" style="left:268px; top:62px;"><span class="num" style="color:#3A2A20;">?</span></div>
       <div class="abs" style="left:24px; top:204px;">{gk.cipher(["EACH PIECE", "KEEPS ITS [TRIM]"], DEEP)}</div>
     ''')}
     """
