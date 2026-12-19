@@ -57,6 +57,12 @@ PALETTE = [
 	"161c45", "232f69", "38468e", "5463b1", "7787cf", "a3aee6", "cfd5f5",
 	# the core
 	"e9dcc4", "fbf0dc",
+	# violet stretches of the band
+	"2c1f5e", "46307f", "6a4aa6", "9a7ad0", "c9b6ee",
+	# teal stretches of the band
+	"123a52", "1d5a74", "2f7f96", "5fa9bd", "a6dbe2",
+	# pink glow pockets
+	"8e2f72", "c04a92", "e47cb8",
 ]
 PAL = np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for h in PALETTE], dtype=np.float64)
 
@@ -212,11 +218,20 @@ def sky_colour(d):
 	magenta = (smoothstep(0.56, 0.84, n_magenta) * smoothstep(0.4, 0.65, n_violet) * glow)[:, None] * np.array([130, 40, 110.0])
 	teal = (smoothstep(0.56, 0.84, n_teal) * glow)[:, None] * np.array([22, 80, 92.0])
 	col = col + violet + magenta + teal
-	band_rgb = np.array([70, 88, 175.0])
-	dense_rgb = np.array([205, 212, 245.0])
+	# The band's own colour changes by region: violet stretches, teal stretches, blue between them
+	w_violet = smoothstep(0.58, 0.66, fbm(d * 1.3, 3, 131.0))
+	w_teal = smoothstep(0.52, 0.60, fbm(d * 1.6, 3, 151.0)) * (1 - w_violet)
+	w_blue = 1 - w_violet - w_teal
+	mix = np.stack([w_blue, w_violet, w_teal], axis=1)
+	band_rgb = mix @ np.array([[70, 88, 175.0], [100, 64, 172.0], [38, 106, 170.0]])
+	dense_rgb = mix @ np.array([[205, 212, 245.0], [214, 194, 246.0], [182, 222, 246.0]])
 	core_rgb = np.array([250, 238, 214.0])
 	t = np.clip(density, 0, 1.8)[:, None]
 	col = col + band_rgb * np.clip(t, 0, 1) + (dense_rgb - band_rgb) * np.clip(t - 0.75, 0, 1) * 1.0
+	# Pink glow pockets in the band's brighter clumps
+	pocket = smoothstep(0.56, 0.68, fbm(d * 6.0, 3, 171.0)) * smoothstep(0.35, 0.8, density[:, 0] if density.ndim > 1 else density)
+	pocket = pocket * smoothstep(0.45, 0.6, fbm(d * 2.0, 2, 191.0)) * near
+	col = col * (1 - 0.5 * pocket[:, None]) + pocket[:, None] * np.array([214, 60, 150.0]) * 0.8
 	col = col + core_rgb * np.clip(t - 1.15, 0, 1) * 0.6 + core_rgb * np.clip(core, 0, 1)[:, None] * 0.4
 	return np.clip(col, 0, 255)
 
