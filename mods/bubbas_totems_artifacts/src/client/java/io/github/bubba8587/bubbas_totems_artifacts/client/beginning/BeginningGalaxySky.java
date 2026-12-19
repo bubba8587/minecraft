@@ -82,8 +82,8 @@ public final class BeginningGalaxySky {
 
 	private static GpuBuffer buildCube() {
 		int[][] corners = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
-		// A quarter texel in from each face's edge, so nearest sampling never reads the neighbouring face
-		float inset = 0.25F / 256.0F;
+		// A quarter texel (32x) in from each face's edge, so nearest sampling never reads the neighbouring face
+		float inset = 0.25F / 2048.0F;
 		try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(24 * DefaultVertexFormat.POSITION_TEX.getVertexSize())) {
 			BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX);
 			for (int i = 0; i < FACES.length; i++) {

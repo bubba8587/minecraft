@@ -13,7 +13,7 @@ fetched unless --fetch) and vanilla's client jar (tools/vanilla_jar.py). A gener
 this machine (CI has the jar from its Gradle cache but no Faithful cache) is reported as skipped, not failed.
 
   python3 tools/texgen-check.py            # the GENERATORS list (CI quick checks)
-  python3 tools/texgen-check.py --slow     # also SLOW (the Beginning's sky ~13 s, biome creepers ~1 s)
+  python3 tools/texgen-check.py --slow     # also SLOW (the Beginning's sky ~2 min, biome creepers ~1 s)
   python3 tools/texgen-check.py --fetch    # fetch missing Faithful 32x files at the pin first (a fresh checkout)
   python3 tools/texgen-check.py --survey   # every texture script in the repo, to find ones that could join the list
 """

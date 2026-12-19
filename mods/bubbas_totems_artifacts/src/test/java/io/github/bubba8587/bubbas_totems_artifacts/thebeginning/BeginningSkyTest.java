@@ -55,6 +55,10 @@ class BeginningSkyTest {
 		assertEquals("#ffffff", attributes.get("minecraft:visual/sky_color").getAsString());
 		assertEquals("#ffffff", attributes.get("minecraft:visual/fog_color").getAsString());
 		assertEquals(0.0, attributes.get("minecraft:visual/star_brightness").getAsDouble());
+		float sun = attributes.get("minecraft:visual/sun_angle").getAsFloat();
+		float moon = attributes.get("minecraft:visual/moon_angle").getAsFloat();
+		assertTrue(sun > 270.0F && sun < 360.0F, "the sun stands in the eastern sky (shader packs light and shadow from it)");
+		assertEquals(0.0F, Math.floorMod((int) (sun - moon), 360) - 180.0F, "the moon is opposite the sun, under the horizon");
 		JsonObject biome = read("/data/bubbas_totems_artifacts/worldgen/biome/the_beginning.json");
 		assertTrue(!biome.has("attributes") || !biome.getAsJsonObject("attributes").has("minecraft:visual/sky_color"),
 				"the sky's colours live only in the dimension type and its timeline");

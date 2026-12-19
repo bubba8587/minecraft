@@ -17,6 +17,8 @@
 		"minecraft:visual/fog_color": "#ffffff",
 		"minecraft:visual/cloud_color": "#e6c2cad6",
 		"minecraft:visual/star_brightness": 0.0,
+		"minecraft:visual/sun_angle": 310.0,
+		"minecraft:visual/moon_angle": 130.0,
 		"minecraft:visual/sky_light_color": "#ffffff",
 		"minecraft:visual/sky_light_factor": 0.85,
 		"minecraft:visual/ambient_light_color": "#5c6066",

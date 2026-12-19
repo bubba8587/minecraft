@@ -4,12 +4,16 @@
 (+X, -X, +Y / -Y, +Z, -Z), read by BeginningGalaxySky.
 
 Each resolution is drawn natively from the same sky described by direction (galactic band, core, dust lanes,
-nebulae, stars), then held to one pixel-art palette: 16x has 256-texel faces, 32x has 512-texel faces with its
-own finer star shapes. Nothing is scaled from one to the other (B16 textures16and32).
+nebulae, stars), then held to one pixel-art palette: 16x has 1024-texel faces, 32x has 2048-texel faces with
+finer noise and its own star shapes. Nothing is scaled from one to the other (B16 textures16and32).
+The galaxy's core stands where the dimension type puts the sun (east, SUN_ELEVATION up), so shader packs,
+which light from the sun, light The Beginning from the core.
 
   python3 mods/bubbas_totems_artifacts/tools-local/make_beginning_sky.py [--preview out.png]
 """
 import argparse
+import os
+from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
@@ -30,15 +34,17 @@ FACES = [
 	((0, 0, 1), (1, 0, 0), (0, 1, 0)),
 	((0, 0, -1), (-1, 0, 0), (0, 1, 0)),
 ]
-FACE16 = 256
+FACE16 = 1024
+FACE32 = 2048
+# visual/sun_angle 310 in the_beginning.json: 40 degrees above the east horizon
+SUN_ELEVATION = np.radians(40.0)
+SUN = np.array([np.cos(SUN_ELEVATION), np.sin(SUN_ELEVATION), 0.0])
 
-# The galactic plane (its normal) and the core's direction in it: the band climbs from the north-east
-# horizon over the sky to the south-west; the core stands well up in the north-east.
-NORMAL = np.array([0.62, 0.28, 0.73])
+# The galactic plane (its normal) and the core's direction in it: the core is the sun's direction, and the band
+# climbs from there over the sky to the south-west horizon.
+CORE = SUN / np.linalg.norm(SUN)
+NORMAL = np.cross(CORE, np.array([-0.6, 0.0, 0.8]))
 NORMAL /= np.linalg.norm(NORMAL)
-_core = np.array([0.55, 0.62, -0.45])
-_core -= NORMAL * _core.dot(NORMAL)
-CORE = _core / np.linalg.norm(_core)
 
 PALETTE = [
 	# void
@@ -97,9 +103,12 @@ def value_noise(p):
 	return y0 * (1 - f[:, 2]) + y1 * f[:, 2]
 
 
+DETAIL = 0  # extra noise octaves for the size being drawn (set by render)
+
+
 def fbm(p, octaves=5, offset=0.0):
 	total, amp, norm = 0.0, 1.0, 0.0
-	for o in range(octaves):
+	for o in range(octaves + DETAIL):
 		total = total + amp * value_noise(p * (2 ** o) + offset + 17.3 * o)
 		norm += amp
 		amp *= 0.5
@@ -147,8 +156,14 @@ def sky_colour(d):
 	return np.clip(col, 0, 255)
 
 
-def quantize(rgb):
+BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16 - 0.5
+DITHER = 0.035  # Oklab lightness spread of the ordered dither, about half a palette step
+
+
+def quantize(rgb, threshold=None):
 	lab = srgb_to_oklab(rgb)
+	if threshold is not None:
+		lab[:, 0] += DITHER * threshold
 	out = np.empty_like(rgb)
 	for start in range(0, len(lab), 262144):
 		chunk = lab[start:start + 262144]
@@ -167,8 +182,9 @@ def face_dirs(face, n):
 	return d / np.linalg.norm(d, axis=1, keepdims=True)
 
 
-def star_field():
-	"""Star directions with a brightness class (0 dim, 1 mid, 2 bright) and a colour pick, crowded toward the band."""
+def star_field(face_size):
+	"""Star directions with a brightness class (0 dim, 1 mid, 2 bright) and a colour pick, crowded toward the band.
+	The same mid and bright stars at every size; the faint dust grows with the texel count."""
 	rng = np.random.default_rng(2604)
 	d = rng.normal(size=(60000, 3))
 	d /= np.linalg.norm(d, axis=1, keepdims=True)
@@ -178,6 +194,14 @@ def star_field():
 	roll = rng.random(len(d))
 	cls = np.where(roll < 0.035, 2, np.where(roll < 0.22, 1, 0))
 	pick = rng.integers(0, 12, len(d))
+	dust_rng = np.random.default_rng(2605 + face_size)
+	dust = dust_rng.normal(size=(face_size * 120, 3))
+	dust /= np.linalg.norm(dust, axis=1, keepdims=True)
+	dust_density, _ = band_density(dust)
+	dust = dust[dust_rng.random(len(dust)) < 0.08 + 0.7 * np.clip(dust_density, 0, 1) ** 1.5]
+	d = np.concatenate([d, dust])
+	cls = np.concatenate([cls, np.full(len(dust), -1)])
+	pick = np.concatenate([pick, dust_rng.integers(0, 12, len(dust))])
 	return d, cls, pick
 
 
@@ -192,7 +216,13 @@ def place(face, d):
 	return s, t
 
 
+def scaled(rgb, k):
+	return tuple(int(c * k) for c in rgb)
+
+
 def draw_stars(img, face, n, stars, fine):
+	"""Pixel-art stars: dust single texels, mid stars a bright texel with a soft plus or square, bright stars
+	a white core with four spikes fading out (longer at 32x) and a diagonal glow."""
 	d, cls, pick = stars
 	s, t = place(face, d)
 
@@ -202,56 +232,104 @@ def draw_stars(img, face, n, stars, fine):
 
 	for k in np.nonzero(~np.isnan(s))[0]:
 		x, y = min(int(s[k] * n), n - 1), min(int(t[k] * n), n - 1)
-		if cls[k] == 0:
-			put(x, y, STAR_DIM[pick[k] % len(STAR_DIM)])
-		elif cls[k] == 1:
-			rgb = STAR_MID[pick[k] % len(STAR_MID)]
-			put(x, y, rgb)
-			if fine and pick[k] < 4:
-				glow = tuple(int(c * 0.45) for c in rgb)
+		p = int(pick[k])
+		if cls[k] == -1:
+			put(x, y, scaled(STAR_DIM[p % len(STAR_DIM)], 0.55 + 0.04 * p))
+		elif cls[k] == 0:
+			put(x, y, STAR_DIM[p % len(STAR_DIM)])
+			if fine and p < 3:
 				for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-					put(x + dx, y + dy, glow)
-		else:
-			arm = (4 if pick[k] < 5 else 2) if fine else (2 if pick[k] < 5 else 1)
-			tint = STAR_MID[pick[k] % len(STAR_MID)]
-			for i in range(1, arm + 1):
-				glow = tuple(int(c * (0.85 - 0.6 * (i - 1) / arm)) for c in tint)
-				for dx, dy in ((i, 0), (-i, 0), (0, i), (0, -i)):
-					put(x + dx, y + dy, glow)
+					put(x + dx, y + dy, scaled(STAR_DIM[p % len(STAR_DIM)], 0.45))
+		elif cls[k] == 1:
+			rgb = STAR_MID[p % len(STAR_MID)]
+			put(x, y, rgb)
+			for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+				put(x + dx, y + dy, scaled(rgb, 0.55 if p < 5 else 0.35))
 			if fine:
 				for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
-					put(x + dx, y + dy, tuple(int(c * 0.35) for c in tint))
+					put(x + dx, y + dy, scaled(rgb, 0.25))
+				if p < 4:
+					for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+						put(x + dx, y + dy, scaled(rgb, 0.3))
+		else:
+			arm = (7 if p < 5 else 4) if fine else (4 if p < 5 else 3)
+			tint = STAR_MID[p % len(STAR_MID)]
+			for i in range(1, arm + 1):
+				glow = scaled(tint, 0.9 * (1 - (i - 1) / arm) ** 1.4)
+				for dx, dy in ((i, 0), (-i, 0), (0, i), (0, -i)):
+					put(x + dx, y + dy, glow)
+			for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+				put(x + dx, y + dy, scaled(tint, 0.5))
+			if fine:
+				for dx, dy in ((2, 2), (-2, 2), (2, -2), (-2, -2)):
+					put(x + dx, y + dy, scaled(tint, 0.2))
+				for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+					put(x + dx, y + dy, STAR_BRIGHT, True)
 			put(x, y, STAR_BRIGHT, True)
 
 
-def render(face_size):
-	fine = face_size > FACE16
-	stars = star_field()
-	atlas = np.zeros((face_size * 2, face_size * 3, 3), dtype=np.uint8)
-	for face in range(6):
-		d = face_dirs(face, face_size)
-		rgb = quantize(sky_colour(d)).reshape(face_size, face_size, 3).astype(np.uint8)
-		draw_stars(rgb, face, face_size, stars, fine)
-		col, row = face % 3, face // 3
-		atlas[row * face_size:(row + 1) * face_size, col * face_size:(col + 1) * face_size] = rgb
-	return Image.fromarray(atlas, "RGB").convert("RGBA")
+ROWS_PER_CHUNK = 128
+
+
+def render_face(job):
+	"""One face at one size: the sky by direction, held to the palette with an ordered dither, then the stars."""
+	global DETAIL
+	face_size, face = job
+	DETAIL = int(np.log2(face_size / 256))
+	d = face_dirs(face, face_size)
+	threshold = np.tile(BAYER, (face_size // 4, face_size // 4)).reshape(-1)
+	rgb = np.empty((face_size * face_size, 3), dtype=np.uint8)
+	step = ROWS_PER_CHUNK * face_size
+	for start in range(0, len(d), step):
+		rgb[start:start + step] = quantize(sky_colour(d[start:start + step]), threshold[start:start + step])
+	rgb = rgb.reshape(face_size, face_size, 3)
+	draw_stars(rgb, face, face_size, star_field(face_size), face_size > FACE16)
+	return rgb
+
+
+def render_all(sizes):
+	jobs = [(n, face) for n in sizes for face in range(6)]
+	with Pool(min(len(jobs), os.cpu_count() or 1)) as pool:
+		faces = pool.map(render_face, sorted(jobs, reverse=True))
+	done = dict(zip(sorted(jobs, reverse=True), faces))
+	atlases = []
+	for n in sizes:
+		atlas = np.zeros((n * 2, n * 3, 3), dtype=np.uint8)
+		for face in range(6):
+			col, row = face % 3, face // 3
+			atlas[row * n:(row + 1) * n, col * n:(col + 1) * n] = done[(n, face)]
+		atlases.append(atlas)
+	return atlases
+
+
+def save(path, atlas):
+	"""An indexed PNG (the palette plus the star tints fit in 256 colours), which the game reads as RGBA."""
+	img = Image.fromarray(atlas, "RGB")
+	colours = img.getcolors(256)
+	if colours is None:
+		raise SystemExit(f"{path.name}: more than 256 colours")
+	img = img.quantize(palette=_palette_image([c for _, c in colours]), dither=Image.Dither.NONE)
+	path.parent.mkdir(parents=True, exist_ok=True)
+	img.save(path, optimize=True)
+
+
+def _palette_image(colours):
+	pal = Image.new("P", (1, 1))
+	flat = [v for c in colours for v in c]
+	pal.putpalette(flat + flat[:3] * (256 - len(colours)))
+	return pal
 
 
 def main():
 	ap = argparse.ArgumentParser()
-	ap.add_argument("--preview", help="also write the 32x atlas over the 16x atlas here")
+	ap.add_argument("--preview", help="also write a contact sheet here: the same region of each size, side by side")
 	args = ap.parse_args()
-	img16 = render(FACE16)
-	img32 = render(FACE16 * 2)
-	for path, img in ((OUT16, img16), (OUT32, img32)):
-		path.parent.mkdir(parents=True, exist_ok=True)
-		img.save(path, optimize=True)
-		print(f"{path.relative_to(ROOT)}: {img.width}x{img.height}, {path.stat().st_size // 1024} KiB")
+	atlas16, atlas32 = render_all([FACE16, FACE32])
+	for path, atlas in ((OUT16, atlas16), (OUT32, atlas32)):
+		save(path, atlas)
+		print(f"{path.relative_to(ROOT)}: {atlas.shape[1]}x{atlas.shape[0]}, {path.stat().st_size // 1024} KiB")
 	if args.preview:
-		sheet = Image.new("RGBA", (img32.width, img32.height + img16.height), (0, 0, 0, 255))
-		sheet.paste(img32, (0, 0))
-		sheet.paste(img16, (0, img32.height))
-		sheet.save(args.preview)
+		Image.fromarray(atlas16, "RGB").save(args.preview)
 
 
 if __name__ == "__main__":

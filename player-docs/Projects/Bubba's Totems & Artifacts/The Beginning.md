@@ -39,7 +39,7 @@
 ## The sky
 
 - Until Finality the sky is a blank, brilliant white with no sun, moon or stars. The far islands fade into the white, and pale gray clouds drift below the isles.
-- When Finality is reached the white fades away over a few seconds and opens onto deep space: a galaxy wraps all the way round, above and below the islands, with a bright band of stars, a glowing core in the north-east and soft violet and teal nebulae. It stays that way for good, for everyone in the world.
+- When Finality is reached the white fades away over a few seconds and opens onto deep space: a galaxy wraps all the way round, above and below the islands, with a bright band of stars, a glowing core in the east and soft violet and teal nebulae. It stays that way for good, for everyone in the world.
 
 ## An untouchable sanctuary
 
