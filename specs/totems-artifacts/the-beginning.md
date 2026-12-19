@@ -130,6 +130,7 @@ A handful of wild Glimmers live round the plaza (owner, 2026-12-18): they settle
 | `WILD_GLIMMERS` | `5` | Wild Glimmers kept round the plaza |
 | `SKY_FADE_TICKS` | `100` | 5 s white-to-galaxy fade at Finality; the last keyframe of timeline `beginning_sky` (JUnit `BeginningSkyTest` holds them equal) |
 | `PORTAL_TRANSITION_TICKS` | `20` | 1 s standing in a white Beginning Gate (0 in creative) |
+| `GATE_ENTER_PITCH` / `VOLUME`, `GATE_ARRIVE_PITCH` / `VOLUME` | `0.6` / `0.5`, `1.5` / `0.8` | a gate's own sounds (owner, 2026-12-18): stepping in shimmers like amethyst (`client/mixin/LocalPlayerBeginningPortalSoundMixin`, in place of vanilla's portal trigger whoosh) and arriving swells like a beacon switching on (`BeginningPortalBlock.PLAY_ARRIVAL`, sent to the traveler alone like vanilla's travel sound; Unending's save too); the screen fades to pure white rather than the Nether portal's purple (`client/mixin/HudBeginningPortalMixin`, vanilla's curve) |
 | `TEMP_GATE_DURATION_TICKS` | `600` | 30 s lifetime of a Totem of Unending temporary gate |
 | `UNENDING_PORTAL_COOLDOWN_TICKS` | `600` | 30 s visible cooldown sweep after opening a temporary gate |
 | `UNENDING_SAVE_COOLDOWN_TICKS` | `6000` | 5 min visible cooldown sweep after a fatal-blow rescue |
@@ -191,3 +192,7 @@ Over 300 seeds: 57 % of placement tries hold a gate (the rest water or off land)
 - `BeginningSelfHeal.sweep`: compares the loaded canonical layout (a few thousand blocks) with the world every second. Vanilla has no "keep this structure as built" system; a per-block event would miss explosions and pistons, which change blocks without a player.
 - `SkyRendererBeginningMixin` / `BeginningGalaxySky`: vanilla draws a textured sky only for the End (`skybox: end`, its texture fixed and tiled), and Fabric API 26.4 has no sky hook (the old `DimensionRenderingRegistry` is gone). So the mixin replaces the sun, moon and stars in The Beginning with one textured cube drawn through vanilla's own celestial pipeline; everything else about the sky (colours, fog, clouds, timing, the fade) is vanilla's timeline and clock data.
 - `EchoSpawner`: see [Echoes, Not vanilla, and why](echoes.md#not-vanilla-and-why).
+
+## Messages
+
+The Beginning explains nothing (owner, 2026-12-18: the messages said too much): a wrong totem on a plinth or the altar, or a statue anywhere else, says "It doesn't belong here"; the Heart Altar not yet ready says "The altar waits" (whatever is missing); a pocket gate in an unlinked dimension, "Nothing answers here"; Unending's save, "Not yet"; Finality, "Something rises behind the Overworld Gate". Right-clicking a plinth still names its totem.

@@ -189,7 +189,7 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
 		Vec3 dest = new Vec3(spawn.getX() + 0.5, spawn.getY() + 0.1, spawn.getZ() + 0.5);
 		player.teleport(new TeleportTransition(beginning, dest, Vec3.ZERO, 180.0F, 0.0F,
-				TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)));
+				BeginningPortalBlock.PLAY_ARRIVAL.then(TeleportTransition.PLACE_PORTAL_TICKET)));
 		beginning.sendParticles(UnendingParticles.GLINT, dest.x, dest.y + 1.0, dest.z, 60, 0.8, 1.0, 0.8, 0.08);
 		player.sendOverlayMessage(Component.translatable("message.bubbas_totems_artifacts.unending_saved"));
 		io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(player, "unending_saved");

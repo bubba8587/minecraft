@@ -34,9 +34,11 @@ A golden-yellow Allay that follows its owner into dark places, finds an open spo
 
 Being hit, a threat nearby, rain or water: in every state it takes any damage and carries on with what it was doing (owner, 2026-12-04: the fear mechanic was removed to keep it simple).
 
+- **Sound:** an owned Glimmer chirps (vanilla's Allay sound) at most every 20 s (`GLIMMER_AMBIENT_INTERVAL_TICKS` 400; vanilla's Allay 80, every few seconds) at half volume (`GLIMMER_SOUND_VOLUME` 0.5; owner, 2026-12-18: too much noise).
+
 ## Wild Glimmers
 
-Ownerless Glimmers that live in The Beginning ([Wild Glimmers](../totems-artifacts/the-beginning.md#wild-glimmers)). The same mind with no owner: they look for a spot near themselves and settle and light it as any Glimmer does, without waiting for the dark, and never listen to a player (no owner, right-click does nothing). They can't be hurt (vanilla's permanent invulnerability: `/kill` and creative players still remove them), pushed, leashed or taken through a portal. `GlimmerEntity.makeWild`, saved as `Wild`; spawned through `api/WildGlimmers`.
+Ownerless Glimmers that live in The Beginning ([Wild Glimmers](../totems-artifacts/the-beginning.md#wild-glimmers)). The same mind with no owner: they look for a spot near themselves and settle and light it as any Glimmer does, without waiting for the dark, and never listen to a player (no owner, right-click does nothing). They are silent (owner, 2026-12-18), and they drift: a wild Glimmer rests on its spot 30-60 s (`WILD_GLIMMER_REST_MIN/MAX_TICKS`), then looks for its next spot from a random point 3-8 blocks round its home (where it first appeared, saved as `WildHome`; `WILD_GLIMMER_WANDER_MIN/MAX`), so it moves about the plaza without wandering off. They can't be hurt (vanilla's permanent invulnerability: `/kill` and creative players still remove them), pushed, leashed or taken through a portal. `GlimmerEntity.makeWild`, saved as `Wild`; spawned through `api/WildGlimmers`.
 
 ## As built
 

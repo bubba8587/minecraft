@@ -66,11 +66,17 @@ public class GlimmerEntity extends PathfinderMob {
 			.openEnded(State.FOLLOWING, "follows its owner until they stop somewhere dark; a wild one settles by itself")
 			.limit(State.APPROACHING, WorldTweaksTuning.GLIMMER_APPROACH_MAX_TICKS, State.FOLLOWING)
 			.then(State.SEARCHING, WorldTweaksTuning.GLIMMER_FLIT_MIN_TICKS, WorldTweaksTuning.GLIMMER_FLIT_MAX_TICKS, State.SETTLED)
-			.openEnded(State.SETTLED, "lights its spot until its owner leaves")
+			.openEnded(State.SETTLED, "lights its spot until its owner leaves; a wild one rests, then drifts on")
 			.openEnded(State.PARKED, "parked by right-click until right-clicked again")
 			.start(State.FOLLOWING);
 
 	private @Nullable UUID ownerUuid;
+	/** A wild Glimmer's home: it drifts between spots near where it first appeared. */
+	private @Nullable BlockPos wildHome;
+	/** Game time a resting wild Glimmer drifts on (0: not resting yet). */
+	private long restUntil;
+	/** Where a drifting wild Glimmer looks for its next spot. */
+	private @Nullable Vec3 wanderOrigin;
 	private @Nullable BlockPos targetPos;
 	private @Nullable BlockPos litPos;
 	private @Nullable Vec3 ownerLastPos;
@@ -186,6 +192,7 @@ public class GlimmerEntity extends PathfinderMob {
 	/** Makes this a wild Glimmer: no owner, settles by itself, ignores players. */
 	public void makeWild() {
 		this.wild = true;
+		this.wildHome = this.blockPosition();
 		this.ownerUuid = null;
 		this.setPermanentlyInvulnerable(true);
 	}
@@ -231,9 +238,20 @@ public class GlimmerEntity extends PathfinderMob {
 	protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
 	}
 
+	/** Silent when wild (The Beginning's); an owned one chirps now and then, softly. */
 	@Override
 	protected @Nullable SoundEvent getAmbientSound() {
-		return SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM;
+		return this.wild ? null : SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM;
+	}
+
+	@Override
+	public int getAmbientSoundInterval() {
+		return WorldTweaksTuning.GLIMMER_AMBIENT_INTERVAL_TICKS;
+	}
+
+	@Override
+	protected float getSoundVolume() {
+		return WorldTweaksTuning.GLIMMER_SOUND_VOLUME;
 	}
 
 	@Override
@@ -330,6 +348,30 @@ public class GlimmerEntity extends PathfinderMob {
 		return new Vec3(owner.getX() + side.x, owner.getEyeY() + 0.3, owner.getZ() + side.z);
 	}
 
+	/** A wild Glimmer's rest on its spot is over (starting the rest on its first settled tick). */
+	private boolean rested(ServerLevel server) {
+		long now = server.getGameTime();
+		if (this.restUntil == 0L) {
+			this.restUntil = now + WorldTweaksTuning.WILD_GLIMMER_REST_MIN_TICKS
+					+ this.random.nextInt(WorldTweaksTuning.WILD_GLIMMER_REST_MAX_TICKS - WorldTweaksTuning.WILD_GLIMMER_REST_MIN_TICKS + 1);
+			return false;
+		}
+		if (now < this.restUntil) {
+			return false;
+		}
+		this.restUntil = 0L;
+		return true;
+	}
+
+	/** Picks where a wild Glimmer looks next: a random spot round its home. */
+	private void drift() {
+		BlockPos home = this.wildHome != null ? this.wildHome : this.blockPosition();
+		double angle = this.random.nextDouble() * Math.PI * 2.0;
+		double reach = WorldTweaksTuning.WILD_GLIMMER_WANDER_MIN
+				+ this.random.nextDouble() * (WorldTweaksTuning.WILD_GLIMMER_WANDER_MAX - WorldTweaksTuning.WILD_GLIMMER_WANDER_MIN);
+		this.wanderOrigin = Vec3.atCenterOf(home).add(Math.cos(angle) * reach, 0.0, Math.sin(angle) * reach);
+	}
+
 	private void tickFollowing(ServerLevel server, @Nullable Player owner) {
 		if (this.searchCooldown > 0) {
 			this.searchCooldown--;
@@ -353,7 +395,7 @@ public class GlimmerEntity extends PathfinderMob {
 			origin = owner.getEyePosition();
 			still = this.ownerStillTicks >= WorldTweaksTuning.GLIMMER_OWNER_STILL_TICKS && dist <= WorldTweaksTuning.GLIMMER_REFOLLOW_DISTANCE;
 		} else {
-			origin = this.position();
+			origin = this.wanderOrigin != null ? this.wanderOrigin : this.position();
 			still = true;
 		}
 		if (still && this.searchCooldown <= 0) {
@@ -361,6 +403,7 @@ public class GlimmerEntity extends PathfinderMob {
 			if (this.wild || server.getMaxLocalRawBrightness(BlockPos.containing(origin)) <= WorldTweaksTuning.GLIMMER_DARK_LIGHT || litByAGlimmer(server, origin)) {
 				this.targetPos = findBestSettleSpot(server, origin);
 				if (this.targetPos != null) {
+					this.wanderOrigin = null;
 					this.setState(State.APPROACHING, "owner stopped in the dark");
 				}
 			}
@@ -446,6 +489,12 @@ public class GlimmerEntity extends PathfinderMob {
 		if (this.targetPos == null || !spotOpen(server, this.targetPos) || ownerLeft(owner)) {
 			this.targetPos = null;
 			this.setState(State.FOLLOWING, "owner left");
+			return;
+		}
+		if (this.wild && rested(server)) {
+			drift();
+			this.targetPos = null;
+			this.setState(State.FOLLOWING, "drifts on");
 			return;
 		}
 		tickIlluminating(server);
@@ -682,6 +731,9 @@ public class GlimmerEntity extends PathfinderMob {
 		if (this.wild) {
 			output.putBoolean("Wild", true);
 		}
+		if (this.wildHome != null) {
+			output.store("WildHome", BlockPos.CODEC, this.wildHome);
+		}
 	}
 
 	@Override
@@ -701,5 +753,6 @@ public class GlimmerEntity extends PathfinderMob {
 		this.litPos = input.read("LitPos", BlockPos.CODEC).orElse(null);
 		this.targetPos = input.read("TargetPos", BlockPos.CODEC).orElse(null);
 		this.wild = input.getBooleanOr("Wild", false);
+		this.wildHome = input.read("WildHome", BlockPos.CODEC).orElse(null);
 	}
 }

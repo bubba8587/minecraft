@@ -85,4 +85,9 @@ public final class BeginningTuning {
 	public static boolean isBeginning(Level level) {
 		return level.dimension().equals(DIMENSION);
 	}
+	/** A Beginning gate's sounds: stepping in (a low amethyst shimmer) and arriving (a beacon's swell), in place of the Nether portal's. */
+	public static final float GATE_ENTER_PITCH = 0.6F;
+	public static final float GATE_ENTER_VOLUME = 0.5F;
+	public static final float GATE_ARRIVE_PITCH = 1.5F;
+	public static final float GATE_ARRIVE_VOLUME = 0.8F;
 }

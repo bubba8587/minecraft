@@ -9,7 +9,8 @@
 		"ChiselPickBlockMixin",
 		"ChiselRuneSlotMixin",
 		"SkyRendererBeginningMixin",
-		"HudBeginningPortalMixin"
+		"HudBeginningPortalMixin",
+		"LocalPlayerBeginningPortalSoundMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -134,7 +134,7 @@ public class BeginningPortalBlock extends Block implements Portal {
 		float yaw = gate != null ? gate.frontFace().toYRot() : 180.0F;
 		Vec3 dest = new Vec3(landing.getX() + 0.5, landing.getY() + 0.1, landing.getZ() + 0.5);
 		return new TeleportTransition(beginning, dest, Vec3.ZERO, yaw, 0.0F,
-				TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET).then(e -> {
+				BeginningPortalBlock.PLAY_ARRIVAL.then(TeleportTransition.PLACE_PORTAL_TICKET).then(e -> {
 					if (e instanceof net.minecraft.server.level.ServerPlayer sp) {
 						io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(sp, "enter_the_beginning");
 						if (!BeginningTuning.OVERWORLD_ID.equals(sourceDim)) {
@@ -166,7 +166,7 @@ public class BeginningPortalBlock extends Block implements Portal {
 		}
 		Vec3 dest = new Vec3(destPos.getX() + 0.5, destPos.getY() + 0.1, destPos.getZ() + 0.5);
 		return new TeleportTransition(targetLevel, dest, Vec3.ZERO, entity.getYRot(), entity.getXRot(),
-				TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET));
+				BeginningPortalBlock.PLAY_ARRIVAL.then(TeleportTransition.PLACE_PORTAL_TICKET));
 	}
 
 	/** A safe standing spot beside the return gate (or in it), or null when there is none (the gate was buried or flooded). */
@@ -237,6 +237,19 @@ public class BeginningPortalBlock extends Block implements Portal {
 			double y = pos.getY() + random.nextDouble();
 			double z = pos.getZ() + random.nextDouble();
 			level.addParticle(ParticleTypes.ENCHANT, x, y, z, (random.nextDouble() - 0.5) * 0.2, 0.05, (random.nextDouble() - 0.5) * 0.2);
+		}
+	}
+
+	/** The arrival sound, as a post-teleport step. */
+	public static final net.minecraft.world.level.portal.TeleportTransition.PostTeleportTransition PLAY_ARRIVAL = BeginningPortalBlock::playArrival;
+
+	/** Arriving through a Beginning gate: a beacon's swell, for the traveler alone (vanilla's portal travel sound is sent the same way). */
+	public static void playArrival(net.minecraft.world.entity.Entity entity) {
+		if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+					net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE),
+					net.minecraft.sounds.SoundSource.AMBIENT, player.getX(), player.getY(), player.getZ(),
+					BeginningTuning.GATE_ARRIVE_VOLUME, BeginningTuning.GATE_ARRIVE_PITCH, player.getRandom().nextLong()));
 		}
 	}
 }

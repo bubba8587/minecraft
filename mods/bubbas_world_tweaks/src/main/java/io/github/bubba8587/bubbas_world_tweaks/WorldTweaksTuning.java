@@ -335,6 +335,16 @@ public final class WorldTweaksTuning {
 	public static final int GLIMMER_STAGE_TICKS = 15;
 	/** Radius around the owner to search for open dark settle spots, and re-follow threshold. */
 	public static final int GLIMMER_SEARCH_RADIUS = 6;
+	/** Ticks between an owned Glimmer's chirps, at least (vanilla's Allay: 80, a chirp every few seconds). */
+	public static final int GLIMMER_AMBIENT_INTERVAL_TICKS = 400;
+	/** Its sounds' volume (vanilla mobs: 1.0). */
+	public static final float GLIMMER_SOUND_VOLUME = 0.5F;
+	/** A wild Glimmer rests on a spot 30 to 60 s, then drifts to another. */
+	public static final int WILD_GLIMMER_REST_MIN_TICKS = 600;
+	public static final int WILD_GLIMMER_REST_MAX_TICKS = 1200;
+	/** How far from its home a drifting wild Glimmer looks (blocks). */
+	public static final double WILD_GLIMMER_WANDER_MIN = 3.0;
+	public static final double WILD_GLIMMER_WANDER_MAX = 8.0;
 	public static final double GLIMMER_REFOLLOW_DISTANCE = 12.0;
 	/** No Glimmer picks a spot within this of another Glimmer's (blocks). */
 	public static final double GLIMMER_SPOT_SPACING = 4.0;
