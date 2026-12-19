@@ -24,7 +24,7 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 
 ### Summoning a Beginning Gate
 
-- Using the totem (right-click, not sneaking) in any linked dimension opens a temporary 3×3 pure-white **Beginning Portal** in open air just in front of the player for 30 seconds, and starts a 30-second cooldown sweep. It needs most of that 3×3 clear.
+- Sneaking and right-clicking into open air with the totem, in any linked dimension, opens a temporary 3×3 pure-white **Beginning Portal** in open air just in front of the player for 30 seconds, and starts a 30-second cooldown sweep. It needs most of that 3×3 clear.
 - Stepping into the summoned portal records a return spot for that player alone; stepping back out of that dimension's gate in [[The Beginning]] returns them to where the portal was opened. Each player keeps their own way home.
 
 ### Passive rescue
