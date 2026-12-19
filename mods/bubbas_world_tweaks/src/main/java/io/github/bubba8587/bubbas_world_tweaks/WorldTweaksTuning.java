@@ -343,8 +343,7 @@ public final class WorldTweaksTuning {
 	public static final int WILD_GLIMMER_REST_MIN_TICKS = 600;
 	public static final int WILD_GLIMMER_REST_MAX_TICKS = 1200;
 	/** How far from its home a drifting wild Glimmer looks (blocks). */
-	public static final double WILD_GLIMMER_WANDER_MIN = 3.0;
-	public static final double WILD_GLIMMER_WANDER_MAX = 8.0;
+	public static final double WILD_GLIMMER_WANDER = 8.0;
 	public static final double GLIMMER_REFOLLOW_DISTANCE = 12.0;
 	/** No Glimmer picks a spot within this of another Glimmer's (blocks). */
 	public static final double GLIMMER_SPOT_SPACING = 4.0;

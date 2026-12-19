@@ -363,13 +363,11 @@ public class GlimmerEntity extends PathfinderMob {
 		return true;
 	}
 
-	/** Picks where a wild Glimmer looks next: a random spot round its home. */
+	/** Picks where a wild Glimmer looks next: a random spot within reach of its home (vanilla's random position, kept to the home radius). */
 	private void drift() {
 		BlockPos home = this.wildHome != null ? this.wildHome : this.blockPosition();
-		double angle = this.random.nextDouble() * Math.PI * 2.0;
-		double reach = WorldTweaksTuning.WILD_GLIMMER_WANDER_MIN
-				+ this.random.nextDouble() * (WorldTweaksTuning.WILD_GLIMMER_WANDER_MAX - WorldTweaksTuning.WILD_GLIMMER_WANDER_MIN);
-		this.wanderOrigin = Vec3.atCenterOf(home).add(Math.cos(angle) * reach, 0.0, Math.sin(angle) * reach);
+		this.setHomeTo(home, (int) WorldTweaksTuning.WILD_GLIMMER_WANDER);
+		this.wanderOrigin = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPos(this, (int) WorldTweaksTuning.WILD_GLIMMER_WANDER, 3);
 	}
 
 	private void tickFollowing(ServerLevel server, @Nullable Player owner) {
