@@ -10,7 +10,6 @@ import io.github.bubba8587.bubbas_totems_artifacts.registry.ModItems;
 import io.github.bubba8587.bubbas_totems_artifacts.statue.StatueTotemItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -41,6 +40,12 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 	}
 
 	// Unending charge on vanilla's item bar (UnendingCharge)
+	/** Never inside a shulker box or bundle, where it could be lost or carried past its rules (vanilla's rule for shulker boxes). */
+	@Override
+	public boolean canFitInsideContainerItems() {
+		return false;
+	}
+
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
 		return UnendingCharge.get(stack) > 0;
@@ -206,37 +211,54 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 				|| !(item.level() instanceof ServerLevel from)) {
 			return false;
 		}
-		if (BeginningSanctuary.level(from.getServer()) == null) {
+		if (!sendHome(from.getServer(), item.getItem().copy())) {
 			return false;
 		}
-		ItemStack stack = item.getItem().copy();
 		item.discard();
-		sendHome(from.getServer(), stack);
 		return true;
 	}
 
 	/** The holder died: every Totem of Unending they carried goes home, whatever keeps their inventory (keepInventory, a Totem of Keeping). */
 	public static void homeOnDeath(ServerPlayer player) {
+		var server = player.level().getServer();
 		var inventory = player.getInventory();
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
-			ItemStack stack = inventory.getItem(i);
-			if (stack.is(ModItems.TOTEM_OF_UNENDING)) {
+			if (inventory.getItem(i).is(ModItems.TOTEM_OF_UNENDING) && sendHome(server, inventory.getItem(i))) {
 				inventory.setItem(i, ItemStack.EMPTY);
-				sendHome(player.level().getServer(), stack);
 			}
 		}
-		ItemStack carried = player.containerMenu.getCarried();
-		if (carried.is(ModItems.TOTEM_OF_UNENDING)) {
+		if (player.containerMenu.getCarried().is(ModItems.TOTEM_OF_UNENDING) && sendHome(server, player.containerMenu.getCarried())) {
 			player.containerMenu.setCarried(ItemStack.EMPTY);
-			sendHome(player.level().getServer(), carried);
+		}
+		// The menus' own slots (crafting grids, anvil, smithing table, grindstone...) drop at the death spot on respawn
+		for (var menu : player.containerMenu == player.inventoryMenu ? java.util.List.of(player.inventoryMenu)
+				: java.util.List.of(player.inventoryMenu, player.containerMenu)) {
+			if (!workbench(menu)) {
+				continue;
+			}
+			for (var slot : menu.slots) {
+				if (slot.getItem().is(ModItems.TOTEM_OF_UNENDING) && !(slot.container instanceof net.minecraft.world.entity.player.Inventory)
+						&& sendHome(server, slot.getItem())) {
+					slot.set(ItemStack.EMPTY);
+				}
+			}
 		}
 	}
 
-	/** Stands {@code stack} on Finality's pedestal, its charge kept (before Finality only a creative copy exists, and it's simply gone). */
-	private static void sendHome(net.minecraft.server.MinecraftServer server, ItemStack stack) {
+	/** A menu whose own slots hand their items back when it closes (crafting, anvil and smithing, grindstone...), not a chest or a mount. */
+	private static boolean workbench(net.minecraft.world.inventory.AbstractContainerMenu menu) {
+		return menu instanceof net.minecraft.world.inventory.InventoryMenu || menu instanceof net.minecraft.world.inventory.CraftingMenu
+				|| menu instanceof net.minecraft.world.inventory.ItemCombinerMenu || menu instanceof net.minecraft.world.inventory.GrindstoneMenu
+				|| menu instanceof net.minecraft.world.inventory.StonecutterMenu || menu instanceof net.minecraft.world.inventory.LoomMenu
+				|| menu instanceof net.minecraft.world.inventory.CartographyTableMenu || menu instanceof net.minecraft.world.inventory.EnchantmentMenu
+				|| menu instanceof net.minecraft.world.inventory.BeaconMenu;
+	}
+
+	/** Stands {@code stack} on Finality's pedestal, its charge kept (false before Finality, when only a creative copy can exist: it stays where it is). */
+	private static boolean sendHome(net.minecraft.server.MinecraftServer server, ItemStack stack) {
 		ServerLevel beginning = BeginningSanctuary.level(server);
 		if (beginning == null || !BeginningState.get(server).isFinalityUnlocked()) {
-			return;
+			return false;
 		}
 		BlockPos pedestal = BeginningSanctuaryBuilder.FINALITY_STATUE;
 		beginning.setBlock(pedestal, io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock.stateFor(
@@ -244,6 +266,7 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 				.setValue(io.github.bubba8587.bubbas_totems_artifacts.statue.TotemStatueBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
 		io.github.bubba8587.bubbas_totems_artifacts.statue.StatueStacks.put(beginning, pedestal, stack);
 		beginning.sendParticles(UnendingParticles.GLINT, pedestal.getX() + 0.5, pedestal.getY() + 0.8, pedestal.getZ() + 0.5, 24, 0.35, 0.45, 0.35, 0.04);
+		return true;
 	}
 
 	/** Ticks until a player's Totem of Unending can save them again (0 when ready). */

@@ -51,7 +51,7 @@ public final class LootGrabbing {
 	}
 
 	private static boolean grabNearest(ServerLevel level, Mob mob, double range, Predicate<ItemStack> wanted) {
-		BlockPos display = LootDisplays.findNearest(level, mob.position(), range, d -> wanted.test(d.getItem()));
+		BlockPos display = LootDisplays.findNearest(level, mob.position(), range, d -> wanted.test(d.getItem()) && !d.getItem().is(ModTags.NEVER_PICKED_UP));
 		if (display != null) {
 			return takeDisplay(level, mob, display);
 		}
@@ -63,7 +63,7 @@ public final class LootGrabbing {
 	static @Nullable ItemEntity nearestItem(ServerLevel level, Mob mob, double range, Predicate<ItemStack> wanted, @Nullable ItemEntity skip) {
 		double rangeSqr = range * range;
 		Optional<ItemEntity> found = level.getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(range),
-				item -> item != skip && item.isAlive() && !item.getItem().isEmpty() && item.distanceToSqr(mob) <= rangeSqr && wanted.test(item.getItem()))
+				item -> item != skip && item.isAlive() && !item.getItem().isEmpty() && !item.getItem().is(ModTags.NEVER_PICKED_UP) && item.distanceToSqr(mob) <= rangeSqr && wanted.test(item.getItem()))
 				.stream().min(Comparator.comparingDouble(item -> item.distanceToSqr(mob)));
 		return found.orElse(null);
 	}
@@ -107,6 +107,7 @@ public final class LootGrabbing {
 	public static void equip(Mob mob, ItemStack stack) {
 		mob.setItemSlot(EquipmentSlot.MAINHAND, stack);
 		mob.setGuaranteedDrop(EquipmentSlot.MAINHAND);
+		mob.setPersistenceRequired();
 	}
 
 	/** A mob that takes grabbed loot into its hand on its next tick rather than mid-goal. */

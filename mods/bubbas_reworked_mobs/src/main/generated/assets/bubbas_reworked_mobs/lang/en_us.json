@@ -180,6 +180,7 @@
   "tag.damage_type.bubbas_reworked_mobs.bypasses_totems": "Bypasses Totems",
   "tag.item.bubbas_reworked_mobs.enchantable.soulguard": "Soulguard Enchantable",
   "tag.item.bubbas_reworked_mobs.hurts_slimes": "Weapons That Hurt Slimes",
+  "tag.item.bubbas_reworked_mobs.never_picked_up": "Items No Mob Picks Up",
   "tag.item.bubbas_reworked_mobs.preferred_on_wake": "Weapons Woken Undead Prefer",
   "tag.item.bubbas_reworked_mobs.sleeper_harvest_tools": "Sleeper Harvest Tools"
 }

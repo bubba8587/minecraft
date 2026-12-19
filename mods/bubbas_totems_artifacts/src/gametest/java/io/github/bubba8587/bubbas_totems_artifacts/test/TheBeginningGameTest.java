@@ -755,6 +755,78 @@ public class TheBeginningGameTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Bugs (second review): projectiles broke chorus flowers and dripstone in The Beginning; hatched chickens, endermites
+	 * and boats appeared there; the Totem of Unending fit in shulker boxes and bundles, mobs carried it off, a /give
+	 * display copy made a second one, and one left in a crafting grid dropped at death.
+	 */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 60)
+	public void nothingSlipsPastTheBeginningOrTheTotemsRules(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerLevel beginning = BeginningSanctuary.level(level.getServer());
+		helper.assertTrue(beginning != null, MISSING);
+		BeginningSanctuary.ensureReady(beginning);
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		BlockPos spawn = BeginningSanctuaryBuilder.PLAZA_SPAWN;
+		player.teleportTo(beginning, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, java.util.Set.of(), 0.0F, 0.0F, false);
+		var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(beginning, player, new ItemStack(Items.ARROW), null);
+		helper.assertFalse(arrow.ownerCanBreakBlock(beginning, new net.minecraft.world.level.block.state.pattern.BlockInWorld(beginning, spawn.below(), false)),
+				"a survival player's arrow could break blocks in The Beginning");
+		var chicken = EntityTypes.CHICKEN.create(beginning, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+		helper.assertFalse(beginning.addFreshEntity(chicken), "a chicken was spawned in The Beginning");
+		var boat = EntityTypes.BIRCH_BOAT.create(beginning, net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE);
+		helper.assertFalse(beginning.addFreshEntity(boat), "a boat was placed in The Beginning");
+		var zombieOutside = EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		helper.assertFalse(io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningUntouchable.refusesSpawn(level, zombieOutside),
+				"spawns are refused outside The Beginning");
+
+		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_UNENDING);
+		helper.assertFalse(totem.getItem().canFitInsideContainerItems(), "the totem fits in containers");
+		var box = new net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity(helper.absolutePos(new BlockPos(1, 1, 1)),
+				Blocks.SHULKER_BOX.defaultBlockState());
+		helper.assertFalse(box.canPlaceItemThroughFace(0, totem, net.minecraft.core.Direction.UP), "a hopper can push the totem into a shulker box");
+		helper.assertTrue(totem.is(io.github.bubba8587.bubbas_reworked_mobs.registry.ModTags.NEVER_PICKED_UP), "mobs may pick the totem up");
+
+		BlockPos pedestal = BeginningSanctuaryBuilder.FINALITY_STATUE;
+		var state = BeginningState.get(level.getServer());
+		boolean wasFinality = state.isFinalityUnlocked();
+		state.unlockFinality();
+		BlockState wasOnPedestal = beginning.getBlockState(pedestal);
+		beginning.setBlock(pedestal, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		io.github.bubba8587.shared.test.TestCleanup.whenDone(helper, () -> {
+			beginning.setBlock(pedestal, wasOnPedestal, Block.UPDATE_ALL);
+			if (!wasFinality) {
+				state.lockFinality();
+			}
+		});
+		// A /give display copy is left alone
+		BlockPos at = helper.absolutePos(new BlockPos(5, 2, 5));
+		ItemEntity fake = new ItemEntity(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		fake.makeFakeItem();
+		level.addFreshEntity(fake);
+		fake.tick();
+		helper.assertTrue(beginning.getBlockState(pedestal).isAir(), "a /give display copy went to the pedestal");
+		fake.discard();
+		// A zombie able to pick up loot leaves a dropped totem where it lies
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 1, 3));
+		zombie.setCanPickUpLoot(true);
+		ItemEntity dropped = new ItemEntity(level, zombie.getX(), zombie.getY(), zombie.getZ(), new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		level.addFreshEntity(dropped);
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(!dropped.isRemoved() && zombie.getMainHandItem().isEmpty(), "the zombie picked the totem up");
+			dropped.discard();
+			zombie.discard();
+			// One left in the crafting grid at death goes home
+			ServerPlayer holder = TestSupport.survivalPlayer(helper);
+			holder.inventoryMenu.getCraftSlots().setItem(0, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+			holder.die(level.damageSources().generic());
+			helper.assertTrue(holder.inventoryMenu.getCraftSlots().getItem(0).isEmpty(), "the totem stayed in the crafting grid");
+			helper.assertTrue(beginning.getBlockState(pedestal).is(ModBlocks.TOTEM_STATUE), "the totem in the crafting grid didn't go home");
+			StatueStacks.take(beginning, pedestal);
+			helper.succeed();
+		});
+	}
+
 	/** Bug: a weeping vine tip grew and healed in a loop. Nothing in the sanctuary grows, spreads or decays on random ticks. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 20)
 	public void sanctuaryNeverChangesOnRandomTicks(GameTestHelper helper) {

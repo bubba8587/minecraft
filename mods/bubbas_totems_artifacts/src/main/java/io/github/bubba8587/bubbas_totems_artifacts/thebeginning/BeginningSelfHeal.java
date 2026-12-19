@@ -109,9 +109,4 @@ public final class BeginningSelfHeal {
 		}
 		PENDING_RESTORE.clear();
 	}
-
-	/** Whether {@code pos} is waiting to heal. */
-	public static boolean isPending(BlockPos pos) {
-		return PENDING_RESTORE.containsKey(pos);
-	}
 }

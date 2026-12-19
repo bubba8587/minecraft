@@ -112,6 +112,8 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 					.add(key(Items.BOW), key(Items.CROSSBOW), key(Items.TRIDENT), key(Items.MACE));
 			// Magic weapons that hurt slimes plain: empty here, other Bubba's mods add theirs
 			builder(ModTags.HURTS_SLIMES);
+			// Items no mob picks up: empty here, other Bubba's mods add theirs
+			builder(ModTags.NEVER_PICKED_UP);
 		}
 
 		private static ResourceKey<Item> key(Item item) {
@@ -264,6 +266,7 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 			builder.add("tag.item.bubbas_reworked_mobs.sleeper_harvest_tools", "Sleeper Harvest Tools");
 			builder.add("tag.item.bubbas_reworked_mobs.preferred_on_wake", "Weapons Woken Undead Prefer");
 			builder.add("tag.item.bubbas_reworked_mobs.hurts_slimes", "Weapons That Hurt Slimes");
+			builder.add("tag.item.bubbas_reworked_mobs.never_picked_up", "Items No Mob Picks Up");
 			// Wither Captain (specs/wither-captain.md)
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.captain.Captains.WITHER_CAPTAIN, "Wither Captain");
 			builder.add(io.github.bubba8587.bubbas_reworked_mobs.captain.Captains.SOULFIRE_BLAZE, "Soulfire Blaze");

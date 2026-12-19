@@ -50,7 +50,7 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 
 ### The first Totem of Unending
 
-- The totem waiting on Finality Island has an empty bar. Taking it calls the player's own Echo, right in front of them, facing them. It only comes on Finality Island: being saved by the totem and landing on the plaza never calls it. It stands and watches. Staring doesn't make this one vanish.
+- The first time the totem is taken from Finality Island its bar is empty. Taking it calls the player's own Echo, right in front of them, facing them. It only comes on Finality Island: being saved by the totem and landing on the plaza never calls it. It stands and watches. Staring doesn't make this one vanish.
 - Once the player moves more than 6 blocks from where they stood, or hits it, or 2 minutes pass, it attacks.
 - In [[The Beginning]] it never gives up: falling off and being blinked back to the plaza doesn't shake it, it steps back in behind you (or beside you, if there's no room behind) and fights on until it is slain or you leave The Beginning. It never vanishes.
 - Slain by a player, this Finality Echo gives the **[[Echo Gear|Echo Upgrade]]** smithing template straight into the player's inventory (once per world; with a full inventory it lands at their feet and never despawns) and earns **Face Yourself**. If you die, log out, or leave before beating it, it waits for you again next time you return to The Beginning with the totem.
@@ -69,12 +69,11 @@ The **Totem of Unending** is an endgame artifact earned by completing Finality i
 - If the bar can't cover the whole cost, nothing is spent and the block is used up as normal.
 - Only the block is copied, never what's inside it: placing a full shulker box leaves an empty one in your hand.
 - While the totem has charge, right-clicking with it while holding a block in your other hand places the block instead of opening a gate.
-- The charge stays on the totem, wherever it goes. It isn't spent in creative mode or in [[The Beginning]] (blocks placed there come back to you anyway).
+- The charge stays on the totem, wherever it goes. It isn't spent in creative mode, and nothing can be placed in [[The Beginning]] anyway.
 
 ### Never lost
 
-- There is only one in each world, and it always comes back. If a dropped one would be destroyed (lava, fire, cactus, lightning, an explosion), falls into the void, or sits long enough to despawn, it reappears on its pedestal on Finality Island with its charge. The same happens when its holder dies, even with keepInventory or a Totem of Keeping: in multiplayer, killing the holder puts it back up for grabs. Blowing up its statue always drops it.
-- If it falls out of the world, it stands again on its pedestal on Finality Island, charge and all.
+- There is only one in each world, and it always comes back. It can't go in a shulker box or bundle, and no mob picks it up. If a dropped one would be destroyed (lava, fire, cactus, lightning, an explosion), falls into the void, or sits long enough to despawn, it reappears on its pedestal on Finality Island with its charge. The same happens when its holder dies, even with keepInventory or a Totem of Keeping: in multiplayer, killing the holder puts it back up for grabs. Blowing up its statue always drops it.
 - Set down as a statue and picked back up, it keeps its charge and name.
 
 ## See also

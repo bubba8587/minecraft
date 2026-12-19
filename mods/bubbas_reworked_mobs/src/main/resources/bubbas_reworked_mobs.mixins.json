@@ -39,6 +39,7 @@
 		"MobAmbientSoundInvoker",
 		"MobDeactivatedMixin",
 		"MobGoalsAccessor",
+		"MobNeverPicksUpMixin",
 		"MobFinalizeSpawnMixin",
 		"MobPersistenceAccessor",
 		"NaturalSpawnerCaptainMixin",

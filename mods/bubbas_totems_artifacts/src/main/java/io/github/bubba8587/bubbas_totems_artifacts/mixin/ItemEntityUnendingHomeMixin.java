@@ -19,7 +19,9 @@ abstract class ItemEntityUnendingHomeMixin {
 	@Inject(method = "tick", at = @At("HEAD"), cancellable = true)
 	private void bta$unendingGoesHome(CallbackInfo ci) {
 		ItemEntity self = (ItemEntity) (Object) this;
-		if (self.level().isClientSide() || !self.getItem().is(ModItems.TOTEM_OF_UNENDING)) {
+		// A display-only copy (vanilla's /give makes one, never picked up) isn't the totem
+		if (self.level().isClientSide() || !self.getItem().is(ModItems.TOTEM_OF_UNENDING)
+				|| ((ItemEntityAccessor) self).bta$pickupDelay() == Short.MAX_VALUE) {
 			return;
 		}
 		if (this.age >= TotemOfUnendingItem.DROPPED_LIFETIME - 1 && TotemOfUnendingItem.returnHome(self)) {
@@ -31,7 +33,13 @@ abstract class ItemEntityUnendingHomeMixin {
 	private void bta$unendingIsNeverDestroyed(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float damage,
 			org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
 		ItemEntity self = (ItemEntity) (Object) this;
-		if (self.getItem().is(ModItems.TOTEM_OF_UNENDING) && TotemOfUnendingItem.returnHome(self)) {
+		// Only damage that would really destroy it: vanilla's own refusals first
+		if (!self.getItem().is(ModItems.TOTEM_OF_UNENDING) || self.isRemoved() || self.isInvulnerable()
+				&& !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && !source.isCreativePlayer()
+				|| !level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING) && source.getEntity() instanceof net.minecraft.world.entity.Mob) {
+			return;
+		}
+		if (TotemOfUnendingItem.returnHome(self)) {
 			cir.setReturnValue(false);
 		}
 	}

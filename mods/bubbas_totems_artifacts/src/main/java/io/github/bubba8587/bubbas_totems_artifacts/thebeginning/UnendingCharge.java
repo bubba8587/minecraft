@@ -94,7 +94,7 @@ public final class UnendingCharge {
 	public static final TagKey<Item> UNIQUE = tag("unending_cost_unique");
 	/** Item components that hold contents: a copy paid with charge comes back without them. */
 	private static final List<DataComponentType<?>> CONTENTS = List.of(DataComponents.CONTAINER, DataComponents.CONTAINER_LOOT,
-			DataComponents.BUNDLE_CONTENTS, DataComponents.BEES, DataComponents.BLOCK_ENTITY_DATA);
+			DataComponents.BUNDLE_CONTENTS, DataComponents.BEES, DataComponents.BLOCK_ENTITY_DATA, DataComponents.BLOCK_STATE);
 
 	private static TagKey<Item> tag(String name) {
 		return TagKey.create(Registries.ITEM, io.github.bubba8587.bubbas_totems_artifacts.BubbasTotemsArtifacts.id(name));
@@ -126,8 +126,8 @@ public final class UnendingCharge {
 
 	/** A block about to be used up by placing: paid with charge when the totem holds its whole cost, contents left off; the charge spent, or 0. */
 	public static int spendInsteadOfBlock(@Nullable Player player, InteractionHand placingHand, ItemStack placed) {
-		// Creative needs none; in The Beginning placed blocks heal back to the placer, so they cost nothing there anyway
-		if (player == null || player.hasInfiniteMaterials() || BeginningTuning.isBeginning(player.level())) {
+		// Creative needs none
+		if (player == null || player.hasInfiniteMaterials()) {
 			return 0;
 		}
 		ItemStack totem = chargedTotemBeside(player, placingHand);

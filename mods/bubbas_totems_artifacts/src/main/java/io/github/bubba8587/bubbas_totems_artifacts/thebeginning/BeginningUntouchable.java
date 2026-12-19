@@ -11,7 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The Beginning can't be changed by a player outside creative, as in Adventure mode (vanilla's own checks:
- * mixin/PlayerBeginningUntouchableMixin, ItemStackBeginningUntouchableMixin). Only totem statues go on and off.
+ * mixin/PlayerBeginningUntouchableMixin, ItemStackBeginningUntouchableMixin, ProjectileBeginningUntouchableMixin). Only totem
+ * statues go on and off, and nothing spawns but its own (ServerLevelBeginningSpawnMixin).
  */
 public final class BeginningUntouchable {
 	private BeginningUntouchable() {
@@ -30,5 +31,17 @@ public final class BeginningUntouchable {
 	/** Whether a held player may still use {@code stack} on a block: a totem, to set its statue on its plinth. */
 	public static boolean mayUseOnBlocks(ItemStack stack) {
 		return TotemType.forItem(stack.getItem()) != null;
+	}
+
+	/** Whether {@code entity} may not appear in {@code level}: in The Beginning, any mob but an Echo or a Glimmer, and any boat or minecart. */
+	public static boolean refusesSpawn(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Entity entity) {
+		if (!BeginningTuning.isBeginning(level)) {
+			return false;
+		}
+		if (entity instanceof net.minecraft.world.entity.vehicle.VehicleEntity) {
+			return true;
+		}
+		return entity instanceof net.minecraft.world.entity.Mob && !(entity instanceof EchoEntity)
+				&& entity.getType() != io.github.bubba8587.bubbas_world_tweaks.glimmer.Glimmers.GLIMMER;
 	}
 }

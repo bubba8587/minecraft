@@ -249,12 +249,12 @@ public final class CampSite {
 		return HauntedCampRules.quieted(quiet, haunted);
 	}
 
-	/** Whether it has turned haunted. */
 	/** Whether its boss has been slain (or lost) at least once. */
 	public boolean bossSlain() {
 		return bossSlain;
 	}
 
+	/** Whether it has turned haunted. */
 	public boolean haunted() {
 		return haunted;
 	}
