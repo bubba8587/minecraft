@@ -6,10 +6,15 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import io.github.bubba8587.bubbas_field_guide.BubbasFieldGuideTuning;
+import io.github.bubba8587.bubbas_field_guide.book.PageFit;
 import io.github.bubba8587.bubbas_field_guide.book.PageIndex;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
@@ -33,7 +38,7 @@ public class FieldGuideScreen extends Screen {
 	private static final int ARROW_H = 17;
 	/** Space (GUI pixels) between the arrows and the page numbers between them. */
 	private static final int ARROW_SPREAD = 34;
-	private static final int LABEL_COLOUR = 0xFFE0E0E0;
+	private static final int LABEL_COLOR = 0xFFE0E0E0;
 	private static @Nullable PageIndex index;
 	/** The left page of the spread last read, kept while the game runs. */
 	private static int lastLeft = -1;
@@ -43,7 +48,7 @@ public class FieldGuideScreen extends Screen {
 	private final List<Integer> spreads;
 	private final Set<Identifier> loaded = new HashSet<>();
 	private int at;
-	private Layout layout = new Layout(1.0F, 0, 0, 0, 0, 1);
+	private PageFit layout = PageFit.of(1, 1, 1, 1, 1);
 	private @Nullable ImageButton back;
 	private @Nullable ImageButton forward;
 
@@ -64,23 +69,9 @@ public class FieldGuideScreen extends Screen {
 		return index;
 	}
 
-	/** Where the spread goes, in screen pixels: {@code scale} art pixels to one screen pixel, whole numbers when it fits. */
-	record Layout(float scale, int pageW, int pageH, int left, int top, int guiScale) {
-		static Layout of(int screenW, int screenH, int guiScale, int artW, int artH) {
-			int availW = screenW - 2 * BubbasFieldGuideTuning.SIDE_MARGIN * guiScale;
-			int availH = screenH - (BubbasFieldGuideTuning.HEADER + BubbasFieldGuideTuning.FOOTER) * guiScale;
-			float fit = Math.min(availW / (2.0F * artW), availH / (float) artH);
-			float scale = fit >= 1.0F ? (float) Math.floor(fit) : Math.max(fit, BubbasFieldGuideTuning.MIN_SCALE);
-			int w = Math.round(artW * scale);
-			int h = Math.round(artH * scale);
-			int top = BubbasFieldGuideTuning.HEADER * guiScale + Math.max(0, (availH - h) / 2);
-			return new Layout(scale, w, h, (screenW - 2 * w) / 2, top, guiScale);
-		}
-
-		/** The spread's bottom edge in GUI pixels. */
-		int bottomGui() {
-			return Math.ceilDiv(this.top + this.pageH, this.guiScale);
-		}
+	/** Where the spread is drawn at the current window size. */
+	public PageFit fit() {
+		return this.layout;
 	}
 
 	/** Left page number of the spread shown. */
@@ -91,9 +82,10 @@ public class FieldGuideScreen extends Screen {
 	@Override
 	protected void init() {
 		var window = this.minecraft.getWindow();
-		this.layout = Layout.of(window.getWidth(), window.getHeight(), Math.max(1, window.getGuiScale()), this.book.pageWidth(),
+		this.layout = PageFit.of(window.getWidth(), window.getHeight(), Math.max(1, window.getGuiScale()), this.book.pageWidth(),
 				this.book.pageHeight());
-		int y = this.layout.bottomGui() + (BubbasFieldGuideTuning.FOOTER - ARROW_H) / 2;
+		NewPages.markSeen(this.minecraft);
+		int y = this.layout.bottomGui() + (this.layout.footerGui() - ARROW_H) / 2;
 		int cx = this.width / 2;
 		this.back = this.addRenderableWidget(new ImageButton(cx - ARROW_SPREAD - ARROW_W, y, ARROW_W, ARROW_H, BACKWARD, b -> this.turn(-1),
 				Component.translatable("gui.bubbas_field_guide.back")));
@@ -167,8 +159,8 @@ public class FieldGuideScreen extends Screen {
 		this.page(graphics, left + 1, this.layout.left() + this.layout.pageW(), done);
 		graphics.pose().popMatrix();
 		String label = left + "  \u2013  " + (left + 1);
-		int y = this.layout.bottomGui() + (BubbasFieldGuideTuning.FOOTER - this.font.lineHeight) / 2 + 1;
-		graphics.text(this.font, label, (this.width - this.font.width(label)) / 2, y, LABEL_COLOUR, true);
+		int y = this.layout.bottomGui() + (this.layout.footerGui() - this.font.lineHeight) / 2 + 1;
+		graphics.text(this.font, label, (this.width - this.font.width(label)) / 2, y, LABEL_COLOR, true);
 		super.extractRenderState(graphics);
 	}
 
@@ -180,8 +172,11 @@ public class FieldGuideScreen extends Screen {
 		int h = this.layout.pageH();
 		if (page != null && page.unlock().unlocked(done)) {
 			this.load(page.texture());
-			graphics.blit(GuiPipeline.TEXTURED, page.texture(), x, y, 0.0F, 0.0F, w, h, this.book.pageWidth(), this.book.pageHeight(),
-					this.book.pageWidth(), this.book.pageHeight());
+			GpuTextureView view = this.minecraft.getTextureManager().getTexture(page.texture()).textureView();
+			FilterMode grow = this.layout.crisp() ? FilterMode.NEAREST : FilterMode.LINEAR;
+			GpuSampler sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
+					FilterMode.LINEAR, grow, true);
+			graphics.blit(view, sampler, x, y, x + w, y + h, 0.0F, 1.0F, 0.0F, 1.0F);
 			return;
 		}
 		graphics.fill(x, y, x + w, y + h, this.book.lockedPaper());
@@ -203,6 +198,7 @@ public class FieldGuideScreen extends Screen {
 
 	@Override
 	public void removed() {
+		NewPages.markSeen(this.minecraft);
 		TextureManager textures = this.minecraft.getTextureManager();
 		this.loaded.forEach(textures::release);
 		this.loaded.clear();

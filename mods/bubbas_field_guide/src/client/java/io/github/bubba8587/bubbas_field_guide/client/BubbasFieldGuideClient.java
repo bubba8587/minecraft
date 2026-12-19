@@ -8,6 +8,7 @@ public class BubbasFieldGuideClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		OpenKey.register();
+		NewPages.register();
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (screen instanceof PauseScreen pause && pause.showsPauseMenu()) {
 				PauseButton.add(pause);

@@ -29,8 +29,6 @@ Each with the default that stands until the owner says otherwise.
 ### Bubba's Wanderings
 
 ### Bubba's Field Guide (owner, 2026-12-18: held for one Field Guide batch, it's token-heavy)
-- **Page fit:** at 2560x1440 on Auto GUI scale (4) the header and footer leave 1304 px for 1312 px pages, so they draw at 0.994 instead of 1:1 (trim 2 GUI px of chrome, or snap to 1:1 within 16 px); at 3840x2160 the fit is about 1.49 but the scale floors to 1.0, so the book fills only 53% of the width (`specs/field-guide-mod.md`).
-- **New-page cue:** silent page unlocks (13 hidden advancements) show nothing; an unread-page pip on the pause menu's book button, plus a soft page sound the first time a page unlocks.
 - **p. 3 row** in `specs/field-guide.md` still says "finding the Beginning or the End" beside "Opened by: always".
 
 ### Test world

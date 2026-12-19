@@ -30,11 +30,13 @@ side: client and server
 - It opens where you last left it. Escape closes it and goes back to where you opened it from (the pause menu or the game); the B key closes it too.
 - Pages point to each other by page number. A thing half shown on one page often makes sense only once you find another, so it pays to flip back.
 - In singleplayer the game is paused while the guide is open; a page earned in play shows the next time you open it.
+- The pages fill the screen as far as they can: on a 2560 x 1440 screen they show at their own size, pixel for pixel; smaller screens shrink them and larger ones enlarge them.
 
 ## Finding pages
 
 - Pages come from meeting things in the world: entering a crypt yard, finding a relic map shred, hearing a sleeper groan, building a golem, catching something in lava, and so on.
-- Many of them come with an advancement you'd earn anyway; the rest are earned quietly, with no message.
+- Many of them come with an advancement you'd earn anyway; the rest come with no message, only a soft page-turn sound.
+- When a page has appeared since you last opened the guide, the book button on the pause menu shows a small red dot until you open it. Each world and server keeps its own.
 - The Hidden Secrets pages fill in as you find the world's secrets: one secret for the first page, five for the second.
 - The last chapter's pages come last.
 
@@ -45,7 +47,7 @@ side: client and server
 
 ## Textures
 
-- The button comes in vanilla-style 16x; its 32x version, in the style of Faithful 32x, is in **Bubba's Mods 32x** (see [[Installing Resource Packs]]).
+- The button and its new-page dot come in vanilla-style 16x; its 32x version, in the style of Faithful 32x, is in **Bubba's Mods 32x** (see [[Installing Resource Packs]]).
 - The guide's pages are illustrations and look the same with any resource pack.
 
 ## Compatibility

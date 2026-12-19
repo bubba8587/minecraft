@@ -14,8 +14,14 @@
 ### Pause button
 
 - `client/PauseButton`, added with Fabric API's `ScreenEvents.AFTER_INIT` (no mixin) to vanilla's `PauseScreen` when it shows its menu (not the F3+Esc "paused" view).
-- Placed just left of the Advancements button, vertically centred on it, `BUTTON_GAP` (4, vanilla's pause-menu spacing) away, like the recipe book beside the inventory. The column of vanilla buttons, the icon row under it (friends, players, bugs, feedback) and anything Mod Menu adds to that row stay clear. No Advancements button, no book button.
+- Placed just left of the Advancements button, vertically centered on it, `BUTTON_GAP` (4, vanilla's pause-menu spacing) away, like the recipe book beside the inventory. The column of vanilla buttons, the icon row under it (friends, players, bugs, feedback) and anything Mod Menu adds to that row stay clear. No Advancements button, no book button.
 - An `ImageButton` of the recipe book's size (20 x 18) with tooltip "Field Guide". Sprites `bubbas_field_guide:field_guide/button` and `button_highlighted`: vanilla's `recipe_book/button` (16x) and Faithful 32x's (32x) with the green book turned red (`tools-local/make_button_textures.py`: each green pixel keeps its brightness, saturation x1.45 and value x0.9 at hue 0, so it reads leather red, not salmon). `docs/art-todo.md` has the rows.
+
+### New-page cue
+
+- **Pip:** while any open page hasn't been seen in the book, the pause button shows a small red dot (`field_guide/new_page`, 7 x 7 GUI pixels, `PIP_SIZE`) over its top-right corner, hanging `PIP_OVERHANG` 2 past it; opening the book (and closing it) marks every open page seen. A world whose book was never opened shows it for the always-open pages, pointing new players at the book. Art: agent-drawn in vanilla's notification reds, 16x and its own 32x (`tools-local/make_pip_textures.py`, `docs/art-todo.md`).
+- **Memory** (`client/NewPages`, `book/SeenPages`): client-only, in `config/bubbas_field_guide_seen_pages.json`, per world (singleplayer: the save folder's name) or server (its address); pages are named by subject and side, so a renumbered book keeps them.
+- **Sound:** the first time a page opens in play, vanilla's book page-turn plays once (UI sound, volume `NEW_PAGE_VOLUME` 0.5, half the book's own turn), whatever the screen. A client mixin at the end of `ClientAdvancements.update` compares open pages before and after; a reset update (joining, `/reload`) only notes what's open, so pages you already have stay quiet.
 
 ### Key
 
@@ -26,8 +32,19 @@
 
 - `client/FieldGuideScreen`: the spread (an even page on the left, the odd one after on the right), the page numbers between two arrows under it (vanilla's recipe book page arrows), and the in-world blurred background. Opens at the spread last read this session; closing returns to where it was opened from (the pause menu, or play when opened by the key). A pause screen: a singleplayer game stops under it.
 - **Turning:** the arrows, Left/Right, A/D, Page Up/Page Down, or the mouse wheel; vanilla's page-turn sound. An arrow hides at the first or last spread.
-- **Size:** laid out in screen pixels, not GUI pixels. The spread fills the window less `SIDE_MARGIN` 8, `HEADER` 8 and `FOOTER` 26 GUI pixels; if the page art fits at its own size or more, it is drawn at a whole multiple (1x, 2x...) so every art pixel is a square of screen pixels, crisp; smaller windows draw it shrunk, with mipmaps (`PAGE_MIP_LEVELS` 3) so the halftone doesn't shimmer. The 1024 x 1312 pages show at 1:1 at 2560 x 1440; at 1920 x 1080 they draw at about 0.72 and at 1280 x 720 about 0.5, both smooth (checked 2026-12-18).
-- **A locked page** is the book's own locked look (`tools/posters/book.py` `locked_page`): flat paper `#E2DCCE`, its number in `#969084`, centred, 1/30 of the page tall, 60/2344 of the page up from the bottom. The colours come from `pages.json`.
+- **Size** (`book/PageFit`, unit-tested in `PageFitTest`): laid out in screen pixels, not GUI pixels. Full room is the window less `SIDE_MARGIN` 8, `HEADER` 8 and `FOOTER` 26 GUI pixels; tight room keeps only `TIGHT_FOOTER` 20 (the 17-tall arrows) and no header. If a whole multiple (1x, 2x...) fits in tight room and is at least `CRISP_SHARE` 0.8 of the size that fits in full room, the pages draw at that multiple, every art pixel a square of screen pixels (nearest-neighbor), and the header gives way first, in step with the footer. Otherwise they fit full room smoothly: shrunk with mipmaps (`PAGE_MIP_LEVELS` 3) so the halftone doesn't shimmer, or enlarged with linear filtering (our own sampler on vanilla's `SamplerCache`). The arrows and page numbers center in the room actually left under the spread, at most `FOOTER`.
+
+| Screen | Auto GUI scale | Pages (1024 x 1312) | Spread's share of the width |
+|---|---|---|---|
+| 1280 x 720 | 3 | 0.471, smooth | 75% |
+| 1920 x 1080 | 4 | 0.720, smooth | 77% |
+| 2560 x 1440 | 6 (and 1-5) | **1.0, pixel for pixel** (top 4 px, arrows in 20 GUI px; at scale 4: top 27 px, 25 GUI px) | 80% |
+| 3840 x 2160 | 9 | 1.413, smooth (1x would fill 53%) | 75% |
+| 5120 x 2880 | 12 | 2.0, crisp | 80% |
+| 7680 x 4320 | 18 | 3.0, crisp | 80% |
+
+  Checked in the client part: the 1440p screenshot matches p.2's art pixel for pixel.
+- **A locked page** is the book's own locked look (`tools/posters/book.py` `locked_page`): flat paper `#E2DCCE`, its number in `#969084`, centered, 1/30 of the page tall, 60/2344 of the page up from the bottom. The colors come from `pages.json`.
 - **Page art** loads when first shown and is let go when the book closes (`TextureManager.release`), so the 56 pages never all sit in video memory.
 
 ### Page art
@@ -54,6 +71,8 @@
 
 - **Page art outside `textures/`** (`field_guide/pages/`): they are illustrations at one size, not game textures with a 16x and a 32x twin (`specs/textures.md`); `TextureManager` loads any path.
 - **Mipmapped GUI textures:** vanilla draws GUI textures without mipmaps; the pages register vanilla's own `TextureProviderMipped2d` so they shrink cleanly.
+- **Own sampler for the pages:** vanilla's mipmapped texture magnifies with nearest-neighbor; a smooth enlargement (4K) needs linear, so the pages draw through `SamplerCache` with nearest only at whole multiples.
+- **A client mixin on `ClientAdvancements.update`:** Fabric API has no advancement-update event, and vanilla's one `ClientAdvancements.Listener` belongs to the Advancements screen.
 - **Drawn in screen pixels:** the GUI's pose is scaled by 1/GUI scale while the pages are drawn, so the art lands on whole screen pixels at any GUI scale.
 
 ## Builder's choices
@@ -68,8 +87,5 @@
 - Core (`BubbasFieldGuideCoreGameTest`): every advancement any page names exists on the server; granting Here Lies Nobody opens p.12 and not p.13.
 - Milestone (`UnlockGameTest`, pages looked up by subject): five secrets open the second Hidden Secrets page; `sleeper_stirred`, `sleeper_woken`, `spider_nest_drop`, `boss_piglin_fled` and `wither_captain_seen` open the Sleeping Dead's two pages, Spiders, the Boss Piglin's second and the Wither Captain's first; opening a Fabricator buried chest (a real loot unpack) opens its secrets page and not its first; World Tweaks' `glimmer_made` and `glimmer_lit` open the Glimmer's two pages in turn; `custom_stone_generated` and Sunken Stronghold open the two-fortresses page and not the Glider's; Don't Look Down opens the Glider's and not the fortresses'.
 - Milestone, Reworked Mobs (`BookEventGameTest`, each event from the real moment): a block broken 4 blocks from a sleeper stirs it and a second wakes it, each reaching players 15 blocks away and not 17; the Boss Piglin standing to flee once his roster is gone reaches a player 30 blocks away and not 34; a nest sleeper dropping on a player reaches them and not another player in the room; a Wither Captain is seen from 30 blocks in the open, not from 6 blocks shut in stone nor 34 blocks in the open.
-- Client part `fieldguide`: the pause menu with the button hovered (16x and 32x); the book on pp.2-3; after the crypt yard is granted (in play), pp.12-13 with p.13 locked at 1280 x 720 and 1920 x 1080, and the client's own unlock check agreeing; the key in play opening the book on pp.12-13 (the spread last read) and closing it again.
-
-## Open
-
-- A small mark on the pause button when a new page has unlocked since the book was last opened.
+- Unit: `PageFitTest` (the table above, vanilla's Auto GUI scale, every spread and its arrows on screen and centered), `SeenPagesTest` (a new page is unread until the book opens; each world keeps its own; saves and loads).
+- Client part `fieldguide`: the pause menu with the button hovered and the pip on a fresh world (16x and 32x); the book on pp.2-3 at 1280 x 720, 2560 x 1440 (1.0, crisp) and 3840 x 2160 (1.413); no pip after opening; granting the crypt yard plays one page sound and brings the pip back (16x and 32x); after the crypt yard is granted (in play), pp.12-13 with p.13 locked at 1280 x 720 and 1920 x 1080, and the client's own unlock check agreeing; the key in play opening the book on pp.12-13 (the spread last read) and closing it again.
