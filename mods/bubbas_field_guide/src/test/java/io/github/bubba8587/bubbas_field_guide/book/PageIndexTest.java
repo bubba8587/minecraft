@@ -119,6 +119,34 @@ class PageIndexTest {
 		}
 	}
 
+	@Test
+	void everyPageTabLeadsToABuiltPageOrAKnownMissingOne() {
+		Hotspots spots = Hotspots.load();
+		assertFalse(spots.pages().isEmpty());
+		for (var page : spots.pages().entrySet()) {
+			assertTrue(BOOK.pages().containsKey(page.getKey()), "tabs on p." + page.getKey() + ", which isn't built");
+			for (Hotspots.Spot spot : page.getValue()) {
+				int to = spot.to();
+				assertTrue(BOOK.pages().containsKey(to) || BOOK.spreads().contains(to - to % 2),
+						"p." + page.getKey() + " has a tab to p." + to + ", in no spread of the book");
+				assertTrue(spot.x() >= 0 && spot.y() >= 0 && spot.x() + spot.w() <= BOOK.pageWidth() && spot.y() + spot.h() <= BOOK.pageHeight(),
+						"p." + page.getKey() + " tab to " + to + " is on the page");
+			}
+		}
+		assertEquals(Set.of(4, 8, 10, 12, 14, 16, 20, 22, 32, 36, 42, 44, 46, 54, 58),
+				Set.copyOf(spots.on(BOOK.number("front", false)).stream().filter(s -> s.kind().equals("contents")).map(Hotspots.Spot::to).toList()),
+				"each contents line but the Beginning's (\"??\") goes to its first page");
+	}
+
+	@Test
+	void chaptersCoverEveryPageInOrder() {
+		List<Integer> all = BOOK.chapters().stream().flatMap(c -> c.pages().stream()).toList();
+		assertEquals(List.copyOf(BOOK.pages().keySet()), all);
+		assertEquals(9, BOOK.chapters().size());
+		assertTrue(BOOK.chapters().stream().filter(c -> c.firstOpen(BOOK, NOTHING) >= 0).map(PageIndex.Chapter::name).toList().size() == 2,
+				"with nothing done only the contents and the back pages (the memo) have a page open");
+	}
+
 	private static String read(String path) {
 		try (var in = PageIndex.class.getResourceAsStream(path)) {
 			return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);

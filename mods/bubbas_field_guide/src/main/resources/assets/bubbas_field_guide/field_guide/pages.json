@@ -408,5 +408,127 @@
       "what": "Memo",
       "unlock": ""
     }
+  ],
+  "chapters": [
+    {
+      "chapter": "Front",
+      "tab": "C",
+      "name": "Contents",
+      "pages": [
+        2,
+        3
+      ]
+    },
+    {
+      "chapter": "I. The Wide World",
+      "tab": "I",
+      "name": "I. The Wide World",
+      "pages": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "chapter": "II. Beneath",
+      "tab": "II",
+      "name": "II. Beneath",
+      "pages": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "chapter": "III. The Deep Dark",
+      "tab": "III",
+      "name": "III. The Deep Dark",
+      "pages": [
+        20,
+        21
+      ]
+    },
+    {
+      "chapter": "IV. Helpers",
+      "tab": "IV",
+      "name": "IV. Helpers",
+      "pages": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "chapter": "V. The Nether",
+      "tab": "V",
+      "name": "V. The Nether",
+      "pages": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ]
+    },
+    {
+      "chapter": "VI. Treasures & Tools",
+      "tab": "VI",
+      "name": "VI. Treasures & Tools",
+      "pages": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ]
+    },
+    {
+      "chapter": "VII. The Beginning",
+      "tab": "VII",
+      "name": "VII. The Beginning",
+      "pages": [
+        48,
+        50,
+        51,
+        52,
+        53
+      ]
+    },
+    {
+      "chapter": "Back",
+      "tab": "?",
+      "name": "Secrets, Checklists & Memo",
+      "pages": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    }
   ]
 }

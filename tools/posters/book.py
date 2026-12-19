@@ -6,7 +6,8 @@
     python3 tools/posters/book.py flatplan           the whole book on one sheet: build/posters/book/flatplan.png
     python3 tools/posters/book.py states <subject>   one spread as the reader can meet it: left only, right only, both
     python3 tools/posters/book.py pdf                every built spread in running order: build/posters/book/field_guide.pdf
-    python3 tools/posters/book.py export-mod         every built page into Bubba's Field Guide's resources (specs/field-guide-mod.md)
+    python3 tools/posters/book.py export-mod         every built page, its click targets and the chapters into Bubba's Field Guide (specs/field-guide-mod.md)
+    python3 tools/posters/book.py hotspots           the click targets drawn over the mod's pages: build/posters/book/hotspots.png
 """
 from __future__ import annotations
 
@@ -187,6 +188,89 @@ MOD_INDEX = MOD_RES / "field_guide" / "pages.json"
 # 1024 x 1312: multiples of 16 for mipmaps; the 1836 x 2344 page box at 0.56x, pixel for pixel at 1440p
 MOD_PAGE_SIZE = (1024, 1312)
 MOD_PAGE_COLOURS = 256
+MOD_HOTSPOTS = MOD_RES / "field_guide" / "hotspots.json"
+# The bookmark tabs: (label on the tab, name in its tooltip) per chapter of the running order
+CHAPTER_TABS = {"Front": ("C", "Contents"), "Back": ("?", "Secrets, Checklists & Memo")}
+
+# Every page reference a spread draws, found in its HTML by the browser that rendered it (CSS pixels, before the 2x):
+# an element marked data-goto (the contents' lines), a page tab (a number then the 9 x 12 pointer), an arrow box ending "p.N"
+_HOTSPOT_JS = r"""
+(async () => {
+  await document.fonts.ready;
+  const out = [], seen = new Set();
+  const add = (el, to, kind) => {
+    const r = el.getBoundingClientRect();
+    out.push({x: r.left, y: r.top, w: r.width, h: r.height, to: to, kind: kind});
+    seen.add(el);
+  };
+  document.querySelectorAll('[data-goto]').forEach(el => add(el, +el.dataset.goto, 'contents'));
+  document.querySelectorAll('svg[viewBox="0 0 9 12"]').forEach(svg => {
+    const num = svg.previousElementSibling, box = svg.parentElement;
+    if (num && box && !seen.has(box) && /^\d+$/.test(num.textContent.trim())) add(box, +num.textContent.trim(), 'tab');
+  });
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    const parent = n.parentElement;
+    if (!parent || parent.closest('script,style')) continue;
+    const m = n.textContent.match(/\bp\.\s?(\d+)\s*$/);
+    if (!m) continue;
+    let el = parent;
+    if (el.children.length === 0 && el.textContent.trim() === m[0].trim() && el.parentElement) el = el.parentElement;
+    const r = el.getBoundingClientRect();
+    if (seen.has(el) || r.width > 460 || r.height > 120) continue;
+    add(el, +m[1], 'arrow');
+  }
+  const pre = document.createElement('pre');
+  pre.id = 'bfg-hotspots';
+  pre.textContent = JSON.stringify(out);
+  document.body.appendChild(pre);
+})();
+"""
+
+
+def spread_hotspots(e: Entry) -> tuple[list[dict], list[dict]]:
+    """The click targets on a built spread's left and right page, in the mod's page pixels: each a box and the page it
+    points to. Measured in the spread's own HTML (written beside its PNG by guidekit.render_spread), so they sit on the
+    tabs the art draws."""
+    import html as html_lib
+    import json
+    import math
+    import re
+    import subprocess
+    sys.path.insert(0, str(REPO / "tools" / "posters" / "model3d"))
+    from browser import chrome
+    src = POSTERS / f"{e.out}_poster.html"
+    if not src.exists():
+        raise SystemExit(f"{e.subject}: no {src.relative_to(REPO)} to find its page tabs in (run guides.py {e.subject})")
+    OUT.mkdir(parents=True, exist_ok=True)
+    probe = OUT / f"_hotspots_{e.out}.html"
+    probe.write_text(src.read_text(encoding="utf-8").replace("</body>", f"<script>{_HOTSPOT_JS}</script></body>"), encoding="utf-8")
+    try:
+        dom = subprocess.run([chrome(), "--headless=new", "--no-sandbox", "--disable-gpu-sandbox", "--hide-scrollbars",
+                              "--force-device-scale-factor=2", "--window-size=1920,1240", "--virtual-time-budget=10000",
+                              "--dump-dom", f"file://{probe}"], check=True, capture_output=True, text=True).stdout
+    finally:
+        probe.unlink(missing_ok=True)
+    found = re.search(r'<pre id="bfg-hotspots">(.*?)</pre>', dom, re.S)
+    if not found:
+        raise SystemExit(f"{e.subject}: the browser didn't report its page tabs")
+    sides: tuple[list[dict], list[dict]] = ([], [])
+    sx, sy = MOD_PAGE_SIZE[0] / (LEFT_BOX[2] - LEFT_BOX[0]), MOD_PAGE_SIZE[1] / (LEFT_BOX[3] - LEFT_BOX[1])
+    for h in json.loads(html_lib.unescape(found.group(1))):
+        right = (h["x"] + h["w"] / 2) * 2 >= RIGHT_BOX[0]
+        if right and not e.right_built:
+            continue
+        ox, oy = (RIGHT_BOX if right else LEFT_BOX)[:2]
+        x0 = max(0, math.floor((h["x"] * 2 - ox) * sx))
+        y0 = max(0, math.floor((h["y"] * 2 - oy) * sy))
+        x1 = min(MOD_PAGE_SIZE[0], math.ceil(((h["x"] + h["w"]) * 2 - ox) * sx))
+        y1 = min(MOD_PAGE_SIZE[1], math.ceil(((h["y"] + h["h"]) * 2 - oy) * sy))
+        if x1 - x0 < 4 or y1 - y0 < 4:
+            continue
+        sides[1 if right else 0].append({"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0, "to": h["to"], "kind": h["kind"]})
+    for side in sides:
+        side.sort(key=lambda b: (b["y"], b["x"]))
+    return sides
 
 
 def export_mod(only: set[str] | None = None) -> list[str]:
@@ -211,10 +295,17 @@ def export_mod(only: set[str] | None = None) -> list[str]:
                 old_path = MOD_PAGES / f"p{p['page']:02d}.png"
                 if old_path.exists():
                     existing_by_subject_side[(subj, "left" if k == 0 else "right")] = (p, old_path.read_bytes())
-    pages, written, total = [], [], 0
+    old_spots = {}
+    if only is not None and MOD_HOTSPOTS.exists():
+        old_spots = json.loads(MOD_HOTSPOTS.read_text(encoding="utf-8")).get("pages", {})
+    pages, written, total, spots = [], [], 0, {}
     for e in RUNNING:
         selected = only is None or e.subject in only
         imgs = page_images(e) if selected else (None, None)
+        if imgs[0] is not None:
+            for k, side_spots in enumerate(spread_hotspots(e)):
+                if side_spots:
+                    spots[str(e.pages[k])] = side_spots
         for k, img in enumerate(imgs):
             n = e.pages[k]
             side = "left" if k == 0 else "right"
@@ -223,6 +314,8 @@ def export_mod(only: set[str] | None = None) -> list[str]:
                     prev_entry = existing_by_subject_side.get((e.subject, side))
                     if prev_entry is not None:
                         prev, data = prev_entry
+                        if str(prev["page"]) in old_spots:
+                            spots[str(n)] = old_spots[str(prev["page"])]
                         new_path = MOD_PAGES / f"p{n:02d}.png"
                         if prev["page"] != n or not new_path.exists() or new_path.read_bytes() != data:
                             new_path.write_bytes(data)
@@ -248,13 +341,54 @@ def export_mod(only: set[str] | None = None) -> list[str]:
         if old.name not in keep:
             old.unlink()
             written.append(f"removed {old.name}")
+    built = {p["page"] for p in pages}
+    chapters = []
+    for e in RUNNING:
+        mine = [n for n in e.pages if n in built]
+        if not mine:
+            continue
+        if not chapters or chapters[-1]["chapter"] != e.chapter:
+            tab, name = CHAPTER_TABS.get(e.chapter, (e.chapter.split(".")[0], e.chapter))
+            chapters.append({"chapter": e.chapter, "tab": tab, "name": name, "pages": []})
+        chapters[-1]["pages"].extend(mine)
     index = {"_comment": "Written by python3 tools/posters/book.py export-mod; unlocks live in unlocks.json beside it.",
              "page_size": list(MOD_PAGE_SIZE), "locked": {"paper": "#%02X%02X%02X" % paper, "ink": "#%02X%02X%02X" % ink},
-             "pages": pages}
+             "pages": pages, "chapters": chapters}
     MOD_INDEX.parent.mkdir(parents=True, exist_ok=True)
     MOD_INDEX.write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+    hotspots = {"_comment": "Written by python3 tools/posters/book.py export-mod from each spread's HTML: the page tabs, arrow"
+                            " boxes and contents lines the art draws, in page pixels, and the page each points to.",
+                "page_size": list(MOD_PAGE_SIZE),
+                "pages": {k: spots[k] for k in sorted(spots, key=int)}}
+    MOD_HOTSPOTS.write_text(json.dumps(hotspots, indent=1) + "\n", encoding="utf-8")
     return [f"{len(pages)} pages, {total / 1e6:.1f} MB ({MOD_PAGE_SIZE[0]}x{MOD_PAGE_SIZE[1]}, {MOD_PAGE_COLOURS} colours)",
-            f"written: {', '.join(written) or 'none (all unchanged)'}", str(MOD_INDEX.relative_to(REPO))]
+            f"written: {', '.join(written) or 'none (all unchanged)'}", str(MOD_INDEX.relative_to(REPO)),
+            f"{sum(len(v) for v in spots.values())} click targets on {len(spots)} pages: {MOD_HOTSPOTS.relative_to(REPO)}"]
+
+
+def hotspot_sheet() -> Path:
+    """The mod's exported pages with their click targets outlined and labelled with the page each goes to, to check
+    by eye that every box sits on its tab."""
+    import json
+    from PIL import Image, ImageDraw
+    spots = json.loads(MOD_HOTSPOTS.read_text(encoding="utf-8"))["pages"]
+    tiles = []
+    for n in sorted(spots, key=int):
+        im = Image.open(MOD_PAGES / f"p{int(n):02d}.png").convert("RGB")
+        d = ImageDraw.Draw(im)
+        for b in spots[n]:
+            d.rectangle((b["x"], b["y"], b["x"] + b["w"], b["y"] + b["h"]), outline=(255, 0, 160), width=3)
+            d.text((b["x"], b["y"] - 22), f"->{b['to']}", fill=(255, 0, 160), font_size=20)
+        d.text((10, 10), f"p.{n}", fill=(255, 0, 160), font_size=40)
+        tiles.append(im)
+    cols = 6
+    sheet = Image.new("RGB", (cols * 1024, -(-len(tiles) // cols) * 1312), (24, 22, 28))
+    for i, t in enumerate(tiles):
+        sheet.paste(t, ((i % cols) * 1024, (i // cols) * 1312))
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / "hotspots.png"
+    sheet.save(path)
+    return path
 
 
 def _wrap(text: str, width: int) -> list[str]:
@@ -271,6 +405,9 @@ def _wrap(text: str, width: int) -> list[str]:
 def main() -> int:
     if sys.argv[1:2] == ["flatplan"]:
         print(flatplan())
+        return 0
+    if sys.argv[1:2] == ["hotspots"]:
+        print(hotspot_sheet())
         return 0
     if sys.argv[1:2] == ["pdf"]:
         print(pdf())
