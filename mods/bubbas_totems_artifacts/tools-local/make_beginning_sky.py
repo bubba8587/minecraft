@@ -120,19 +120,82 @@ def smoothstep(a, b, x):
 	return t * t * (3 - 2 * t)
 
 
-def band_density(d):
-	"""How much of the galaxy lies in direction d: 0 in the void, about 1 in the band, more at the core."""
+# The galaxy's light and dust: NASA Goddard SVS "Deep Star Maps 2020" (svs.gsfc.nasa.gov/4851), the Milky Way
+# glow in galactic coordinates rendered from Gaia DR2 (ESA/Gaia/DPAC), Hipparcos-2 and Tycho-2; CREDITS.md.
+# Fetched once into build/refs (gitignored) and cached there as smoothed luminance, one map per size.
+SOURCE_URL = ("https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004800/a004851/"
+		"milkyway_2020_8k_gal.exr")
+SOURCE_DIR = ROOT / "build" / "refs" / "nasa-svs-4851"
+TONE_LO, TONE_HI = 0.0035, 0.07  # source luminance that maps to the void's edge (0) and to the dense band (1)
+_maps = {}
+
+
+def _blur(img, sigma):
+	r = int(3 * sigma) + 1
+	k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+	k /= k.sum()
+	out = np.zeros_like(img)
+	for i, w in enumerate(k):
+		out += w * np.roll(img, i - r, axis=1)
+	padded = np.pad(out, ((r, r), (0, 0)), mode="edge")
+	out = np.zeros_like(img)
+	for i, w in enumerate(k):
+		out += w * padded[i:i + img.shape[0]]
+	return out
+
+
+def prepare_source():
+	"""The smoothed luminance maps (8k for 32x, 4k for 16x), built from the EXR on first run."""
+	cache = {n: SOURCE_DIR / f"milkyway_lum_{n}.npy" for n in (FACE16, FACE32)}
+	if all(c.exists() for c in cache.values()):
+		return cache
+	exr = SOURCE_DIR / "milkyway_2020_8k_gal.exr"
+	if not exr.exists():
+		import urllib.request
+		SOURCE_DIR.mkdir(parents=True, exist_ok=True)
+		print(f"fetching {SOURCE_URL}")
+		urllib.request.urlretrieve(SOURCE_URL, exr)
+	import OpenEXR  # pip install OpenEXR
+	rgb = np.asarray(OpenEXR.File(str(exr)).channels()["RGB"].pixels, dtype=np.float32)
+	lum = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+	del rgb
+	np.save(cache[FACE32], _blur(lum, 1.5).astype(np.float32))
+	half = lum.reshape(lum.shape[0] // 2, 2, lum.shape[1] // 2, 2).mean(axis=(1, 3))
+	np.save(cache[FACE16], _blur(half, 1.0).astype(np.float32))
+	return cache
+
+
+MAP_SIZE = FACE16  # which map band_density samples (set by render_face)
+
+
+def source_luminance(d):
+	"""The galaxy's luminance in direction d: galactic latitude from NORMAL, longitude from CORE."""
+	if MAP_SIZE not in _maps:
+		_maps[MAP_SIZE] = np.load(SOURCE_DIR / f"milkyway_lum_{MAP_SIZE}.npy", mmap_mode="r")
+	m = _maps[MAP_SIZE]
+	h, w = m.shape
 	lat = np.arcsin(np.clip(d @ NORMAL, -1, 1))
-	lat_w = lat + 0.10 * (fbm(d * 2.2, 4, 3.0) - 0.5)
-	clumps = fbm(d * 5.0, 5, 11.0)
-	band = np.exp(-(lat_w / 0.12) ** 2) * (0.25 + 0.9 * smoothstep(0.35, 0.8, clumps))
-	halo = 0.24 * np.exp(-(lat_w / 0.42) ** 2) * (0.5 + 0.8 * fbm(d * 3.0, 4, 5.0))
+	lon = np.arctan2(d @ np.cross(NORMAL, CORE), d @ CORE)
+	x = (0.5 - lon / (2 * np.pi)) * w - 0.5
+	y = np.clip((0.5 - lat / np.pi) * h - 0.5, 0, h - 1.001)
+	x0 = np.floor(x).astype(np.int64)
+	y0 = np.floor(y).astype(np.int64)
+	fx, fy = x - x0, y - y0
+	x0 %= w
+	x1 = (x0 + 1) % w
+	top = m[y0, x0] * (1 - fx) + m[y0, x1] * fx
+	bottom = m[y0 + 1, x0] * (1 - fx) + m[y0 + 1, x1] * fx
+	return top * (1 - fy) + bottom * fy
+
+
+def band_density(d):
+	"""How much of the galaxy lies in direction d: 0 in the void, about 1 in the dense band, more at the core."""
+	lum = np.maximum(source_luminance(d), 1e-6)
+	t = np.log(lum / TONE_LO) / np.log(TONE_HI / TONE_LO)
+	t = np.clip(t, 0, None) ** 1.15
 	core_ang = np.arccos(np.clip(d @ CORE, -1, 1))
-	core = 0.75 * np.exp(-(core_ang / 0.08) ** 2) + 0.3 * np.exp(-(core_ang / 0.28) ** 2)
-	core *= np.exp(-(lat_w / 0.30) ** 2)
-	lane_n = fbm(d * 7.0, 4, 23.0)
-	lane = np.exp(-((lat_w - 0.025 * (lane_n - 0.5)) / 0.032) ** 2) * smoothstep(0.38, 0.62, lane_n)
-	return (band + halo + core) * (1 - 0.8 * lane), core
+	core = 0.6 * np.exp(-(core_ang / 0.07) ** 2) * smoothstep(0.7, 1.3, t)
+	return t, core
 
 
 def sky_colour(d):
@@ -141,23 +204,26 @@ def sky_colour(d):
 	n_magenta = fbm(d * 3.1, 5, 59.0)
 	n_teal = fbm(d * 2.7, 5, 77.0)
 	col = np.array([3, 4, 11.0]) + np.outer(fbm(d * 1.5, 3, 91.0), [9, 8, 26.0])
-	# Nebulae gather near the galactic plane and thin out into the void away from it
+	# Nebulae gather near the galactic plane and glow brightest on the band's edges, following its dust
 	near = 0.25 + 0.75 * np.exp(-(np.arcsin(np.clip(d @ NORMAL, -1, 1)) / 0.55) ** 2)
-	violet = (smoothstep(0.54, 0.84, n_violet) * near)[:, None] * np.array([78, 38, 120.0])
-	magenta = (smoothstep(0.64, 0.88, n_magenta) * smoothstep(0.4, 0.65, n_violet) * near)[:, None] * np.array([130, 40, 110.0])
-	teal = (smoothstep(0.64, 0.88, n_teal) * near)[:, None] * np.array([22, 80, 92.0])
+	edge = 0.35 + 1.1 * np.clip(density * (1.3 - density), 0, 0.42)
+	glow = near * edge
+	violet = (smoothstep(0.46, 0.8, n_violet) * glow)[:, None] * np.array([78, 38, 120.0])
+	magenta = (smoothstep(0.56, 0.84, n_magenta) * smoothstep(0.4, 0.65, n_violet) * glow)[:, None] * np.array([130, 40, 110.0])
+	teal = (smoothstep(0.56, 0.84, n_teal) * glow)[:, None] * np.array([22, 80, 92.0])
 	col = col + violet + magenta + teal
 	band_rgb = np.array([70, 88, 175.0])
 	dense_rgb = np.array([205, 212, 245.0])
 	core_rgb = np.array([250, 238, 214.0])
-	t = np.clip(density, 0, 1.6)[:, None]
-	col = col + band_rgb * np.clip(t, 0, 1) + (dense_rgb - band_rgb) * np.clip(t - 0.8, 0, 1) * 1.1
-	col = col + core_rgb * np.clip(core, 0, 1)[:, None] * 0.45
+	t = np.clip(density, 0, 1.8)[:, None]
+	col = col + band_rgb * np.clip(t, 0, 1) + (dense_rgb - band_rgb) * np.clip(t - 0.75, 0, 1) * 1.0
+	col = col + core_rgb * np.clip(t - 1.15, 0, 1) * 0.6 + core_rgb * np.clip(core, 0, 1)[:, None] * 0.4
 	return np.clip(col, 0, 255)
 
 
-BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16 - 0.5
-DITHER = 0.035  # Oklab lightness spread of the ordered dither, about half a palette step
+_b4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
+BAYER = (np.block([[4 * _b4, 4 * _b4 + 2], [4 * _b4 + 3, 4 * _b4 + 1]]) + 0.5) / 64 - 0.5  # 8x8
+DITHER = 0.085  # Oklab lightness spread of the ordered dither, more than a palette step, so steps blend wide
 
 
 def quantize(rgb, threshold=None):
@@ -273,11 +339,12 @@ ROWS_PER_CHUNK = 128
 
 def render_face(job):
 	"""One face at one size: the sky by direction, held to the palette with an ordered dither, then the stars."""
-	global DETAIL
+	global DETAIL, MAP_SIZE
 	face_size, face = job
 	DETAIL = int(np.log2(face_size / 256))
+	MAP_SIZE = face_size
 	d = face_dirs(face, face_size)
-	threshold = np.tile(BAYER, (face_size // 4, face_size // 4)).reshape(-1)
+	threshold = np.tile(BAYER, (face_size // 8, face_size // 8)).reshape(-1)
 	rgb = np.empty((face_size * face_size, 3), dtype=np.uint8)
 	step = ROWS_PER_CHUNK * face_size
 	for start in range(0, len(d), step):
@@ -324,6 +391,7 @@ def main():
 	ap = argparse.ArgumentParser()
 	ap.add_argument("--preview", help="also write a contact sheet here: the same region of each size, side by side")
 	args = ap.parse_args()
+	prepare_source()
 	atlas16, atlas32 = render_all([FACE16, FACE32])
 	for path, atlas in ((OUT16, atlas16), (OUT32, atlas32)):
 		save(path, atlas)

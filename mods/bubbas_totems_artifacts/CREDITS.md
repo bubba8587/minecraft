@@ -12,3 +12,10 @@ The 32x Echo Armor icons (`.../textures/item/echo_{helmet,chestplate,leggings,bo
 
 Website: https://faithfulpack.net
 Used under the Faithful License: https://faithfulpack.net/license
+
+## Deep Star Maps 2020 (NASA Goddard Scientific Visualization Studio)
+
+The Beginning's galaxy sky (`src/main/resources/assets/bubbas_totems_artifacts/textures/environment/beginning_galaxy.png` and its 32x copy in the 32x resource pack) takes the light and dust of its galactic band from **Deep Star Maps 2020** (`milkyway_2020_8k_gal.exr`) by NASA's Goddard Space Flight Center Scientific Visualization Studio (visualization by Ernie Wright), rendered from the Gaia DR2 (ESA/Gaia/DPAC), Hipparcos-2 and Tycho-2 star catalogs. We re-project it onto our own sky, map its brightness into our own pixel-art palette with an ordered dither, and add our own nebula colors and stars.
+
+Source: https://svs.gsfc.nasa.gov/4851
+Credit: NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.
