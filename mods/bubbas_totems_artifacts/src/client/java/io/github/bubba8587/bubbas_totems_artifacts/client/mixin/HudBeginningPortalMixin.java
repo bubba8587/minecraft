@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Standing in a Beginning gate, the screen fades to pure white instead of the Nether portal's purple (vanilla's timing and curve). */
+/** Standing in a Beginning gate, pure white wipes up the screen from the bottom instead of the Nether portal's purple swirl (vanilla's timing). */
 @Mixin(Hud.class)
 abstract class HudBeginningPortalMixin {
 	@Inject(method = "extractPortalOverlay", at = @At("HEAD"), cancellable = true)
@@ -20,12 +20,15 @@ abstract class HudBeginningPortalMixin {
 		if (player == null || player.portalProcess == null || !player.portalProcess.isSamePortal(ModBlocks.BEGINNING_PORTAL)) {
 			return;
 		}
-		if (alpha < 1.0F) {
-			alpha *= alpha;
-			alpha *= alpha;
-			alpha = alpha * 0.8F + 0.2F;
-		}
-		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.white(alpha));
+		// White rises from the bottom as the transition builds (eased), its edge a soft band
+		// Vanilla's intensity grows 0.0125 a tick; a Beginning gate sends you on after PORTAL_TRANSITION_TICKS, when the wipe is full
+		float progress = Math.min(1.0F, alpha / (io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning.PORTAL_TRANSITION_TICKS * 0.0125F));
+		float rise = 1.0F - (1.0F - progress) * (1.0F - progress);
+		int height = graphics.guiHeight();
+		int top = Math.round(height * (1.0F - rise));
+		int band = Math.max(4, height / 16);
+		graphics.fill(0, top, graphics.guiWidth(), height, ARGB.white(1.0F));
+		graphics.fillGradient(0, Math.max(0, top - band), graphics.guiWidth(), top, ARGB.white(0.0F), ARGB.white(1.0F));
 		ci.cancel();
 	}
 }

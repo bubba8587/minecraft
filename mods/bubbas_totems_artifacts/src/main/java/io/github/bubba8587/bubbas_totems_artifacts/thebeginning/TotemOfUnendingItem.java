@@ -61,7 +61,8 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		if (player.getCooldowns().isOnCooldown(stack)) {
 			return InteractionResult.PASS;
 		}
-		if (BeginningTuning.isBeginning(level)) {
+		// A gate opens only on a sneaking right-click (a plain one does nothing)
+		if (BeginningTuning.isBeginning(level) || !player.isSecondaryUseActive()) {
 			return InteractionResult.PASS;
 		}
 		// Charged, with blocks in the other hand: the right-click is for building (UnendingCharge), not a gate

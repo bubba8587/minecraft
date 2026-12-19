@@ -176,8 +176,12 @@ public class EchoGameTest {
 		helper.assertTrue(charged.use(level, player, InteractionHand.MAIN_HAND) == net.minecraft.world.InteractionResult.PASS,
 				"a charged totem beside blocks should leave the click to the blocks, not open a gate");
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TOTEM_OF_UNENDING));
+		helper.assertTrue(player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND) == net.minecraft.world.InteractionResult.PASS,
+				"a plain right-click opened a gate (it needs sneaking)");
+		player.setShiftKeyDown(true);
 		helper.assertTrue(player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND) != net.minecraft.world.InteractionResult.PASS,
-				"an empty totem still answers the click itself");
+				"an empty totem still answers a sneaking click itself");
+		player.setShiftKeyDown(false);
 		helper.succeed();
 	}
 
