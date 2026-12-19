@@ -209,7 +209,8 @@
         "bubbas_totems_artifacts:the_beginning_finality"
       ],
       "right": [
-        "bubbas_totems_artifacts:echo_slain"
+        "bubbas_totems_artifacts:echo_slain",
+        "bubbas_totems_artifacts:finality_echo"
       ]
     },
     "secrets": {

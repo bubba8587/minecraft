@@ -75,7 +75,7 @@ Each page of the in-game book and what opens it (any one listed, unless a count 
 | 50 | The Beginning | first Beginning Gate entered | "The Space Before" |
 | 51 | Finality & Unending | Finality unlocked | "And So It Begins" |
 | 52 | The world afterwards | Finality unlocked | "And So It Begins" |
-| 53 | Your Echo | first Echo slain | "Mirror Match" |
+| 53 | Your Echo | first Echo slain | "Mirror Match" or "Face Yourself" |
 | 54 | Hidden Secrets | a secret found | "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
 | 55 | Hidden Secrets | five secrets found | 5 of: "Bodysnatcher", "Red Light, Green Light", "Skeletons in the Closet", "Factory Reset", "Quality Control", "Walk Through Walls", "You Can't Eat That", "Rain, Rain, Go Away", "Hang in There", "Diamond in the Rough" |
 | 56 | Seen It All | first Wander site | "Off the Beaten Path" |

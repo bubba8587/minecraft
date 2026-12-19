@@ -50,7 +50,7 @@ class PageIndexTest {
 		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:enter_the_beginning")), BOOK.pages().get(BOOK.number("beginning", false)).unlock().any());
 		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:the_beginning_finality")), BOOK.pages().get(BOOK.number("beginning", true)).unlock().any());
 		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:the_beginning_finality")), BOOK.pages().get(BOOK.number("after", false)).unlock().any());
-		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:echo_slain")), BOOK.pages().get(BOOK.number("after", true)).unlock().any());
+		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:echo_slain"), Identifier.parse("bubbas_totems_artifacts:finality_echo")), BOOK.pages().get(BOOK.number("after", true)).unlock().any());
 	}
 
 	@Test

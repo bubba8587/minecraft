@@ -240,12 +240,7 @@ public final class EchoSpawner {
 
 	/** The Finality Echo: in front of {@code player}, facing them, waiting until they move off the spot. */
 	public static @Nullable EchoEntity spawnWaiting(ServerLevel level, ServerPlayer player) {
-		Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
-		Vec3 front = player.position().add(look.scale(EchoTuning.WAIT_SPAWN_DISTANCE));
-		BlockPos spot = findGround(level, Mth.floor(front.x), player.blockPosition().getY(), Mth.floor(front.z));
-		if (spot == null) {
-			spot = player.blockPosition();
-		}
+		BlockPos spot = inFront(level, player);
 		EchoEntity echo = ECHO.create(level, EntitySpawnReason.EVENT);
 		if (echo == null) {
 			return null;
@@ -271,6 +266,22 @@ public final class EchoSpawner {
 		return echo;
 	}
 
+	/** Where the Finality Echo stands to face the player: straight ahead first, then fanning out and nearer or farther; never in the player. */
+	private static BlockPos inFront(ServerLevel level, ServerPlayer player) {
+		BlockPos own = player.blockPosition();
+		for (double distance : new double[] {EchoTuning.WAIT_SPAWN_DISTANCE, EchoTuning.WAIT_SPAWN_DISTANCE + 1.0, EchoTuning.WAIT_SPAWN_DISTANCE - 1.0,
+				EchoTuning.WAIT_SPAWN_DISTANCE + 2.0}) {
+			for (float turn : new float[] {0.0F, 30.0F, -30.0F, 60.0F, -60.0F, 90.0F, -90.0F}) {
+				Vec3 at = player.position().add(Vec3.directionFromRotation(0.0F, player.getYRot() + turn).scale(distance));
+				BlockPos spot = findGround(level, Mth.floor(at.x), own.getY(), Mth.floor(at.z));
+				if (spot != null && !(spot.getX() == own.getX() && spot.getZ() == own.getZ())) {
+					return spot;
+				}
+			}
+		}
+		return own.relative(player.getDirection(), 2);
+	}
+
 	private static @Nullable BlockPos findGround(ServerLevel level, int x, int refY, int z) {
 		for (int dy = 4; dy >= -6; dy--) {
 			BlockPos feet = new BlockPos(x, refY + dy, z);
@@ -278,7 +289,7 @@ public final class EchoSpawner {
 			if (!level.isLoaded(feet)) {
 				return null;
 			}
-			if (level.getBlockState(below).isSolidRender()
+			if (level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)
 					&& level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
 					&& level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) {
 				return feet;

@@ -434,6 +434,8 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 					level.getServer().overworld().setAttached(io.github.bubba8587.bubbas_totems_artifacts.registry.ModAttachments.FINALITY_ECHO_MET, true);
 				}
 				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(killer, "finality_echo_slain");
+			} else {
+				io.github.bubba8587.bubbas_totems_artifacts.advancement.EventTrigger.award(killer, "echo_slain");
 			}
 		}
 	}

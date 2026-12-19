@@ -37,7 +37,7 @@ Built: source `mods/bubbas_totems_artifacts/advancements.json` (`python3 tools/a
 | **Across the Void** | Double back to the Nether or the End, carve its fourteen-rune gate, and link it to The Beginning | goal | — | `gilded_blackstone` | The Space Before |
 | **And So It Begins** | Link every dimension, set every Totem Statue on its plinth, and crown the Heart Altar with the Totem of the Beginning | challenge | 200 | `totem_of_unending` | Across the Void |
 | **The Far Shore** | Be pulled back to The Beginning by a Totem of Unending instead of dying | challenge | — | `totem_of_unending` | And So It Begins |
-| **Mirror Match** | Defeat an Echo | task | — | `echo_sword` | And So It Begins |
+| **Mirror Match** | Defeat an Echo (event `echo_slain`, any Echo but the Finality Echo, which earns Face Yourself instead) | task | — | `echo_sword` | And So It Begins |
 | **Face Yourself** | Defeat the Finality Echo that waits beside the Totem of Unending | goal | — | `echo_upgrade_smithing_template` | And So It Begins |
 | **Laid to Rest** | Break every white banner in a haunted camp to clear it for good *(cross-mod: Reworked Mobs)* | goal | — | `white_banner` | And So It Begins |
 | **Cool Kids** | Get a full set of Echo Armor. Now you're one of them | challenge | 100 | `echo_chestplate` | Face Yourself |
