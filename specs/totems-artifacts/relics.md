@@ -135,7 +135,7 @@ Treasure pool: gold 1-4, iron 2-5, emerald 1-4, diamond, lapis 2-8, bottles o' e
 
 - Reworked Mobs has `api/Crypts` (stable, add-don't-change): `setNobleAttachment(...)`, `attachments(piece)`, `placeDisplay`, `placeStuckDisplay`, `placeSittingSleeper`. `CryptYardStructure` and `GraveyardCommand.build` add whatever the attachment returns; nothing is registered unless Totems & Artifacts is loaded. `CryptYardPiece` has `seed()` and `nobleFarWall()`.
 - Totems & Artifacts registers the attachment through its `SleeperHook` (only when Reworked Mobs is loaded): 35 % of noble crypts (rolled from the crypt's seed) get a crypt vault, its stair starting just behind the crypt's far wall, between the two family chests.
-- Crypt vaults are **unnamed** (builder's choice; no map leads there), so each name keeps exactly one place (open question).
+- Crypt vaults are **unnamed** (owner, 2026-12-18: fine as is): no map leads there, so each name keeps exactly one place, and with no map to read a code from they have no rune panel; their chests are plain chests, free to loot.
 
 ## Entering a vault: Dig Here
 
