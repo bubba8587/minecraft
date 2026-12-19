@@ -40,12 +40,6 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 	}
 
 	// Unending charge on vanilla's item bar (UnendingCharge)
-	/** Never inside a shulker box or bundle, where it could be lost or carried past its rules (vanilla's rule for shulker boxes). */
-	@Override
-	public boolean canFitInsideContainerItems() {
-		return false;
-	}
-
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
 		return UnendingCharge.get(stack) > 0;
@@ -205,10 +199,16 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 	/** Ticks a dropped item lives in vanilla (ItemEntity's despawn age): a dropped totem goes home at this age. */
 	public static final int DROPPED_LIFETIME = 6000;
 
-	/** A dropped Totem of Unending lost or about to be: back on Finality's pedestal; true when caught. */
+	/**
+	 * A dropped item lost or about to be: a Totem of Unending goes back to Finality's pedestal (true: the item is handled);
+	 * a box or bundle gives up any totem inside first and is then left to its fate (false).
+	 */
 	public static boolean returnHome(net.minecraft.world.entity.Entity entity) {
-		if (!(entity instanceof ItemEntity item) || !item.getItem().is(ModItems.TOTEM_OF_UNENDING)
-				|| !(item.level() instanceof ServerLevel from)) {
+		if (!(entity instanceof ItemEntity item) || !(item.level() instanceof ServerLevel from)) {
+			return false;
+		}
+		if (!item.getItem().is(ModItems.TOTEM_OF_UNENDING)) {
+			takeHomeFrom(from.getServer(), item.getItem());
 			return false;
 		}
 		if (!sendHome(from.getServer(), item.getItem().copy())) {
@@ -218,17 +218,70 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 		return true;
 	}
 
-	/** The holder died: every Totem of Unending they carried goes home, whatever keeps their inventory (keepInventory, a Totem of Keeping). */
+	/** Sends home every Totem of Unending inside {@code stack} (a shulker box, a bundle, one inside the other). */
+	private static void takeHomeFrom(net.minecraft.server.MinecraftServer server, ItemStack stack) {
+		var box = stack.get(net.minecraft.core.component.DataComponents.CONTAINER);
+		if (box != null && holdsInside(stack)) {
+			java.util.List<ItemStack> slots = new java.util.ArrayList<>(box.itemCopies().toList());
+			for (int i = 0; i < slots.size(); i++) {
+				if (slots.get(i).is(ModItems.TOTEM_OF_UNENDING) && sendHome(server, slots.get(i))) {
+					slots.set(i, ItemStack.EMPTY);
+				} else {
+					takeHomeFrom(server, slots.get(i));
+				}
+			}
+			stack.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(slots));
+		}
+		var bundle = stack.get(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS);
+		if (bundle != null && holdsInside(stack)) {
+			java.util.List<ItemStack> kept = new java.util.ArrayList<>();
+			for (ItemStack inside : bundle.itemCopies().toList()) {
+				if (!(inside.is(ModItems.TOTEM_OF_UNENDING) && sendHome(server, inside))) {
+					takeHomeFrom(server, inside);
+					kept.add(inside);
+				}
+			}
+			stack.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS, bundle.copyWithContents(kept.stream()));
+		}
+	}
+
+	/** Whether a Totem of Unending is inside {@code stack}, at any depth. */
+	public static boolean holdsInside(ItemStack stack) {
+		var box = stack.get(net.minecraft.core.component.DataComponents.CONTAINER);
+		if (box != null && box.nonEmptyItemCopyStream().anyMatch(i -> i.is(ModItems.TOTEM_OF_UNENDING) || holdsInside(i))) {
+			return true;
+		}
+		var bundle = stack.get(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS);
+		return bundle != null && bundle.itemCopies().anyMatch(i -> i.is(ModItems.TOTEM_OF_UNENDING) || holdsInside(i));
+	}
+
+	/** Whether {@code player} carries a Totem of Unending anywhere on them, inside a box or bundle too (Echoes follow it). */
+	public static boolean carries(Player player) {
+		var inv = player.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack stack = inv.getItem(i);
+			if (stack.is(ModItems.TOTEM_OF_UNENDING) || holdsInside(stack)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The holder died: every Totem of Unending they carried (in boxes and bundles too) goes home, whatever keeps their inventory. */
 	public static void homeOnDeath(ServerPlayer player) {
 		var server = player.level().getServer();
 		var inventory = player.getInventory();
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			if (inventory.getItem(i).is(ModItems.TOTEM_OF_UNENDING) && sendHome(server, inventory.getItem(i))) {
 				inventory.setItem(i, ItemStack.EMPTY);
+			} else {
+				takeHomeFrom(server, inventory.getItem(i));
 			}
 		}
 		if (player.containerMenu.getCarried().is(ModItems.TOTEM_OF_UNENDING) && sendHome(server, player.containerMenu.getCarried())) {
 			player.containerMenu.setCarried(ItemStack.EMPTY);
+		} else {
+			takeHomeFrom(server, player.containerMenu.getCarried());
 		}
 		// The menus' own slots (crafting grids, anvil, smithing table, grindstone...) drop at the death spot on respawn
 		for (var menu : player.containerMenu == player.inventoryMenu ? java.util.List.of(player.inventoryMenu)
@@ -237,9 +290,13 @@ public class TotemOfUnendingItem extends StatueTotemItem {
 				continue;
 			}
 			for (var slot : menu.slots) {
-				if (slot.getItem().is(ModItems.TOTEM_OF_UNENDING) && !(slot.container instanceof net.minecraft.world.entity.player.Inventory)
-						&& sendHome(server, slot.getItem())) {
+				if (slot.container instanceof net.minecraft.world.entity.player.Inventory) {
+					continue;
+				}
+				if (slot.getItem().is(ModItems.TOTEM_OF_UNENDING) && sendHome(server, slot.getItem())) {
 					slot.set(ItemStack.EMPTY);
+				} else {
+					takeHomeFrom(server, slot.getItem());
 				}
 			}
 		}

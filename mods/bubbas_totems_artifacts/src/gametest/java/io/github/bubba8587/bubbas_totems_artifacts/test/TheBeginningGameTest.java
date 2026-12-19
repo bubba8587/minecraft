@@ -757,7 +757,7 @@ public class TheBeginningGameTest {
 
 	/**
 	 * Bugs (second review): projectiles broke chorus flowers and dripstone in The Beginning; hatched chickens, endermites
-	 * and boats appeared there; the Totem of Unending fit in shulker boxes and bundles, mobs carried it off, a /give
+	 * and boats appeared there; a Totem of Unending in a despawning shulker box was lost, mobs carried it off, a /give
 	 * display copy made a second one, and one left in a crafting grid dropped at death.
 	 */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 60)
@@ -781,10 +781,6 @@ public class TheBeginningGameTest {
 				"spawns are refused outside The Beginning");
 
 		ItemStack totem = new ItemStack(ModItems.TOTEM_OF_UNENDING);
-		helper.assertFalse(totem.getItem().canFitInsideContainerItems(), "the totem fits in containers");
-		var box = new net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity(helper.absolutePos(new BlockPos(1, 1, 1)),
-				Blocks.SHULKER_BOX.defaultBlockState());
-		helper.assertFalse(box.canPlaceItemThroughFace(0, totem, net.minecraft.core.Direction.UP), "a hopper can push the totem into a shulker box");
 		helper.assertTrue(totem.is(io.github.bubba8587.bubbas_reworked_mobs.registry.ModTags.NEVER_PICKED_UP), "mobs may pick the totem up");
 
 		BlockPos pedestal = BeginningSanctuaryBuilder.FINALITY_STATUE;
@@ -822,6 +818,40 @@ public class TheBeginningGameTest {
 			holder.die(level.damageSources().generic());
 			helper.assertTrue(holder.inventoryMenu.getCraftSlots().getItem(0).isEmpty(), "the totem stayed in the crafting grid");
 			helper.assertTrue(beginning.getBlockState(pedestal).is(ModBlocks.TOTEM_STATUE), "the totem in the crafting grid didn't go home");
+			StatueStacks.take(beginning, pedestal);
+			// A shulker box holding it (in a bundle) despawns: the totem goes home, the rest stays in the box
+			ItemStack bundle = new ItemStack(Items.BUNDLE);
+			bundle.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS, net.minecraft.world.item.component.BundleContents.EMPTY
+					.copyWithContents(java.util.stream.Stream.of(new ItemStack(ModItems.TOTEM_OF_UNENDING), new ItemStack(Items.DIAMOND))));
+			ItemStack shulker = new ItemStack(Items.SHULKER_BOX);
+			shulker.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(
+					java.util.List.of(bundle, new ItemStack(Items.EMERALD, 5))));
+			helper.assertTrue(TotemOfUnendingItem.holdsInside(shulker), "the totem isn't seen inside the box");
+			ItemEntity boxDrop = new ItemEntity(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, shulker);
+			level.addFreshEntity(boxDrop);
+			((io.github.bubba8587.bubbas_totems_artifacts.mixin.ItemEntityAccessor) boxDrop).bta$setAge(TotemOfUnendingItem.DROPPED_LIFETIME - 1);
+			ItemStack before = boxDrop.getItem();
+			boxDrop.tick();
+			helper.assertTrue(beginning.getBlockState(pedestal).is(ModBlocks.TOTEM_STATUE), "the boxed totem didn't go home");
+			helper.assertFalse(TotemOfUnendingItem.holdsInside(before), "the totem is still in the box");
+			helper.assertTrue(before.get(net.minecraft.core.component.DataComponents.CONTAINER).nonEmptyItemCopyStream()
+					.anyMatch(i -> i.is(Items.EMERALD)), "the box lost the rest");
+			StatueStacks.take(beginning, pedestal);
+			beginning.setBlock(pedestal, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			// Carried in a box, it still counts for Echoes, and goes home when its holder dies with keepInventory
+			ServerPlayer boxer = TestSupport.survivalPlayer(helper);
+			ItemStack carried = new ItemStack(Items.SHULKER_BOX);
+			carried.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(
+					java.util.List.of(new ItemStack(ModItems.TOTEM_OF_UNENDING))));
+			boxer.getInventory().setItem(5, carried);
+			helper.assertTrue(TotemOfUnendingItem.carries(boxer), "a boxed totem doesn't count as carried");
+			var keep = net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY;
+			boolean keptBefore = level.getGameRules().get(keep);
+			level.getGameRules().set(keep, true, level.getServer());
+			boxer.die(level.damageSources().generic());
+			level.getGameRules().set(keep, keptBefore, level.getServer());
+			helper.assertFalse(TotemOfUnendingItem.carries(boxer), "the boxed totem stayed with the dead holder");
+			helper.assertTrue(beginning.getBlockState(pedestal).is(ModBlocks.TOTEM_STATUE), "the boxed totem didn't go home at death");
 			StatueStacks.take(beginning, pedestal);
 			helper.succeed();
 		});

@@ -235,7 +235,7 @@ public final class EchoSpawner {
 	}
 
 	private static boolean isCarrier(ServerPlayer player) {
-		return EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player) && player.isAlive() && TotemOfUnendingItem.findInInventory(player) != null;
+		return EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player) && player.isAlive() && TotemOfUnendingItem.carries(player);
 	}
 
 	/** The Finality Echo: in front of {@code player}, facing them, waiting until they move off the spot. */

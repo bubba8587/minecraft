@@ -27,7 +27,6 @@
 		"ServerLevelBeginningSpawnMixin",
 		"ServerLevelPrecipitationMixin",
 		"ServerPlayerUnendingDeathMixin",
-		"ShulkerBoxContainerItemsMixin",
 		"StatuePlaceCooldownMixin",
 		"StructureStateAccessor",
 		"SwimNodeEvaluatorMixin",

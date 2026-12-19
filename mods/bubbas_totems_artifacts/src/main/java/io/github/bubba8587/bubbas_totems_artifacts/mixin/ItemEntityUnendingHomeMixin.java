@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A dropped Totem of Unending that anything would destroy (lava, fire, cactus, an explosion), or that is about to despawn, goes back to its pedestal instead. */
+/** A dropped Totem of Unending (or a box or bundle holding one) that anything would destroy, or that is about to despawn: the totem goes back to its pedestal. */
 @Mixin(ItemEntity.class)
 abstract class ItemEntityUnendingHomeMixin {
 	@Shadow
@@ -20,11 +20,11 @@ abstract class ItemEntityUnendingHomeMixin {
 	private void bta$unendingGoesHome(CallbackInfo ci) {
 		ItemEntity self = (ItemEntity) (Object) this;
 		// A display-only copy (vanilla's /give makes one, never picked up) isn't the totem
-		if (self.level().isClientSide() || !self.getItem().is(ModItems.TOTEM_OF_UNENDING)
+		if (this.age < TotemOfUnendingItem.DROPPED_LIFETIME - 1 || self.level().isClientSide()
 				|| ((ItemEntityAccessor) self).bta$pickupDelay() == Short.MAX_VALUE) {
 			return;
 		}
-		if (this.age >= TotemOfUnendingItem.DROPPED_LIFETIME - 1 && TotemOfUnendingItem.returnHome(self)) {
+		if (TotemOfUnendingItem.returnHome(self)) {
 			ci.cancel();
 		}
 	}
@@ -34,7 +34,7 @@ abstract class ItemEntityUnendingHomeMixin {
 			org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
 		ItemEntity self = (ItemEntity) (Object) this;
 		// Only damage that would really destroy it: vanilla's own refusals first
-		if (!self.getItem().is(ModItems.TOTEM_OF_UNENDING) || self.isRemoved() || self.isInvulnerable()
+		if (!(self.getItem().is(ModItems.TOTEM_OF_UNENDING) || TotemOfUnendingItem.holdsInside(self.getItem())) || self.isRemoved() || self.isInvulnerable()
 				&& !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && !source.isCreativePlayer()
 				|| !level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING) && source.getEntity() instanceof net.minecraft.world.entity.Mob) {
 			return;
