@@ -190,8 +190,15 @@ public class TotemStatueBlock extends HorizontalDirectionalBlock {
 		if (!player.getAbilities().mayBuild || !player.mayUseItemAt(pos, use.getClickedFace(), use.getItemInHand())) {
 			return InteractionResult.FAIL;
 		}
+		// In The Beginning only the server knows whether this plinth takes this totem: the client doesn't guess
+		if (level.isClientSide() && io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningTuning.isBeginning(level)) {
+			return InteractionResult.SUCCESS;
+		}
 		if (level instanceof ServerLevel serverLevel && !io.github.bubba8587.bubbas_totems_artifacts.thebeginning.BeginningSanctuary.canPlaceStatue(
 				serverLevel, pos, type, player instanceof ServerPlayer sp ? sp : null)) {
+			if (player instanceof ServerPlayer sp) {
+				sp.containerMenu.sendAllDataToRemote();
+			}
 			return InteractionResult.FAIL;
 		}
 		BlockState state = stateFor(type).setValue(FACING, context.getHorizontalDirection().getOpposite());

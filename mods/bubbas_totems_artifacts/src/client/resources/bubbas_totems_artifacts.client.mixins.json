@@ -8,7 +8,8 @@
 		"ClientStatuePlaceCooldownMixin",
 		"ChiselPickBlockMixin",
 		"ChiselRuneSlotMixin",
-		"SkyRendererBeginningMixin"
+		"SkyRendererBeginningMixin",
+		"HudBeginningPortalMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

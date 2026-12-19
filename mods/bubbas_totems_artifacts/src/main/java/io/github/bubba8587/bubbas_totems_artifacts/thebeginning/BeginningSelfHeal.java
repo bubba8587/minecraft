@@ -86,8 +86,9 @@ public final class BeginningSelfHeal {
 			if (PENDING_RESTORE.containsKey(pos) || !level.isLoaded(pos)) {
 				continue;
 			}
-			// Same block is enough: neighbours may reshape a stair
-			if (!level.getBlockState(pos).is(e.getValue().getBlock())) {
+			// Same block is enough (neighbors may reshape a stair); a statue of the layout must face as built too
+			BlockState here = level.getBlockState(pos);
+			if (!here.is(e.getValue().getBlock()) || e.getValue().is(io.github.bubba8587.bubbas_totems_artifacts.registry.ModBlocks.TOTEM_STATUE) && !here.equals(e.getValue())) {
 				PENDING_RESTORE.put(pos, new PendingRestore(pos, e.getValue(), now + BeginningTuning.SELF_HEAL_TICKS));
 			}
 		}

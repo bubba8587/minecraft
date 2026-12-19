@@ -78,7 +78,7 @@ public final class BeginningSanctuaryBuilder {
 
 	/** The pre-placed Sifting statue, looking out over the dissolving south quadrant. */
 	public static BlockState siftingStatue() {
-		return TotemStatueBlock.stateFor(TotemType.SIFTING).setValue(TotemStatueBlock.FACING, Direction.SOUTH);
+		return TotemStatueBlock.stateFor(TotemType.SIFTING).setValue(TotemStatueBlock.FACING, Direction.NORTH);
 	}
 
 	private static Plinth plinth(TotemType type, int x, int y, int z, Direction runeFace, Block accent, int runeId) {
