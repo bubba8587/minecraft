@@ -56,6 +56,7 @@ public final class TheBeginning {
 		});
 
 		// Echoes (EchoSpawner): the entity type and ghostly kills charging the totem
+		BeginningCommand.initialize();
 		EchoSpawner.initialize();
 		EchoStrike.initialize();
 		EchoArmor.initialize();

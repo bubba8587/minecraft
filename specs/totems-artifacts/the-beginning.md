@@ -196,3 +196,9 @@ Over 300 seeds: 57 % of placement tries hold a gate (the rest water or off land)
 ## Messages
 
 The Beginning explains nothing (owner, 2026-12-18: the messages said too much): a wrong totem on a plinth or the altar, or a statue anywhere else, says "It doesn't belong here"; the Heart Altar not yet ready says "The altar waits" (whatever is missing); a pocket gate in an unlinked dimension, "Nothing answers here"; Unending's save, "Not yet"; Finality, "Something rises behind the Overworld Gate". Right-clicking a plinth still names its totem.
+
+## Commands (creative)
+
+`BeginningCommand`, op level 2, under `/bubbas_totems_artifacts`:
+- `beginning_gate`: in the Overworld, the Nether or the End, builds that dimension's 14-rune gate 3 blocks in front of the player (stone bricks, plain keystones, runes on the face toward them), carved through the same path as the Chisel, so it lights and links like a carved one.
+- `fill_plinths`: sets the statue on every player-filled plinth (the eleven; the Sifting statue already stands), each facing as its plinth's rune, leaving the Heart Altar for the Totem of the Beginning.
