@@ -30,13 +30,23 @@ public final class EchoDamage {
 		};
 	}
 
-	/** Full-strength swings to kill {@code health}: each hit deals {@code hitAfterArmour}, its echo (Echo Sword only) a share of {@code hitBeforeArmour}. */
+	/** Full-strength swings (every SWORD_SWING_TICKS) to kill {@code health}: each hit deals {@code hitAfterArmour}; an Echo Sword's echo, at most once per STRIKE_COOLDOWN_TICKS, a share of {@code hitBeforeArmour}. */
 	public static int hitsToKill(double health, float hitAfterArmour, float hitBeforeArmour, boolean echoTarget, boolean echoSword) {
-		float perSwing = echoTarget ? echoTakes(hitAfterArmour, Kind.PHYSICAL) : hitAfterArmour;
-		if (echoSword) {
-			float strike = strike(hitBeforeArmour);
-			perSwing += echoTarget ? echoTakes(strike, Kind.ECHO_STRIKE) : strike;
+		float hit = echoTarget ? echoTakes(hitAfterArmour, Kind.PHYSICAL) : hitAfterArmour;
+		float strike = strike(hitBeforeArmour);
+		float echo = echoTarget ? echoTakes(strike, Kind.ECHO_STRIKE) : strike;
+		double dealt = 0.0;
+		double lastEcho = Double.NEGATIVE_INFINITY;
+		for (int swing = 1; ; swing++) {
+			double at = (swing - 1) * EchoTuning.SWORD_SWING_TICKS;
+			dealt += hit;
+			if (echoSword && at - lastEcho >= EchoTuning.STRIKE_COOLDOWN_TICKS) {
+				dealt += echo;
+				lastEcho = at;
+			}
+			if (dealt >= health - 1.0E-6) {
+				return swing;
+			}
 		}
-		return (int) Math.ceil(health / perSwing - 1.0E-6);
 	}
 }

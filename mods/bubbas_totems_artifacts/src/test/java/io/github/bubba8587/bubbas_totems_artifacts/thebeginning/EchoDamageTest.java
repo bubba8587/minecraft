@@ -35,7 +35,7 @@ class EchoDamageTest {
 	void hitsToKillABareEcho() {
 		assertEquals(13, EchoDamage.hitsToKill(EchoTuning.HEALTH, DIAMOND_SWORD, DIAMOND_SWORD, true, false));
 		assertEquals(12, EchoDamage.hitsToKill(EchoTuning.HEALTH, NETHERITE_SWORD, NETHERITE_SWORD, true, false));
-		assertEquals(4, EchoDamage.hitsToKill(EchoTuning.HEALTH, DIAMOND_SWORD, DIAMOND_SWORD, true, true));
+		assertEquals(7, EchoDamage.hitsToKill(EchoTuning.HEALTH, DIAMOND_SWORD, DIAMOND_SWORD, true, true));
 		// On a zombie (20 health) the Echo Sword is a diamond sword plus a third
 		assertEquals(3, EchoDamage.hitsToKill(20.0, DIAMOND_SWORD, DIAMOND_SWORD, false, false));
 		assertEquals(3, EchoDamage.hitsToKill(20.0, DIAMOND_SWORD, DIAMOND_SWORD, false, true));

@@ -34,6 +34,8 @@ public final class EchoStrike {
 	/** Damage an Echo takes triple of. */
 	public static final TagKey<DamageType> ECHO_WEAK_TO = TagKey.create(Registries.DAMAGE_TYPE, BubbasTotemsArtifacts.id("echo_weak_to"));
 
+	/** When each attacker last echoed (game time). */
+	private static final java.util.Map<LivingEntity, Long> LAST_ECHO = new java.util.WeakHashMap<>();
 	/** Echoes waiting to land. */
 	private static final List<Pending> PENDING = new ArrayList<>();
 
@@ -45,7 +47,10 @@ public final class EchoStrike {
 
 	public static void initialize() {
 		ServerTickEvents.END_LEVEL_TICK.register(EchoStrike::tick);
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> PENDING.clear());
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			PENDING.clear();
+			LAST_ECHO.clear();
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING.clear());
 	}
 
@@ -54,9 +59,19 @@ public final class EchoStrike {
 		if (!(target.level() instanceof ServerLevel level) || !target.isAlive()) {
 			return;
 		}
+		// One echo per cooldown: a player's sword shows it as vanilla's item cooldown sweep
+		long now = level.getGameTime();
+		Long last = LAST_ECHO.get(attacker);
+		if (last != null && now - last < EchoTuning.STRIKE_COOLDOWN_TICKS) {
+			return;
+		}
 		float damage = EchoDamage.strike(((LivingEntityAccessor) target).bta$lastHurt());
 		if (damage > 0.0F) {
-			PENDING.add(new Pending(level, attacker, target, damage, level.getGameTime() + EchoTuning.STRIKE_DELAY_TICKS));
+			LAST_ECHO.put(attacker, now);
+			if (attacker instanceof Player player) {
+				player.getCooldowns().addCooldown(player.getMainHandItem(), EchoTuning.STRIKE_COOLDOWN_TICKS);
+			}
+			PENDING.add(new Pending(level, attacker, target, damage, now + EchoTuning.STRIKE_DELAY_TICKS));
 		}
 	}
 

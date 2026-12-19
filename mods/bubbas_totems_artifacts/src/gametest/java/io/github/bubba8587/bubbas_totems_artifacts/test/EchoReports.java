@@ -57,7 +57,7 @@ public class EchoReports {
 		LivingEntity dummy = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
 		Report report = Report.named("totems-echo-gear");
 		report.line("Full-strength swings to kill, unenchanted unless named: Diamond Sword 7, Netherite Sword 8, Netherite Sword with Sharpness V 11,"
-				+ " Echo Sword 7 plus its echo (a third of the hit before armor, as true damage, 10 ticks later). An Echo takes "
+				+ " Echo Sword 7 plus its echo (a third of the hit before armor, as true damage, 10 ticks later; at most one echo per " + EchoTuning.STRIKE_COOLDOWN_TICKS + " ticks, so about one swing in three). An Echo takes "
 				+ Report.num(EchoTuning.PHYSICAL_DAMAGE_TAKEN) + " of physical damage after its armor and 3x of an echo; it copies its carrier's armor"
 				+ " exactly, enchantments and gems included. Protection IV on every piece is 16 enchantment points (64% off).");
 		report.blank();

@@ -156,10 +156,11 @@ public class EchoSwordGameTest {
 				helper.assertTrue(Math.abs(drop - firstDrop) < EPS, "the next swing lands in full (" + firstDrop + "), dealt " + drop);
 				health[0] = target.getHealth();
 			});
-			// The second swing's echo comes; nothing after it (an echo never echoes)
+			// The second swing came inside the cooldown: no echo, and the sword shows the cooldown; nothing echoes an echo either
 			helper.runAfterDelay(2 * EchoTuning.STRIKE_DELAY_TICKS + 8, () -> {
 				float second = health[0] - target.getHealth();
-				helper.assertTrue(Math.abs(second - hit / 3.0F) < EPS, "the second swing's echo, dealt " + second);
+				helper.assertTrue(Math.abs(second) < EPS, "a swing inside the cooldown echoed, dealt " + second);
+				helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "the sword doesn't show its echo cooldown");
 				health[0] = target.getHealth();
 			});
 			helper.runAfterDelay(3 * EchoTuning.STRIKE_DELAY_TICKS + 20, () -> {

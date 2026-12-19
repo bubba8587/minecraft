@@ -40,20 +40,20 @@ Part of the [Bubba's Totems & Artifacts spec](README.md); paired with the [Echo 
 | `EXTRA_KNOCKBACK_FULL_SET` | 0.6 (+0.15 per piece) | vanilla 0.4 bare, 0.7 Knockback I, 1.2 Knockback II; full set = 1.0 |
 
 <!-- report:totems-echo-gear -->
-Full-strength swings to kill, unenchanted unless named: Diamond Sword 7, Netherite Sword 8, Netherite Sword with Sharpness V 11, Echo Sword 7 plus its echo (a third of the hit before armor, as true damage, 10 ticks later). An Echo takes 0.33 of physical damage after its armor and 3x of an echo; it copies its carrier's armor exactly, enchantments and gems included. Protection IV on every piece is 16 enchantment points (64% off).
+Full-strength swings to kill, unenchanted unless named: Diamond Sword 7, Netherite Sword 8, Netherite Sword with Sharpness V 11, Echo Sword 7 plus its echo (a third of the hit before armor, as true damage, 10 ticks later; at most one echo per 30 ticks, so about one swing in three). An Echo takes 0.33 of physical damage after its armor and 3x of an echo; it copies its carrier's armor exactly, enchantments and gems included. Protection IV on every piece is 16 enchantment points (64% off).
 
 | Target | HP | Armor / Toughness | Diamond | Netherite | Netherite (s, every swing full) | Netherite Sharpness V | Echo Sword |
 |---|---|---|---|---|---|---|---|
 | Zombie | 20 | 2 / 0 | 3 | 3 | 1.9 | 2 | 3 |
 | Wither Skeleton | 20 | 0 / 0 | 3 | 3 | 1.9 | 2 | 3 |
-| Piglin Brute | 50 | 0 / 0 | 8 | 7 | 4.4 | 5 | 6 |
-| Vindicator (full diamond) | 24 | 20 / 8 | 13 | 11 | 6.9 | 8 | 6 |
-| Zombie (full netherite, Protection IV) | 20 | 20 / 12 | 32 | 27 | 16.9 | 18 | 7 |
-| Echo (bare) | 30 | 0 / 0 | 13 | 12 | 7.5 | 9 | 4 |
-| Echo (full iron) | 30 | 15 / 0 | 24 | 21 | 13.1 | 14 | 4 |
-| Echo (full diamond) | 30 | 20 / 8 | 48 | 41 | 25.6 | 27 | 4 |
-| Echo (full netherite) | 30 | 20 / 12 | 51 | 43 | 26.9 | 29 | 4 |
-| Echo (full netherite, Protection IV) | 30 | 20 / 12 | 140 | 119 | 74.4 | 79 | 5 |
+| Piglin Brute | 50 | 0 / 0 | 8 | 7 | 4.4 | 5 | 7 |
+| Vindicator (full diamond) | 24 | 20 / 8 | 13 | 11 | 6.9 | 8 | 9 |
+| Zombie (full netherite, Protection IV) | 20 | 20 / 12 | 32 | 27 | 16.9 | 18 | 13 |
+| Echo (bare) | 30 | 0 / 0 | 13 | 12 | 7.5 | 9 | 7 |
+| Echo (full iron) | 30 | 15 / 0 | 24 | 21 | 13.1 | 14 | 8 |
+| Echo (full diamond) | 30 | 20 / 8 | 48 | 41 | 25.6 | 27 | 10 |
+| Echo (full netherite) | 30 | 20 / 12 | 51 | 43 | 26.9 | 29 | 10 |
+| Echo (full netherite, Protection IV) | 30 | 20 / 12 | 140 | 119 | 74.4 | 79 | 10 |
 
 
 Echo Armor (diamond stats, 0 knockback resistance, cap 6 player / 1 non-player) vs Thorns III (full set avg ~1.5 dmg/hit, costs durability) and vanilla knockback (0.4 bare, 0.7 KB I, 1.2 KB II).
