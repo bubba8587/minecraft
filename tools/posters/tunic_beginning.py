@@ -15,16 +15,18 @@ BeginningSky, BeginningGlimmers, EchoSpawner, TotemOfUnendingItem:
              note on it, two wild Glimmers glimpsed (sketched, unnamed), a numbered key in cipher, edge signs to the three
              linked worlds; the gates 5 wide, 14 runes and two plain keystones round a 3x3 opening; the double-back as
              pictures only: a world's dark gate, the world visited, its runes glowing at home, a copy carved there from its
-             own stone; placed blocks come back (3 s), a fall lands you in the middle.
+             own stone; nothing there can be broken or built (a crossed pickaxe and block), a fall lands you in the middle.
   right (unlocks at Finality): the ring filled (twelve and the Keeper of Layers on the Heart Altar), the stub fading out;
              behind the north gate, broken steps climbing into a night sky that was white before (the fifth bridge, faint;
              the sky the real galaxy texture's north face, unexplained); the Totem of Unending whole; its two uses as
              pictures (a pocket gate for 30 s; from a hand or the hotbar, a killing blow leaves 1 heart, then 5 minutes
-             of cooldown); its price drawn plainly: Echoes, your own shape in a copy of your gem-socketed armour, pale as
-             ghosts, 2 at most within 32 blocks, dropping nothing.
+             of cooldown); a dropped one lost to lava (or the void, or time) stands on its pedestal again, "THERE IS
+             ONLY ONE"; its price drawn plainly: Echoes, your own shape in a copy of your gem-socketed armour, pale as
+             ghosts, 2 at most within 48 blocks, dropping 1-2 echo shards.
 Never spelled out in plain English: the double-back, the fifth bridge, the sky's change, Unending's price.
 Halves of links (LINKS), small tabs only: each plinth to the page of its totem (Totems; Undying on Soulfire), Overworld to
-Wander (weathered gates), the altar's key row to the cairn's offering (Endermen) and the grand vault pedestal (Relic
+the weathered gates' page (overworld_pattern), the plaza seen from the side with the upside-down cairn under it, a tab to
+the Endermen (cairn_inverted), the altar's key row to the cairn's offering (Endermen) and the grand vault pedestal (Relic
 Vaults), the Chisel's ×14 to the rune panel (Relic Vaults), the Echoes' gems to Infused Gems.
 """
 from __future__ import annotations
@@ -46,12 +48,13 @@ from guidekit import REPO  # noqa: E402
 
 sys.path.insert(0, str(HERE / "model3d"))
 import poses_beginning as pb  # noqa: E402
+from tunic_creepers_drowned import crossed, jar  # noqa: E402
 from tunic_front import engrave  # noqa: E402
 from tunic_gems import _tint_gem_uri  # noqa: E402
 
 PAGES = book.pages("beginning")
 LINKS = {"sanctuary_seen_first": "front", "ring_plinths": "totems", "undying_plinth": "soulfire",
-         "gate_runes": "relic_vaults", "echo_gems": "gems", "weathered_gates": "wander",
+         "gate_runes": "relic_vaults", "echo_gems": "gems", "overworld_pattern": "gates", "cairn_inverted": "endermen",
          "heart_offering": "endermen", "grand_pedestal_plinth": "relic_vaults", "sift_spoke": "after"}
 PROPOSED_LINKS: dict = {}
 # Reworked Mobs' shared ghostly look on an Echo (specs/ghostly.md): pale blue-white, see-through, lit from within
@@ -213,11 +216,11 @@ def left_page() -> str:
     <div class="abs" style="left:{at(2.0, -6.0)[0] - 14:.0f}px; top:{at(2.0, -6.0)[1] - 14:.0f}px; z-index:8;"><span class="keyn">2</span></div>
     <div class="abs" style="left:{mx + 8}px; top:{my + size - 118}px; z-index:9; background:{T.card}; border:2.4px solid {T.border};
       border-radius:8px; padding:4px 12px;">
-      <div style="display:flex; align-items:center; gap:10px;">{gk.cipher(["PLACED BLOCKS COME BACK"], T.deep)}<span class="num" style="font-size:20px;">3 s</span></div>
+      <div style="display:flex; align-items:center; gap:10px;">{crossed(sprite(gk.item("iron_pickaxe"), 30), 26)}{crossed(sprite(jar("block/cobblestone"), 26, f"border:1.5px solid {T.ink};"), 26)}{gk.cipher(["NOTHING HERE BREAKS"], T.deep)}</div>
       <div style="display:flex; align-items:center; gap:10px;">{gk.cipher(["FALL AND LAND IN THE MIDDLE"], T.deep)}</div>
     </div>
     <div class="edge" style="left:{mx + size / 2 - 58}px; top:{my - 36}px;">▲ OVERWORLD</div>
-    <div class="abs" style="left:{mx + size / 2 + 96}px; top:{my - 31}px; z-index:9;">{page_tab(book.page("wander"))}</div>
+    <div class="abs" style="left:{mx + size / 2 + 96}px; top:{my - 31}px; z-index:9;">{page_tab(book.page("gates"))}</div>
     <div class="edge" style="left:{mx + size - 30}px; top:{my + size / 2 + 26}px;">NETHER ▶</div>
     <div class="edge" style="left:{mx - 40}px; top:{my + size / 2 + 26}px;">◀ THE END</div>
     <div class="abs" style="left:{mx + size - 250}px; top:{my + 18}px; z-index:9; background:{T.card}; border:2.4px solid {T.border};
@@ -225,6 +228,8 @@ def left_page() -> str:
       <div style="display:flex; align-items:center; gap:10px;"><span class="keyn">1</span>{key}{page_tab(book.pages("endermen")[1])}{page_tab(book.pages("relic_vaults")[1])}</div>
       <div style="display:flex; align-items:center; gap:10px;"><span class="keyn">2</span>{gk.cipher(["ONE EACH"], T.deep)}</div>
     </div>
+    <img class="abs" src="{_uri(engrave(gk.RENDERS / "bg_plaza_side.png", width=150))}" style="left:474px; top:24px; width:128px; z-index:6; opacity:.85;" />
+    <div class="abs" style="left:420px; top:118px; z-index:7;">{page_tab(book.pages("endermen")[0])}</div>
     <img class="abs" src="{_uri(engrave(gk.RENDERS / "bg_sanctuary_bird.png", width=190))}" style="left:640px; top:28px; width:190px; z-index:6; opacity:.85;" />
     <div class="abs" style="left:836px; top:120px; z-index:7;">{page_tab(book.page("front") + 1)}</div>
     {gk.card(56, 896, 806, 236, "EVERY DOOR HAS TWO SIDES", f'<img class="px" src="{ta("chisel")}" style="width:22px;" />', body=gate_strip())}
@@ -276,9 +281,11 @@ def right_page() -> str:
         {gk.img(pocket[0], 0, 10, 138)}
         <div class="abs" style="left:142px; top:30px; display:flex; flex-direction:column; gap:10px;">{gk.mouse(T)}<span style="white-space:nowrap;">{sweep("30 s", 0.6, size=38)}</span></div>
       </div>
-      <div class="abs" style="left:522px; top:62px; display:flex; flex-direction:column; gap:12px;">
+      <div class="abs" style="left:522px; top:50px; display:flex; flex-direction:column; gap:7px;">
         <div style="display:flex; align-items:center; gap:10px;">{gk.heart_row(0, T.ink)}{gk.arrow(T.head2, 40)}{gk.heart_row(1, T.ink)}</div>
         <div style="display:flex; align-items:center; gap:10px;">{sprite(ta("totem_of_unending"), 34)}{sweep("5 min", 0.15, size=38)}</div>
+        <div style="display:flex; align-items:center; gap:8px;">{sprite(jar("block/lava_still"), 30, f"border:1.5px solid {T.ink};")}{sprite(ta("totem_of_unending"), 28)}{gk.arrow(T.head2, 34)}<img src="{statue[0]}" style="width:34px;" /></div>
+        <div style="margin-top:-6px;">{gk.cipher(["THERE IS ONLY ONE"], T.deep)}</div>
       </div>
       <div class="abs" style="left:18px; top:226px; right:18px; bottom:16px; background:#232C30; border:3px solid #7A5A9A; border-radius:8px;">
         <img class="abs" src="{echo[0]}" style="left:34px; top:7px; width:70px; z-index:4; {GHOSTLY}" />
@@ -286,7 +293,7 @@ def right_page() -> str:
         <svg class="abs" style="left:150px; top:16px;" width="440" height="{1110 - (170 + rh + 20) - 280}" viewBox="0 0 440 200">
           <ellipse cx="220" cy="100" rx="200" ry="86" fill="none" stroke="#C9B6E4" stroke-width="2.4" stroke-dasharray="8 6"/></svg>
         <div class="abs" style="left:338px; top:60px;">{sprite(ta("totem_of_unending"), 56)}</div>
-        <div class="abs" style="left:300px; top:20px; font:900 22px Liberation Sans; color:#E6DAF6;">32</div>
+        <div class="abs" style="left:300px; top:20px; font:900 22px Liberation Sans; color:#E6DAF6;">48</div>
         <div class="abs" style="left:134px; top:20px; display:flex; flex-direction:column; align-items:center; gap:4px;">{gems}{page_tab(book.page("gems"), ink="#E6DAF6")}</div>
         <div class="abs" style="left:444px; top:110px; font:900 26px Liberation Sans; color:#E6DAF6;">×2</div>
         <div class="abs" style="left:506px; top:98px; height:48px; padding:0 10px; background:#8B8B8B; border:3px solid #373737;

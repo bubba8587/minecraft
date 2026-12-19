@@ -18,7 +18,8 @@ Slime geodes (right page), true to specs/slimes.md and SlimeTuning:
              its bowl; its blocks from the rind in (no shares); merging, the largest only pencil-traced; a Budding Slime spitting a Small Slime; merging at true scale;
   numbers    hearts 1/2, 2, 8, 32 by size; buds spawn with a player within 28, to a cap of 8 small, 4 medium,
              2 large or 1 largest; 4-14 buds; largest 4.1 wide (large 2.04); what hurts as ticks and crosses (plain
-             hands, blades and arrows bounce; fire, magic, enchantments, gems, water hurt), no rates; where it
+             hands, blades and arrows bounce; fire, magic, enchantments, gems, water hurt; one plain blade, the Echo
+             Sword, only glimpsed as a pencil outline with a "?"), no rates; where it
              forms (deep stone or swamps) without its rarity or radius;
   secrets    a Largest Slime swallows other creatures and grows.
 Links: none registered yet. Proposed (PROPOSED_LINKS): a Warding totem keeps nest spiders up and sends a giant off
@@ -226,6 +227,7 @@ def build_html() -> str:
     I["warding"] = gk.b64(TA_TEX / "totem_of_warding.png")
     I["weaving"] = gem(jewel(0x78695A))
     I["strength"] = gem(jewel(0xFFC700))
+    I["echo_sketch"] = gk.sketch_sprite(gk.b64(TA_TEX / "echo_sword.png"), px=200, seed=7, weight=3.4, line="#2A2830")
     I["water"] = splash_water()
     I["bud"] = _uri(Image.open(MOB_TEX / "block/budding_slime.png").convert("RGBA"))
     for b in ("mud", "packed_mud", "muddy_mangrove_roots_side", "honey_block_side", "honeycomb_block", "slime_block", "stone",
@@ -339,12 +341,13 @@ def build_html() -> str:
 
     <!-- what hurts it -->
     {gk.card(52, 716, 330, 404, "WHAT HURTS", px(I["slime_ball"], 22), overflow=True, body=f'''
-      <div class="abs" style="left:16px; top:54px; display:flex; flex-direction:column; gap:12px;">
+      <div class="abs" style="left:16px; top:54px; display:flex; flex-direction:column; gap:7px;">
         {row(crossed(px(I["iron_sword"], 32)), crossed(px(I["fist"], 15), 20), crossed(px(I["arrow"], 30)), gap=12)}
         {row(px(I["iron_sword"], 32, "filter:drop-shadow(0 0 4px #C68CFF);"), px(I["enchanted_book"], 28), tick(), gap=10)}
         {row(px(I["flint_and_steel"], 30), px(jar("block/fire_0"), 28), tick(), gap=10)}
         {row(px(I["water"], 32), px(jar("block/water_still"), 28), tick(), gap=10)}
-        {row(px(I["iron_sword"], 32), px(I["strength"], 26), tick(), tab(gems), gap=10)}</div>
+        {row(px(I["iron_sword"], 32), px(I["strength"], 26), tick(), tab(gems), gap=10)}
+        {row(px(I["echo_sketch"], 38), tick(), num("?", 20, SLIME_INK), gap=10)}</div>
       <div class="abs" style="left:16px; top:332px;">{gk.cipher(["FIRE MAGIC WATER", "ENCHANTMENTS AND [GEMS]"], SLIME_DEEP)}</div>''')}
 
     <!-- buds -->

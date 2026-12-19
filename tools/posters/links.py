@@ -168,11 +168,25 @@ LINKS: list[Link] = [
     Link('sanctuary_seen_first', 'front', 'beginning',
          "the sanctuary the old-book page shows from above is the plan on the Beginning's own page",
          'specs/field-guide.md "The Beginning" (seen first, understood last); BeginningSanctuaryBuilder'),
-    Link('weathered_gates', 'wander', 'beginning',
+    Link('weathered_gates', 'wander', 'gates',
          "rare weathered gates crumble on the Overworld's dry land, on a stone dais, 8-10 of their 14 Overworld runes carved on the "
          "front face; two neighbouring gates show the whole pattern between them",
          'specs/totems-artifacts/the-beginning.md "Weathered Ruined Gates" (WeatheredGateShares.kept: WEATHERED_GATE_HALF 7 plus '
          'MIN_EXTRA / MAX_EXTRA 1-3; half() a checkerboard on placement regions; WeatheredGatePiece.base)'),
+    Link('overworld_pattern', 'gates', 'beginning',
+         "the runes a weathered gate keeps are its half of the Overworld gate's 14-rune pattern, the gate the Beginning's north "
+         "bridge leads to",
+         'specs/totems-artifacts/the-beginning.md "Weathered Ruined Gates" (WeatheredGateShares.halfRunes: the Overworld '
+         'pattern from BeginningPatterns)'),
+    Link('echo_banner', 'camps', 'after',
+         "after Finality every monster camp's banners turn white, the Beginning's ring and four spokes on them, and must be "
+         "broken again to clear it",
+         'specs/monster-camps/haunted.md (CampHaunting.layers; banners broken again to clear the camp)'),
+    Link('cairn_inverted', 'endermen', 'beginning',
+         "the underside of the Beginning's plaza is one big enderman cairn of purpur and end rods, grown by the cairns' own "
+         "grammar and hung point down",
+         'specs/totems-artifacts/the-beginning.md "The plaza island from the side: an upside-down enderman cairn" '
+         '(BeginningIsles.CairnTree, CairnDesign.growTrunk)'),
     Link('ring_plinths', 'totems', 'beginning',
          "each totem's statue has its own plinth on the sanctuary's ring round the Heart Altar",
          'specs/totems-artifacts/the-beginning.md "outer ring plinths" (BeginningSanctuaryBuilder.PLINTHS)'),

@@ -10,7 +10,8 @@ TraderPostPiece, TraderPostVisits, TraderPosts):
              the stair tunnel up, the doorway down;
   kinds      CampKind's banners, unevenly known ("Somebody put this book together"): skeleton, zombie and husk with
              their mob and ground, stray and bogged as pencil traces of their banners with a "?", frostbite a blank "?";
-  sizes      banners 3 to 6, floors 2 and up ("?"); members, the size table, how often each is picked and the shred
+  sizes      banners 3 to 6, floors 2 and up ("?"); beside them a white banner, only a pencil trace with a "?" and
+             a tab to the world afterwards, where it is drawn whole (echo_banner); members, the size table, how often each is picked and the shred
              odds are left out ("Leave things missing");
   hall       the leader's hall: dais, skull, banner, hoard; the leader 1.25x, 25 hearts (skeleton 20 x 2.5), iron helmet
              and chestplate, a Power II bow;
@@ -45,11 +46,12 @@ import guidekit as gk  # noqa: E402
 from guidekit import REPO  # noqa: E402
 import vanilla_jar  # noqa: E402
 from poses_camps import banner_flag  # noqa: E402
+from tunic_after import haunted_banner_uri  # noqa: E402
 
 PAGES = book.pages("camps")
 LINKS = {"camp_shreds": "relic_vaults", "camp_warding": "totems", "camp_fire_ward": "undead",
          "nether_outposts": "boss_piglin", "post_wanderers": "wander", "graveyard_map": "graveyards",
-         "fabricator_map": "fabricators"}
+         "fabricator_map": "fabricators", "echo_banner": "after"}
 TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 TA_TEX = REPO / "mods/bubbas_totems_artifacts/src/main/resources/assets/bubbas_totems_artifacts/textures/item"
 WA_TEX = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures/item"
@@ -303,6 +305,9 @@ def build_html() -> str:
       justify-content:center; gap:22px; padding:0 30px; z-index:8;">
       {row(sprite(flag("skeleton"), 13, "margin:0 10px 0 6px;"), num("3 … 6", 26), gap=8)}
       {row(stairs_icon(24), num("2 … ?", 26), gap=12)}
+      <div class="abs" style="left:184px; top:30px; display:flex; flex-direction:column; align-items:center; gap:4px;">
+        <img src="{gk.sketch_sprite(haunted_banner_uri(), px=200, seed=5, weight=2.6, line="#3A342C")}" style="width:42px;" />
+        <span style="font:400 26px/1 Georgia, serif; color:{t.ink};">?</span>{page_tab(book.page("after"))}</div>
     </div>"""
 
     left = f"""

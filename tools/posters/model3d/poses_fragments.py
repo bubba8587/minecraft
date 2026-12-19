@@ -8,7 +8,8 @@ secretive halves drawn where the reader meets them first.
                       right on worn cobblestone; mossy, cracked or plain stone bricks), their Overworld runes carved on
                       the front face only, the bottom keystone standing and the top one fallen, on its stepped dais and
                       paved apron with two broken wall posts before the front
-  fr_echo             an Echo: the player model in a copy of its carrier's armour, the quartz sword in hand (drawn
+  fr_weathered_gate_lit  the same gate, its runes glowing as they do with the player close
+  fr_echo             an Echo: the player model in a copy of its carrier's armour, the Echo Sword in hand (drawn
                       on the Gems page only as a shadow with a gem glint)
   fr_dark_gate_nether a dark uncarved 5-wide frame of polished blackstone bricks (a pure hint, nothing said)
   fr_dark_gate_end    the same of end stone bricks
@@ -49,9 +50,10 @@ def _stairs(block: str, facing: str) -> tuple:
     return (block, {"facing": facing, "half": "bottom", "shape": "straight", "waterlogged": "false"})
 
 
-def weathered_gate() -> LScene:
+def weathered_gate(name: str = "fr_weathered_gate", state: str = "carved") -> LScene:
     """WeatheredGatePiece.base, then the frame: the paved apron set into the grass, the stepped dais, two broken wall
-    posts before the front, fallen stones; runes on the front (south) face only, the rune zone clear."""
+    posts before the front, fallen stones; runes on the front (south) face only, the rune zone clear. state "glow": the
+    runes as they glow with the camera close (ChiselTuning.GATE_GLOW_NEAR)."""
     rng = random.Random(11)
     cells: dict = {}
     paving = ("stone_bricks",) * 3 + ("cracked_stone_bricks",) * 2 + ("mossy_stone_bricks",) * 2 + (
@@ -97,11 +99,11 @@ def weathered_gate() -> LScene:
     for (u, v), standing in WEATHERED_KEYSTONES.items():
         if standing:
             cells[(u, Y + 1 + v, 0)] = ("chiseled_stone_bricks", {})
-    s = LScene("fr_weathered_gate", cells)
+    s = LScene(name, cells)
     pattern = PATTERN["north"]
     for i, (u, v) in enumerate(RUNE_SLOTS):
         if i in WEATHERED_KEEP:
-            s.rune_block((u, Y + 1 + v, 0), WEATHERED_KEEP[i], {"south": (pattern[i], "carved")})
+            s.rune_block((u, Y + 1 + v, 0), WEATHERED_KEEP[i], {"south": (pattern[i], state)})
     return s
 
 
@@ -132,6 +134,8 @@ def scenes():
     g = dict(yawDeg=200, pitchDeg=12, distance=150, target=[-40, 48, 0], ortho=True, orthoScale=62)
     return [
         (weathered_gate(), dict(yawDeg=206, pitchDeg=18, distance=160, target=[-32, 30, 0], ortho=True, orthoScale=150), 1.0, 800),
+        (weathered_gate("fr_weathered_gate_lit", "glow"),
+         dict(yawDeg=206, pitchDeg=18, distance=160, target=[-32, 30, 0], ortho=True, orthoScale=150), 1.0, 800),
         (echo(), dict(yawDeg=-25, pitchDeg=8, distance=120, target=[0, 16, 0], fovDeg=24), 1.0, 900),
         (dark_gate("fr_dark_gate_nether", "polished_blackstone_bricks", "blackstone"), g, 1.0, 500),
         (dark_gate("fr_dark_gate_end", "end_stone_bricks", "end_stone"), g, 1.0, 500),

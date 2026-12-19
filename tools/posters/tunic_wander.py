@@ -14,7 +14,7 @@ It teaches and hints only by showing; every line is true to specs/wanderings/ (R
              a tab to the Relic Vaults' rune panel;
   far off    a weathered gate in fog behind the summit: a half-crumbled 5-wide frame on its stepped dais and paved
              apron, its runes on the front face only (too far to read), a "?" in its opening and an arrow box to the
-             Beginning (WeatheredGatePiece; poses_fragments);
+             weathered gates' own page (WeatheredGatePiece; poses_fragments);
   visitors   the Wandering Trader, Explorer, Apothecary and Drover each show 3 Wanderite trades per visit; the Explorer's
              and two of the Apothecary's rows and prices then "...?" (visitors.md "Wanderite trades"), the other two "???"; the
              Apothecary's gems 3 and 4, with a tab to Infused Gems.
@@ -43,7 +43,7 @@ from tunic_relic_vaults import arrow_box  # noqa: E402
 NOTES: list = []
 PAGES = book.pages("wander")
 LINKS = {"rune_sites": "relic_vaults", "apothecary_gems": "gems", "flagpole_dead": "undead", "post_wanderers": "camps", "wanderite_beacon_base": "beacons_mining",
-         "weathered_gates": "beginning"}
+         "weathered_gates": "gates"}
 TITLE_FONT = HERE / "assets/fonts/Oranienbaum-Regular.ttf"
 
 WA = REPO / "mods/bubbas_wanderings/src/main/resources/assets/bubbas_wanderings/textures"
@@ -243,7 +243,7 @@ def rune_wall() -> str:
 
 
 def weathered_gate() -> str:
-    """A Weathered Ruined Gate far off in fog: the render faded, a "?" in its opening, an arrow box to the Beginning."""
+    """A Weathered Ruined Gate far off in fog: the render faded, a "?" in its opening, an arrow box to its own page."""
     uri, (w, h) = gk.render("fr_weathered_gate")
     gw = 124
     gh = round(gw * h / w)
@@ -253,7 +253,7 @@ def weathered_gate() -> str:
             f'<div style="position:absolute; left:-6px; top:30px; width:{gw + 48}px; height:{gh + 30}px;'
             f' background:radial-gradient(ellipse 60% 60% at 50% 50%, rgba({card},0) 40%, rgba({card},.6) 72%, rgba({card},1) 100%);"></div>'
             f'<div style="position:absolute; left:{18 + gw * 0.5:.0f}px; top:{44 + gh * 0.14:.0f}px; font:400 30px/1 Oranienbaum, serif; color:{T.ink}; opacity:.7;">?</div>'
-            f'<div style="position:absolute; left:0; top:0; transform:scale(.72); transform-origin:0 0;">{arrow_box(book.page("beginning"), "FAR")}</div>'
+            f'<div style="position:absolute; left:0; top:0; transform:scale(.72); transform-origin:0 0;">{arrow_box(book.page("gates"), "FAR")}</div>'
             '</div>')
 
 
