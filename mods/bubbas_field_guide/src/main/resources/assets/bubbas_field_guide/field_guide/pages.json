@@ -21,7 +21,7 @@
       "texture": "bubbas_field_guide:field_guide/pages/p03.png",
       "subject": "front",
       "what": "Old book: the sanctuary from above",
-      "unlock": "finding the Beginning or the End"
+      "unlock": "always"
     },
     {
       "page": 4,
@@ -334,69 +334,76 @@
     {
       "page": 48,
       "texture": "bubbas_field_guide:field_guide/pages/p48.png",
+      "subject": "gates",
+      "what": "Weathered gates",
+      "unlock": "first weathered gate found"
+    },
+    {
+      "page": 50,
+      "texture": "bubbas_field_guide:field_guide/pages/p50.png",
       "subject": "beginning",
       "what": "The Beginning",
       "unlock": "first Beginning Gate entered"
     },
     {
-      "page": 49,
-      "texture": "bubbas_field_guide:field_guide/pages/p49.png",
+      "page": 51,
+      "texture": "bubbas_field_guide:field_guide/pages/p51.png",
       "subject": "beginning",
       "what": "Finality & Unending",
       "unlock": "Finality unlocked"
     },
     {
-      "page": 50,
-      "texture": "bubbas_field_guide:field_guide/pages/p50.png",
+      "page": 52,
+      "texture": "bubbas_field_guide:field_guide/pages/p52.png",
       "subject": "after",
       "what": "The world afterwards",
       "unlock": "Finality unlocked"
     },
     {
-      "page": 51,
-      "texture": "bubbas_field_guide:field_guide/pages/p51.png",
+      "page": 53,
+      "texture": "bubbas_field_guide:field_guide/pages/p53.png",
       "subject": "after",
       "what": "Your Echo",
       "unlock": "first Echo slain"
     },
     {
-      "page": 52,
-      "texture": "bubbas_field_guide:field_guide/pages/p52.png",
+      "page": 54,
+      "texture": "bubbas_field_guide:field_guide/pages/p54.png",
       "subject": "secrets",
       "what": "Hidden Secrets",
       "unlock": "a secret found"
     },
     {
-      "page": 53,
-      "texture": "bubbas_field_guide:field_guide/pages/p53.png",
+      "page": 55,
+      "texture": "bubbas_field_guide:field_guide/pages/p55.png",
       "subject": "secrets",
       "what": "Hidden Secrets",
       "unlock": "five secrets found"
     },
     {
-      "page": 54,
-      "texture": "bubbas_field_guide:field_guide/pages/p54.png",
+      "page": 56,
+      "texture": "bubbas_field_guide:field_guide/pages/p56.png",
       "subject": "checklists",
       "what": "Seen It All",
       "unlock": "first Wander site"
     },
     {
-      "page": 55,
-      "texture": "bubbas_field_guide:field_guide/pages/p55.png",
+      "page": 57,
+      "texture": "bubbas_field_guide:field_guide/pages/p57.png",
       "subject": "checklists",
       "what": "The 64 relic names",
       "unlock": "first relic name"
     },
     {
-      "page": 56,
-      "texture": "bubbas_field_guide:field_guide/pages/p56.png",
+      "page": 58,
+      "texture": "bubbas_field_guide:field_guide/pages/p58.png",
       "subject": "memo",
       "what": "Memo",
       "unlock": "always"
     },
     {
-      "page": 57,
-      "texture": "bubbas_field_guide:field_guide/pages/p57.png",
+      "page": 59,
+      "texture": "bubbas_field_guide:field_guide/pages/p59.png",
       "subject": "memo",
       "what": "Memo",
       "unlock": ""

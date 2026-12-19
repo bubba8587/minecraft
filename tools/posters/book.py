@@ -34,17 +34,18 @@ class Entry:
     module: str = ""
     out: str = ""
     unlock: tuple[str, str] = ("", "")
+    right_built: bool = True
 
 
 def _E(chapter: str, subject: str, left: str, right: str, opens: str, status: str, module: str = "", out: str = "",
-       unlock: tuple[str, str] = ("", "")) -> dict:
+       unlock: tuple[str, str] = ("", ""), right_built: bool = True) -> dict:
     return dict(chapter=chapter, subject=subject, left=left, right=right, opens=opens, status=status, module=module, out=out,
-                unlock=unlock)
+                unlock=unlock, right_built=right_built)
 
 
 # Running order: page numbers are counted from here (the contents on p.2), so a spread put in renumbers everything after it
 _ORDER: list[dict] = [
-    _E("Front", "front", "Contents", "Old book: the sanctuary from above", "banner; old book", "built", "tunic_front", out='front', unlock=('opening the book', 'finding the Beginning or the End')),
+    _E("Front", "front", "Contents", "Old book: the sanctuary from above", "banner; old book", "built", "tunic_front", out='front', unlock=('opening the book', 'always')),
     _E("I. The Wide World", "wander", "Wander: sites", "Wander: visitors, Wanderite", "corner title", "built", "tunic_wander", out='wander_puzzles', unlock=('first Wander site solved', 'meeting a Wandering Visitor')),
     _E("I. The Wide World", "camps", "Monster camps", "Trader posts", "warning plaque", "built", "tunic_camps", out='monster_camps', unlock=('first monster camp seen', 'a trader post with a visitor')),
     _E("I. The Wide World", "creepers_drowned", "Creepers", "Drowned", "bestiary cards", "built", "tunic_creepers_drowned", out='creepers_drowned', unlock=('first watcher creeper', 'first drowned grab')),
@@ -67,6 +68,7 @@ _ORDER: list[dict] = [
     _E("VI. Treasures & Tools", "totems", "Totems & Artifacts", "Totems & Artifacts", "banner (chapter)", "built", "tunic_totems", out='totems_artifacts', unlock=('first totem or artifact', 'first statue set down')),
     _E("VI. Treasures & Tools", "gems", "Infused Gems", "Infused Gems", "icon banner", "built", "tunic_gems", out='infused_gems', unlock=('first gem', 'first gem set in gear')),
     _E("VI. Treasures & Tools", "beacons_mining", "Beacons", "Mining", "item cards", "built", "tunic_beacons_mining", out='beacons_mining', unlock=('first beacon payload', 'first rare find in stone')),
+    _E("VII. The Beginning", "gates", "Weathered gates", "(missing: a fourth gate)", "scroll label; right page missing", "half", "tunic_gates", out='weathered_gates', unlock=('first weathered gate found', ''), right_built=False),
     _E("VII. The Beginning", "beginning", "The Beginning", "Finality & Unending", "corner title", "built", "tunic_beginning", out='the_beginning', unlock=('first Beginning Gate entered', 'Finality unlocked')),
     _E("VII. The Beginning", "after", "The world afterwards", "Your Echo", "galaxy corner strip", "built", "tunic_after", out='after', unlock=('Finality unlocked', 'first Echo slain')),
     _E("Back", "secrets", "Hidden Secrets", "Hidden Secrets", "banner (chapter)", "built", "tunic_secrets", out='hidden_secrets', unlock=('a secret found', 'five secrets found')),
@@ -87,13 +89,13 @@ def page(subject: str) -> int:
 
 
 def page_images(e: Entry):
-    """The left and right page of a built spread, or None for each if it isn't built."""
+    """The left and right page of a built spread, or None for each if it isn't built (a half spread's right page)."""
     from PIL import Image
     png = POSTERS / f"{e.out}_poster.png"
     if not e.out or not png.exists():
         return None, None
     im = Image.open(png).convert("RGB")
-    return im.crop(LEFT_BOX), im.crop(RIGHT_BOX)
+    return im.crop(LEFT_BOX), (im.crop(RIGHT_BOX) if e.right_built else None)
 
 
 def locked_page(size: tuple[int, int], number: int, label: str = ""):
@@ -118,7 +120,7 @@ def states(subject: str) -> list[Path]:
     paths = []
     for tag, (a, b) in {"left": (left, None), "right": (None, right), "both": (left, right)}.items():
         a = a or locked_page(left.size, e.pages[0])
-        b = b or locked_page(right.size, e.pages[1])
+        b = b or locked_page(left.size, e.pages[1])
         im = Image.new("RGB", (a.width + b.width, a.height))
         im.paste(a, (0, 0))
         im.paste(b, (a.width, 0))

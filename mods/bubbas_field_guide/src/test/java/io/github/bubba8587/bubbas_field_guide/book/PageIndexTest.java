@@ -54,6 +54,14 @@ class PageIndexTest {
 	}
 
 	@Test
+	void theWeatheredGatesPageOpensOnTheFirstGateAndHasNoPartner() {
+		int gates = BOOK.number("gates", false);
+		assertEquals(List.of(Identifier.parse("bubbas_totems_artifacts:weathered_gate")), BOOK.pages().get(gates).unlock().any());
+		assertFalse(BOOK.pages().containsKey(gates + 1), "the page facing the weathered gates is missing on purpose");
+		assertTrue(BOOK.spreads().contains(gates));
+	}
+
+	@Test
 	void oneAdvancementOpensItsPage() {
 		Identifier cryptYard = Identifier.parse("bubbas_reworked_mobs:dead/crypt_yard");
 		List<Integer> open = BOOK.unlocked(cryptYard::equals);

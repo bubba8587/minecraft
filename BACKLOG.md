@@ -28,9 +28,6 @@ Each with the default that stands until the owner says otherwise.
 
 ### Bubba's Wanderings
 
-### Bubba's Field Guide (owner, 2026-12-18: held for one Field Guide batch, it's token-heavy)
-- **p. 3 row** in `specs/field-guide.md` still says "finding the Beginning or the End" beside "Opened by: always".
-
 ### Test world
 - **Rope course station:** build a swing course in the test world. Owner's measured spacing (2026-12-04): a sprint-jump onto a 3-block rope carries to another 3-block rope with 11 blocks between them, so space the hooks from that and include one gap at that limit; also a long rope to climb and slide, a wall to swing into, a rope through water, and a hook over a drop for an Elytra leap.
 - **Backup copies float at y 198** (playtest item 11): the cairn yard and creeper grove copies. Use a small reset datapack left enabled (structure templates would need two 51-wide templates plus the world's `generated/` folder).

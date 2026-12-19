@@ -191,6 +191,11 @@
         "bubbas_reworked_mining:story/lucky_strike"
       ]
     },
+    "gates": {
+      "left": [
+        "bubbas_totems_artifacts:weathered_gate"
+      ]
+    },
     "beginning": {
       "left": [
         "bubbas_totems_artifacts:enter_the_beginning"

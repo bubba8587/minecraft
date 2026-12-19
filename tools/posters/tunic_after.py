@@ -8,7 +8,8 @@ Unlocks only after Finality: no title name, only the galaxy corner strip.
        showing the ring and four spokes (south without a gate), an echoing camp mob card (??? hearts, crossed-out
        campfire), and the cipher line "THE BANNERS MUST COME DOWN AGAIN".
   right (first Echo slain): unnamed ghostly Echo card holding the Echo Sword, 3-panel stare->gone->behind strip,
-       Unending charge bar beside a block stack that stays 64 -> 64 (no charge numbers), compact Echo Gear smithing
+       Unending charge bar beside a block stack that stays 64 -> 64 with the Unending glint on it, "any block, dearer
+       costs more" (no charge numbers), compact Echo Gear smithing
        hint, and one note: "it wore my armor...?".
 Kept out: charge numbers, the Finality Echo trigger, Sift details, and lore explanations.
 """
@@ -36,7 +37,7 @@ import poses_beginning as pb  # noqa: E402
 from tunic_front import engrave  # noqa: E402
 
 PAGES = book.pages("after")
-LINKS = {"sift_spoke": "beginning"}
+LINKS = {"sift_spoke": "beginning", "echo_banner": "camps"}
 PROPOSED_LINKS: dict = {}
 NOTES = [
     Note("it wore my armor...?", 1430, 224,
@@ -336,7 +337,10 @@ def right_page() -> str:
         '<div style="width:36px; height:3px; background:#A8ECFF;"></div></div>',
         size=64)
     block_before = slot(f'{sprite(brick, 44)}<span class="abs" style="right:3px; bottom:1px; font:900 16px Liberation Sans; color:#fff; text-shadow:1px 1px 0 #222;">64</span>', size=64)
-    block_after = slot(f'{sprite(brick, 44)}<span class="abs" style="right:3px; bottom:1px; font:900 16px Liberation Sans; color:#fff; text-shadow:1px 1px 0 #222;">64</span>', size=64)
+    glints = "".join(f'<svg class="abs" style="left:{x}px; top:{y}px;" width="{r * 2}" height="{r * 2}" viewBox="0 0 20 20">'
+                     f'<path d="M10,0 L12,8 L20,10 L12,12 L10,20 L8,12 L0,10 L8,8 Z" fill="#CFF6FF" stroke="#5AA8BC" stroke-width="1"/></svg>'
+                     for x, y, r in ((-10, -12, 9), (50, -8, 7), (56, 40, 8), (-12, 44, 6)))
+    block_after = slot(f'{glints}{sprite(brick, 44)}<span class="abs" style="right:3px; bottom:1px; font:900 16px Liberation Sans; color:#fff; text-shadow:1px 1px 0 #222;">64</span>', size=64)
     charge_card = gk.card(56, 754, 344, 326, "", sprite(ta("totem_of_unending"), 22), body=f'''
       <div class="abs" style="left:28px; top:86px; display:flex; align-items:center; gap:14px;">
         <img class="abs" src="{echo_ghost}" style="left:0; top:-14px; height:92px; width:auto;" />
@@ -349,7 +353,7 @@ def right_page() -> str:
         {gk.arrow(T.head2, 36)}
         {block_after}
       </div>
-      <div class="abs" style="left:26px; top:270px;">{gk.cipher(["IT PAYS IN STONE"], T.deep, scale=3)}</div>''')
+      <div class="abs" style="left:26px; top:258px;">{gk.cipher(["ANY BLOCK", "DEARER COSTS MORE"], T.deep)}</div>''')
 
     # Bottom right: compact Echo Gear smithing hint (no prose)
     plus = f'<span style="font:900 22px Liberation Sans; color:{T.ink};">+</span>'

@@ -17,8 +17,8 @@ Right page, the Glider (specs/extra-recipes-mod.md "Glider"):
   pictures   a player gliding level on it, from behind and a little above as the third-person camera shows flight
              (vanilla's ElytraModel under the Glider's wings, spread as in level flight); "an elytra you can make" and
              its recipe; it turns wide where an elytra turns tight; a rocket takes it to about 1.0 blocks a tick, an
-             elytra 1.7; 324 uses to the elytra's 432, a phantom membrane mends a quarter, at 1 it stops gliding and
-             never breaks in the air; the Totem of the North Wind's boost (a tab to Totems); no enchanting table, books
+             elytra 1.7; 324 uses to the elytra's 432, a phantom membrane mends a quarter, at 1 it stops gliding (its broken icon, like the
+             elytra's) and never breaks in the air; the Totem of the North Wind's boost (a tab to Totems); no enchanting table, books
              at the anvil: Mending, Unbreaking, and Parasitic with a tab to its entry on Mining (link parasitic_glider).
 """
 from __future__ import annotations
@@ -199,7 +199,7 @@ def right_page(R: dict, B: dict, I: dict) -> str:
         {row(px(I["elytra"], 30, "opacity:.75;"), bar(1.0, "#7CC85A"), num("432", 22, "#6A6A78"), gap=10)}
         {row(px(I["glider"], 30), bar(0.75, "#7CC85A"), num("324", 24), gap=10)}
         {row(px(I["phantom_membrane"], 30), num("+¼", 24), gap=10)}
-        {row(px(I["glider"], 30), bar(0.01, "#C83A2A"), num("1", 24), gk.arrow(T.ink, 28), num("↓", 26), gap=10)}</div>
+        {row(px(I["glider_broken"], 30), bar(0.01, "#C83A2A"), num("1", 24), gk.arrow(T.ink, 28), num("↓", 26), gap=10)}</div>
       <div class="abs" style="left:24px; top:232px;">{c(["AT ONE IT STOPS BUT NEVER BREAKS"], SLATE)}</div>''')}
 
     {gk.card(530, 846, 348, 282, "BOOKS", px(I["enchanted_book"], 22), alt=True, overflow=True, body=f'''
@@ -225,7 +225,7 @@ def render_poster(out_png: Path = REPO / "build/posters/fortresses_glider_poster
              netherrack=tex("block/netherrack"), magma=tex("block/magma"), soul_sand=tex("block/soul_sand"),
              soul_lava=tex("", path=TWEAKS / "block/soulfire_lava_still.png"),
              drowned=face("textures/entity/zombie/drowned.png"),
-             glider=gk.b64(RECIPES / "item/glider.png"), north_wind=gk.b64(TOTEMS / "item/totem_of_north_wind.png"))
+             glider=gk.b64(RECIPES / "item/glider.png"), glider_broken=gk.b64(RECIPES / "item/glider_broken.png"), north_wind=gk.b64(TOTEMS / "item/totem_of_north_wind.png"))
     I["heart_sketch"] = gk.sketch_sprite(gk.item("heart_of_the_sea"), px=240, seed=3, weight=2.2)
     html = gk.spread("Two fortresses and the Glider", T, PAGES, left_page(R, B, I), right_page(R, B, I), NOTES)
     return gk.render_spread(html.replace("</head>", title_css() + "</head>", 1), out_png)

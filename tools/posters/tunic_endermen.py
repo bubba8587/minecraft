@@ -17,7 +17,8 @@ whose cairns are CairnDesign ported line for line and checked block for block ag
   secrets    the tallest rod lies on its side pointing to the stronghold (the note); 3 in 10 finished cairns leave an
              offering once (the note); what comes back from the pad (a few answers and blank slots, no odds);
   links      the Totem of the Beginning offering (totems; its silhouette also tabs to the Beginning: the Heart Altar's key),
-             the Totem of the End's kin (totems), a shred beside an answer (relic vaults) (LINKS); a small dark uncarved
+             the Totem of the End's kin (totems), a shred beside an answer (relic vaults), a chorus cairn traced upside
+             down with a "?" and a tab to the Beginning, whose plaza hangs one (cairn_inverted) (LINKS); a small dark uncarved
              5-wide frame by the island, no tab, nothing said (a hint at the Beginning's gates).
 """
 from __future__ import annotations
@@ -39,7 +40,7 @@ import guidekit as gk  # noqa: E402
 from guidekit import REPO  # noqa: E402
 import vanilla_jar  # noqa: E402
 
-LINKS = {"cairn_beginning": "totems", "end_kin": "totems", "cairn_shreds": "relic_vaults", "heart_offering": "beginning"}
+LINKS = {"cairn_beginning": "totems", "end_kin": "totems", "cairn_shreds": "relic_vaults", "heart_offering": "beginning", "cairn_inverted": "beginning"}
 
 NOTES = [
     gb.Note("why does this one<br>lie on its side?", 600, 58, size=30, rotate=-4.0,
@@ -371,6 +372,9 @@ def build_html() -> str:
     {key_card(44, 486, 520, 360)}
     {sites_card(590, 500, 288, 230)}
     {forms_strip(40, 872, 838)}
+    <img class="abs" src="{gk.sketch("en_form_chorus", seed=9, weight=2.6, line="#3A3240")[0]}" style="left:640px; top:744px; height:112px; z-index:4; transform:scaleY(-1);" />
+    <div class="abs" style="left:726px; top:770px; z-index:5; display:flex; align-items:center; gap:8px;">
+      <span style="font:400 34px/1 Georgia, serif; color:{T.ink};">?</span>{page_tab("beginning")}</div>
     <img class="abs" src="{gk.render("fr_dark_gate_end")[0]}" style="left:92px; top:372px; width:58px; z-index:4; filter:brightness(.5) saturate(.5); opacity:.8;" />
     """
     right = f"""

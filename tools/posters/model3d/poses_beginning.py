@@ -231,7 +231,8 @@ class BScene(GScene):
         self.parts["root"]["boxes"].append({"quads": quads})
 
     def rune_block(self, cell, block: str, runes: dict[str, tuple[str, str]]) -> None:
-        """A full block of block, its faces in runes (face: (letter, blank / carved / lit)) carved as the Chisel does."""
+        """A full block of block, its faces in runes (face: (letter, blank / carved / lit / glow)) carved as the Chisel does;
+        lit is the Beginning's white-lit rune, glow a rune lit anywhere else (a weathered gate's, near)."""
         faces = {}
         for f in ("north", "south", "east", "west", "up", "down"):
             tex = _face_tex(block, f)
@@ -239,10 +240,11 @@ class BScene(GScene):
             if not ch or state == "blank":
                 faces[f] = self._img(_tex(tex))
                 continue
-            im = rune_face(tex, ch, state)
+            im = rune_face(tex, ch, "lit" if state == "glow" else state)
             glow = None
-            if state == "lit":
-                im = _beginning_lit(tex, im)
+            if state in ("lit", "glow"):
+                if state == "lit":
+                    im = _beginning_lit(tex, im)
                 base, lit = _tex(tex).load(), im.load()
                 glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
                 gp = glow.load()
@@ -415,6 +417,15 @@ def sanctuary(name: str, gates: dict[str, str], statues: bool, beginning: bool =
     return s
 
 
+def plaza_side(name: str = "bg_plaza_side", reach: int = 16) -> LScene:
+    """The plaza island alone (the layout within reach blocks of the altar), for a side view from a little below: the
+    quartz core, its soffit and the upside-down cairn hanging under it (BeginningIsles.CairnTree)."""
+    sanct, _ = layout()
+    cells = {p: c for p, c in sanct.items() if c[0] != "barrier" and not c[0].endswith(":totem_statue")
+             and abs(p[0]) <= reach and abs(p[2]) <= reach}
+    return LScene(name, cells)
+
+
 def lone_gate(name: str, card: str, state: str, frame: str | None = None, key: str | None = None, keystone: str | None = None,
               floor: str | None = None) -> BScene:
     """One gate, axis X, on a strip of floor; its blocks as the layout builds that gate unless given."""
@@ -484,6 +495,7 @@ def scenes():
         (lone_gate("bg_gate_west_lit", "west", "lit"), g, 1.0, 900),
         (lone_gate("bg_gate_copy", "west", "open", frame="end_stone_bricks", key="end_stone_bricks", keystone="end_stone_bricks",
                    floor="end_stone"), g, 1.0, 900),
+        (plaza_side(), dict(yawDeg=200, pitchDeg=-4, distance=160, target=[0, -19, 0], ortho=True, orthoScale=84), 0.3, 1000),
         (statue("bg_statue_unending", "unending"), dict(yawDeg=-22, pitchDeg=22, distance=108, target=[0, 6.5, 0], fovDeg=16), 1.0, 900),
         (glimmer(), dict(yawDeg=-30, pitchDeg=10, distance=120, target=[0, 6, 0], fovDeg=9), 1.0, 600),
         (pocket(), dict(yawDeg=200, pitchDeg=12, distance=150, target=[-8, 40, 0], ortho=True, orthoScale=56), 1.0, 900),

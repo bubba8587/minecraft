@@ -26,7 +26,7 @@ RENDERS = ["render_blocks", "render_carved_blocks", "render_vault_blocks", "rend
            "render_totems", "render_bosses", "poses_stoker", "poses_scuttler", "poses_tether",
            "poses_wither_captain", "poses_boss_piglin",
            "poses_treasures", "poses_gems", "poses_soulfire", "poses_undead", "poses_lava_fishing", "poses_creepers_drowned", "poses_graveyards", "poses_camps", "poses_beacons_mining", "poses_spiders_slimes", "poses_fabricators", "poses_endermen", "poses_beginning",
-           "poses_glimmer", "poses_fortresses_glider"]
+           "poses_glimmer", "poses_fortresses_glider", "poses_fragments"]
 SPREADS = {
     "amethyst": "tunic_amethyst", "stoker": "tunic_stoker", "scuttler": "tunic_scuttler", "tether": "tunic_tether",
     "glimmer": "tunic_glimmer", "fortresses_glider": "tunic_fortresses_glider",
@@ -36,7 +36,7 @@ SPREADS = {
     "undead": "tunic_undead", "lava_fishing": "tunic_lava_fishing",
     "creepers_drowned": "tunic_creepers_drowned", "graveyards": "tunic_graveyards",
     "camps": "tunic_camps", "beacons_mining": "tunic_beacons_mining",
-    "spiders_slimes": "tunic_spiders_slimes", "beginning": "tunic_beginning", "after": "tunic_after",
+    "spiders_slimes": "tunic_spiders_slimes", "gates": "tunic_gates", "beginning": "tunic_beginning", "after": "tunic_after",
     "fabricators": "tunic_fabricators", "endermen": "tunic_endermen",
     "front": "tunic_front", "secrets": "tunic_secrets", "memo": "tunic_memo",
 }
