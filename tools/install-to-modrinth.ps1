@@ -94,9 +94,8 @@ Write-Output "Installed into '$Profile':"
 Get-ChildItem $target -Filter "*.jar" | ForEach-Object { "  $($_.Name)" }
 
 # Our 32x textures (B16): the combined resource pack resourcepacks/bubbas_32x, built by tools/pack.py, copied into the
-# profile's resourcepacks/ (replacing only older copies of it) and switched on in options.txt, above any Faithful
-# 32x (file/Faithful...) or Classic Faithful 32x Jappa (file/CF32J...) entry. Old built-in entries (bubbas_<mod>:bubbas_<mod>_32x) are dropped.
-# Pack switched off in the Modrinth app (renamed to .zip.disabled): the new copy stays disabled and off in options.txt.
+# profile's resourcepacks/ (replacing only older copies of it). Never switched on: an older copy that was on is swapped
+# for the new one in place in options.txt; otherwise it stays off. Old built-in entries (bubbas_<mod>:bubbas_<mod>_32x) are dropped.
 $packScript = Join-Path $root "tools\pack.py"
 if (Get-Command python -ErrorAction SilentlyContinue) { & python $packScript build bubbas_32x } else { & py -3 $packScript build bubbas_32x }
 if ($LASTEXITCODE -ne 0) { throw "Building the 32x resource pack failed." }
@@ -117,16 +116,18 @@ if (Test-Path $options) {
 	$i = [array]::FindIndex($lines, [Predicate[string]] { param($l) $l.StartsWith("resourcePacks:") })
 	$packs = if ($i -ge 0) { @(ConvertFrom-Json $lines[$i].Substring("resourcePacks:".Length)) } else { @("vanilla", "fabric") }
 	$entry = "file/bubbas_32x-$packVersion.zip"
-	$kept = @($packs | Where-Object { $_ -notmatch '^bubbas_[a-z0-9_]+:bubbas_[a-z0-9_]+_32x$' -and $_ -notmatch '^file/bubbas_32x-.*\.zip$' })
-	$cf = -1
-	for ($k = 0; $k -lt $kept.Count; $k++) { if ($kept[$k] -like "file/CF32J*" -or $kept[$k] -like "file/Faithful*") { $cf = $k } }
-	$new = if ($packOff) { $kept } elseif ($cf -ge 0) { @($kept[0..$cf]) + $entry + @($kept | Select-Object -Skip ($cf + 1)) } else { $kept + $entry }
-	$line = "resourcePacks:" + (ConvertTo-Json @($new) -Compress)
-	if ($i -ge 0) { $lines[$i] = $line } else { $lines += $line }
-	Set-Content -Path $options -Value $lines -Encoding utf8NoBOM
-	Write-Output ("  options.txt: $entry " + $(if ($packOff) { "left off (disabled in the Modrinth app)" } else { "switched on" }))
-} else {
-	Write-Output "No options.txt in '$Profile' yet: start the game once, then run this again to switch the 32x pack on."
+	$wasOn = -not $packOff -and [bool]($packs | Where-Object { $_ -match '^file/bubbas_32x-.*\.zip$' })
+	$new = @()
+	foreach ($p in $packs) {
+		if ($p -match '^bubbas_[a-z0-9_]+:bubbas_[a-z0-9_]+_32x$') { continue }
+		if ($p -match '^file/bubbas_32x-.*\.zip$') { if ($wasOn -and -not ($new -contains $entry)) { $new += $entry }; continue }
+		$new += $p
+	}
+	if ($i -ge 0) {
+		$lines[$i] = "resourcePacks:" + (ConvertTo-Json @($new) -Compress)
+		Set-Content -Path $options -Value $lines -Encoding utf8NoBOM
+	}
+	Write-Output ("  options.txt: $entry " + $(if ($wasOn) { "kept on (was on)" } else { "left off (turn it on in Options > Resource Packs)" }))
 }
 
 # The test world (specs/testworld/README.md): copy the pristine world into saves/ if the profile has none. -ResetWorld
