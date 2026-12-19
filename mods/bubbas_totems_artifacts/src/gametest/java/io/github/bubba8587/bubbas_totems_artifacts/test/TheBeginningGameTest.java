@@ -542,6 +542,30 @@ public class TheBeginningGameTest {
 		helper.succeed();
 	}
 
+	/** The creative {@code finality} command reaches Finality the normal way. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 40)
+	public void finalityCommandReachesFinality(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		BeginningState state = BeginningState.get(server);
+		boolean was = state.isFinalityUnlocked();
+		restoreFinalityWhenDone(helper, was);
+		state.lockFinality();
+		var source = server.createCommandSourceStack().withSuppressedOutput();
+		server.getCommands().performPrefixedCommand(source, "bubbas_totems_artifacts finality");
+		ServerLevel beginning = BeginningSanctuary.level(server);
+		helper.assertTrue(beginning != null, MISSING);
+		helper.assertTrue(state.isFinalityUnlocked() && state.allAvailableDimensionsLinked(), "the command didn't reach Finality");
+		helper.assertTrue(BeginningSanctuary.countMissingPlinths(beginning) == 0, "plinths left empty");
+		BlockState altar = beginning.getBlockState(BeginningSanctuaryBuilder.HEART_ALTAR_STATUE);
+		helper.assertTrue(altar.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(altar) == TotemType.BEGINNING, "no Totem of the Beginning on the altar");
+		BlockState island = beginning.getBlockState(BeginningSanctuaryBuilder.FINALITY_STATUE);
+		helper.assertTrue(island.is(ModBlocks.TOTEM_STATUE) && TotemStatueBlock.type(island) == TotemType.UNENDING, "no Finality Island");
+		if (was) {
+			state.unlockFinality();
+		}
+		helper.succeed();
+	}
+
 	/** Wild Glimmers: one appears over the plaza, settles with a normal light, and ignores a player's right-click. */
 	@GameTest(structure = TestSupport.FIELD, maxTicks = 600)
 	public void wildGlimmersSettleAndIgnorePlayers(GameTestHelper helper) {

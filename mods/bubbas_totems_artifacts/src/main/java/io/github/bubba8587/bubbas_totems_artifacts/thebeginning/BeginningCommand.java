@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
-/** Creative shortcuts for The Beginning: {@code beginning_gate} (this dimension's lit gate) and {@code fill_plinths}. */
+/** Creative shortcuts for The Beginning: {@code beginning_gate} (this dimension's lit gate), {@code fill_plinths} and {@code finality}. */
 public final class BeginningCommand {
 	private BeginningCommand() {
 	}
@@ -29,7 +29,8 @@ public final class BeginningCommand {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
 				Commands.literal(BubbasTotemsArtifacts.MOD_ID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.then(Commands.literal("beginning_gate").executes(BeginningCommand::gate))
-						.then(Commands.literal("fill_plinths").executes(BeginningCommand::fillPlinths))));
+						.then(Commands.literal("fill_plinths").executes(BeginningCommand::fillPlinths))
+						.then(Commands.literal("finality").executes(BeginningCommand::finality))));
 	}
 
 	/** Builds this dimension's 14-rune gate 3 blocks in front of the player, carved and lit, facing them. */
@@ -69,6 +70,41 @@ public final class BeginningCommand {
 			c.getSource().sendFailure(Component.literal("The Beginning isn't loaded."));
 			return 0;
 		}
+		int placed = fill(beginning);
+		c.getSource().sendSuccess(() -> Component.literal("Set " + placed + " plinth statues."), true);
+		return placed;
+	}
+
+	/** Links every dimension, fills the plinths and crowns the Heart Altar, so Finality happens as it does in play. */
+	private static int finality(CommandContext<CommandSourceStack> c) {
+		var server = c.getSource().getServer();
+		ServerLevel beginning = BeginningSanctuary.level(server);
+		if (beginning == null) {
+			c.getSource().sendFailure(Component.literal("The Beginning isn't loaded."));
+			return 0;
+		}
+		if (BeginningState.get(server).isFinalityUnlocked()) {
+			c.getSource().sendFailure(Component.literal("This world has already reached Finality."));
+			return 0;
+		}
+		for (var dim : java.util.List.of(BeginningTuning.OVERWORLD_ID, BeginningTuning.NETHER_ID, BeginningTuning.END_ID)) {
+			BeginningSanctuary.onDimensionLinked(server, dim, BlockPos.ZERO, null, true);
+		}
+		fill(beginning);
+		BlockPos altar = BeginningSanctuaryBuilder.HEART_ALTAR_STATUE;
+		beginning.setBlock(altar, TotemStatueBlock.stateFor(TotemType.BEGINNING).setValue(TotemStatueBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
+		BeginningSanctuary.onStatuePlaced(beginning, altar, TotemType.BEGINNING);
+		boolean reached = BeginningState.get(server).isFinalityUnlocked();
+		if (!reached) {
+			c.getSource().sendFailure(Component.literal("Finality didn't trigger."));
+			return 0;
+		}
+		c.getSource().sendSuccess(() -> Component.literal("Reached Finality."), true);
+		return 1;
+	}
+
+	/** Places each empty player-filled plinth's statue; how many it set. */
+	private static int fill(ServerLevel beginning) {
 		BeginningSanctuary.ensureReady(beginning);
 		int set = 0;
 		for (BeginningSanctuaryBuilder.Plinth plinth : BeginningSanctuaryBuilder.PLINTHS) {
@@ -80,8 +116,6 @@ public final class BeginningCommand {
 			BeginningSanctuary.onStatuePlaced(beginning, plinth.statuePos(), plinth.type());
 			set++;
 		}
-		int placed = set;
-		c.getSource().sendSuccess(() -> Component.literal("Set " + placed + " plinth statues."), true);
-		return placed;
+		return set;
 	}
 }
