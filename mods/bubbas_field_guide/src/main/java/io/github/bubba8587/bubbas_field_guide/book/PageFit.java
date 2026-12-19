@@ -12,7 +12,7 @@ public record PageFit(float scale, boolean crisp, int pageW, int pageH, int left
 		int header = BubbasFieldGuideTuning.HEADER * guiScale;
 		int footer = BubbasFieldGuideTuning.FOOTER * guiScale;
 		int tightFooter = BubbasFieldGuideTuning.TIGHT_FOOTER * guiScale;
-		float byWidth = (screenW - 2 * BubbasFieldGuideTuning.SIDE_MARGIN * guiScale) / (2.0F * artW);
+		float byWidth = (screenW - 2 * (BubbasFieldGuideTuning.SIDE_MARGIN + BubbasFieldGuideTuning.BOOKMARK_ROOM) * guiScale) / (2.0F * artW);
 		float loose = Math.min(byWidth, (screenH - header - footer) / (float) artH);
 		float tight = Math.min(byWidth, (screenH - tightFooter) / (float) artH);
 		int whole = (int) Math.floor(tight);
@@ -37,6 +37,29 @@ public record PageFit(float scale, boolean crisp, int pageW, int pageH, int left
 	/** The spread's bottom edge in GUI pixels. */
 	public int bottomGui() {
 		return Math.ceilDiv(this.top + this.pageH, this.guiScale);
+	}
+
+	/** Which page this screen point is on: 0 left, 1 right, -1 neither. */
+	public int side(double sx, double sy) {
+		if (sy < this.top || sy >= this.top + this.pageH || sx < this.left || sx >= this.left + 2 * this.pageW) {
+			return -1;
+		}
+		return sx < this.left + this.pageW ? 0 : 1;
+	}
+
+	/** A screen point as page-art pixels on that side's page: {x, y}. */
+	public double[] art(double sx, double sy, int side) {
+		return new double[] {(sx - this.left - side * this.pageW) / this.scale, (sy - this.top) / this.scale};
+	}
+
+	/** A page-art x on that side's page, in screen pixels. */
+	public int screenX(double ax, int side) {
+		return this.left + side * this.pageW + Math.round((float) (ax * this.scale));
+	}
+
+	/** A page-art y, in screen pixels. */
+	public int screenY(double ay) {
+		return this.top + Math.round((float) (ay * this.scale));
 	}
 
 	/** Share of the screen's width the spread covers. */

@@ -23,12 +23,25 @@ import net.minecraft.resources.Identifier;
  * export-mod), unlocks from {@code field_guide/unlocks.json}, keyed by subject and side so a renumbered book keeps
  * them (specs/field-guide-mod.md).
  */
-public record PageIndex(int pageWidth, int pageHeight, int lockedPaper, int lockedInk, Map<Integer, Page> pages) {
+public record PageIndex(int pageWidth, int pageHeight, int lockedPaper, int lockedInk, Map<Integer, Page> pages, List<Chapter> chapters) {
 	public static final String PAGES = "/assets/bubbas_field_guide/field_guide/pages.json";
 	public static final String UNLOCKS = "/assets/bubbas_field_guide/field_guide/unlocks.json";
 
 	/** One page: its number, art, subject and what unlocks it. */
 	public record Page(int number, Identifier texture, String subject, String what, String unlockText, Unlock unlock) {
+	}
+
+	/** One chapter of the running order: its bookmark's label, its name, and its built pages in order. */
+	public record Chapter(String tab, String name, List<Integer> pages) {
+		/** Whether this spread (by its left page) holds one of the chapter's pages. */
+		public boolean holds(int left) {
+			return this.pages.contains(left) || this.pages.contains(left + 1);
+		}
+
+		/** The chapter's first page this player has, if any. */
+		public int firstOpen(PageIndex book, Predicate<Identifier> done) {
+			return this.pages.stream().filter(n -> book.pages().get(n).unlock().unlocked(done)).findFirst().orElse(-1);
+		}
 	}
 
 	/** Loads both files from the mod's own resources. */
@@ -51,10 +64,19 @@ public record PageIndex(int pageWidth, int pageHeight, int lockedPaper, int lock
 			out.put(number, new Page(number, Identifier.parse(p.get("texture").getAsString()), subject,
 					p.get("what").getAsString(), p.get("unlock").getAsString(), Unlock.parse(unlock)));
 		}
+		List<Chapter> chapters = new ArrayList<>();
+		if (pages.has("chapters")) {
+			for (JsonElement e : pages.getAsJsonArray("chapters")) {
+				JsonObject c = e.getAsJsonObject();
+				List<Integer> numbers = new ArrayList<>();
+				c.getAsJsonArray("pages").forEach(n -> numbers.add(n.getAsInt()));
+				chapters.add(new Chapter(c.get("tab").getAsString(), c.get("name").getAsString(), List.copyOf(numbers)));
+			}
+		}
 		JsonObject locked = pages.getAsJsonObject("locked");
 		var size = pages.getAsJsonArray("page_size");
 		return new PageIndex(size.get(0).getAsInt(), size.get(1).getAsInt(), colour(locked.get("paper").getAsString()),
-				colour(locked.get("ink").getAsString()), Collections.unmodifiableMap(out));
+				colour(locked.get("ink").getAsString()), Collections.unmodifiableMap(out), List.copyOf(chapters));
 	}
 
 	/** The left page number of every spread with at least one page, in order: a spread is an even page and the odd one after. */
@@ -87,7 +109,7 @@ public record PageIndex(int pageWidth, int pageHeight, int lockedPaper, int lock
 		return 0xFF000000 | Integer.parseInt(hex.substring(1), 16);
 	}
 
-	private static JsonObject read(String path) {
+	static JsonObject read(String path) {
 		try (InputStream in = PageIndex.class.getResourceAsStream(path)) {
 			if (in == null) {
 				throw new IllegalStateException("missing " + path);

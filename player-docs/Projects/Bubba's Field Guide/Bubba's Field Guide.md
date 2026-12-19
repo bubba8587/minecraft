@@ -29,6 +29,10 @@ side: client and server
 - The guide opens on two facing pages. Turn pages with the arrows under the book, the Left and Right arrow keys, A and D, Page Up and Page Down, or the mouse wheel.
 - It opens where you last left it. Escape closes it and goes back to where you opened it from (the pause menu or the game); the B key closes it too.
 - Pages point to each other by page number. A thing half shown on one page often makes sense only once you find another, so it pays to flip back.
+- Click a page tab (a small number with a pointer, like "18▶") or a black arrow box ("p.14") to go straight to that page; the contents lines work the same way. A tab lights up when the mouse is over it. A tab to a page you haven't found yet still takes you there, to its blank page.
+- After a jump, a hooked arrow appears left of the page arrows: click it, press Backspace or use the mouse's back button to go back where you were, as many jumps back as you made. Closing the guide forgets them.
+- Bookmarks down the right edge of the book stand for its chapters: hover one for the chapter's name, click it to go to the first page of that chapter you have. The chapter you are in sticks out in red; a chapter where you haven't found any page yet is gray and does nothing.
+- Home goes to the contents and End to the last page you have.
 - In singleplayer the game is paused while the guide is open; a page earned in play shows the next time you open it.
 - The pages fill the screen as far as they can: on a 2560 x 1440 screen they show at their own size, pixel for pixel; smaller screens shrink them and larger ones enlarge them.
 
@@ -47,7 +51,7 @@ side: client and server
 
 ## Textures
 
-- The button and its new-page dot come in vanilla-style 16x; its 32x version, in the style of Faithful 32x, is in **Bubba's Mods 32x** (see [[Installing Resource Packs]]).
+- The button, its new-page dot, the bookmarks and the back arrow come in vanilla-style 16x; their 32x versions, in the style of Faithful 32x, is in **Bubba's Mods 32x** (see [[Installing Resource Packs]]).
 - The guide's pages are illustrations and look the same with any resource pack.
 
 ## Compatibility

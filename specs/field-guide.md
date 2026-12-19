@@ -172,6 +172,6 @@ The new Beginning content (white void → galaxy, Echoes, echoing camps, the Une
 
 ## How it's built
 
-- `tools/posters/book.py`: the running order, page numbers and unlocks (above), `flatplan` and `states`; outputs in gitignored `build/posters/book/`, overwritten each run. `export-mod` writes the pages into the Field Guide mod (`specs/field-guide-mod.md` "Page art").
+- `tools/posters/book.py`: the running order, page numbers and unlocks (above), `flatplan` and `states`; outputs in gitignored `build/posters/book/`, overwritten each run. `export-mod` writes the pages, their click targets (every tab, arrow box and contents line, measured in the spread's HTML) and the chapters into the Field Guide mod (`specs/field-guide-mod.md` "Page art", "Navigation"). In the game the tabs are buttons, so a page reference drawn with `page_tab`'s shape (a number then the 9 x 12 pointer) or ending "p.N" in a small box is clickable with no extra work; anything else that should jump carries `data-goto="N"`, as the contents' lines do.
 - `tools/posters/links.py`: the link registry and its check, run by `guides.py --links`.
 - Subject modules keep building their own two pages with `guidekit.py`, and name the links they draw in `LINKS = {"<id>": "<partner subject>"}`. The kit is not bent to fit the book: openings that only the book needs are drawn in the subject's module or in book-level helpers, never by changing what the kit's existing pieces do.

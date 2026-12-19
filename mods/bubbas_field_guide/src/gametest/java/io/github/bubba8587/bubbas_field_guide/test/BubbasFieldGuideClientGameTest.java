@@ -1,5 +1,8 @@
 package io.github.bubba8587.bubbas_field_guide.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.bubba8587.bubbas_field_guide.book.Bookmarks;
+import io.github.bubba8587.bubbas_field_guide.book.Hotspots;
 import io.github.bubba8587.bubbas_field_guide.book.PageFit;
 import io.github.bubba8587.bubbas_field_guide.client.ClientUnlocks;
 import io.github.bubba8587.bubbas_field_guide.client.FieldGuideScreen;
@@ -23,7 +26,9 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
  * spread, at 1280x720, 2560x1440 (pages 1:1) and 3840x2160 (a smooth fit); no pip once the book was opened; the crypt yard's advancement
  * playing one page sound and bringing the pip back (16x and 32x); the crypt yard's
  * advancement granted and the book on pp.12-13 with p.13 still locked, at 1280x720 (art shrunk to fit) and 1920x1080 (art at
- * its own size); the B key opening the book from play on the spread last read and closing it again. Screenshots go to build/run/clientGameTest/screenshots/.
+ * its own size); navigation at 1920x1080 and 2560x1440 (a page tab hovered and clicked, back, Home, the mouse's back button,
+ * End, the Contents bookmark hovered and clicked, a dim bookmark hovered and inert) and the bookmarks in the 32x pack; the B key
+ * opening the book from play on the spread last read and closing it again. Screenshots go to build/run/clientGameTest/screenshots/.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class BubbasFieldGuideClientGameTest implements FabricClientGameTest {
@@ -119,6 +124,20 @@ public class BubbasFieldGuideClientGameTest implements FabricClientGameTest {
 			context.getInput().resizeWindow(1920, 1080);
 			context.waitTicks(10);
 			context.takeScreenshot("fieldguide-spread-1080");
+			navigation(context, "1080", true);
+			context.getInput().resizeWindow(2560, 1440);
+			context.waitTicks(10);
+			context.runOnClient(mc -> ((FieldGuideScreen) mc.gui.screen()).open(FieldGuideScreen.index().number("graveyards", false)));
+			navigation(context, "1440", false);
+			setPack(context, true);
+			context.setScreen(() -> new FieldGuideScreen(new PauseScreen(true)));
+			context.waitTicks(5);
+			hoverBookmark(context, 0);
+			context.takeScreenshot("fieldguide-nav-32x-1440");
+			setPack(context, false);
+			context.setScreen(() -> new FieldGuideScreen(new PauseScreen(true)));
+			context.waitTicks(2);
+			context.runOnClient(mc -> ((FieldGuideScreen) mc.gui.screen()).open(FieldGuideScreen.index().number("graveyards", false)));
 			context.getInput().resizeWindow(1280, 720);
 			context.setScreen(() -> null);
 
@@ -137,6 +156,112 @@ public class BubbasFieldGuideClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("fieldguide-key");
 			context.getInput().pressKey(OpenKey.KEY);
 			context.waitForScreen(null);
+		}
+	}
+
+	/**
+	 * On pp.12-13 with only p.12 open: hover p.12's tab to p.6, click it (lands on pp.6-7, locked), go back with Backspace;
+	 * Home then the mouse's back button; hover the Contents bookmark and a dim one (Helpers, nothing open); End.
+	 */
+	private static void navigation(ClientGameTestContext context, String size, boolean full) {
+		int yard = context.computeOnClient(mc -> FieldGuideScreen.index().number("graveyards", false));
+		int camps = context.computeOnClient(mc -> FieldGuideScreen.index().number("camps", false));
+		double[] tab = context.computeOnClient(mc -> {
+			FieldGuideScreen book = (FieldGuideScreen) mc.gui.screen();
+			Hotspots.Spot spot = FieldGuideScreen.hotspots().on(yard).stream().filter(s -> s.to() == camps).findFirst()
+					.orElseThrow(() -> new AssertionError("p." + yard + " has no tab to p." + camps));
+			return new double[] {book.fit().screenX(spot.x() + spot.w() / 2.0, 0), book.fit().screenY(spot.y() + spot.h() / 2.0)};
+		});
+		context.getInput().setCursorPos(tab[0], tab[1]);
+		context.waitTicks(5);
+		context.runOnClient(mc -> {
+			int gui = mc.getWindow().getGuiScale();
+			var hover = ((FieldGuideScreen) mc.gui.screen()).spotAt(tab[0] / gui, tab[1] / gui);
+			if (hover == null || hover.spot().to() != camps) {
+				throw new AssertionError(size + ": the tab to p." + camps + " isn't under the mouse: " + hover);
+			}
+		});
+		context.takeScreenshot("fieldguide-nav-tab-" + size);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(5);
+		expectSpread(context, camps, size + ": clicking the tab");
+		if (full) {
+			context.getInput().setCursorPos(0, 0);
+			context.waitTicks(3);
+			context.takeScreenshot("fieldguide-nav-jumped-" + size);
+		}
+		context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+		context.waitTicks(5);
+		expectSpread(context, yard, size + ": Backspace");
+		if (full) {
+			context.takeScreenshot("fieldguide-nav-back-" + size);
+			context.getInput().pressKey(InputConstants.KEY_HOME);
+			context.waitTicks(2);
+			expectSpread(context, 2, size + ": Home");
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_4);
+			context.waitTicks(2);
+			expectSpread(context, yard, size + ": the mouse's back button");
+			context.getInput().pressKey(InputConstants.KEY_END);
+			context.waitTicks(2);
+			int memo = context.computeOnClient(mc -> FieldGuideScreen.index().number("memo", false));
+			expectSpread(context, memo, size + ": End (the memo is the last page open)");
+			context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+			context.waitTicks(2);
+			expectSpread(context, yard, size + ": back from End");
+		}
+		hoverBookmark(context, 0);
+		context.runOnClient(mc -> {
+			FieldGuideScreen book = (FieldGuideScreen) mc.gui.screen();
+			if (book.bookmarkAt(mc.mouseHandler.getScaledXPos(mc.getWindow()), mc.mouseHandler.getScaledYPos(mc.getWindow())) != 0) {
+				throw new AssertionError(size + ": the Contents bookmark should answer the mouse");
+			}
+		});
+		context.takeScreenshot("fieldguide-nav-bookmark-" + size);
+		int helpers = context.computeOnClient(mc -> {
+			var chapters = FieldGuideScreen.index().chapters();
+			for (int i = 0; i < chapters.size(); i++) {
+				if (chapters.get(i).pages().contains(FieldGuideScreen.index().number("amethyst", false))) {
+					return i;
+				}
+			}
+			throw new AssertionError("no chapter holds the Amethyst Golem");
+		});
+		hoverBookmark(context, helpers);
+		context.runOnClient(mc -> {
+			FieldGuideScreen book = (FieldGuideScreen) mc.gui.screen();
+			if (book.bookmarkAt(mc.mouseHandler.getScaledXPos(mc.getWindow()), mc.mouseHandler.getScaledYPos(mc.getWindow())) != -1) {
+				throw new AssertionError(size + ": a chapter with nothing open should be inert");
+			}
+		});
+		context.takeScreenshot("fieldguide-nav-dim-" + size);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+		expectSpread(context, yard, size + ": clicking a dim bookmark does nothing");
+		hoverBookmark(context, 0);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+		expectSpread(context, 2, size + ": the Contents bookmark");
+		context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+		context.waitTicks(2);
+		expectSpread(context, yard, size + ": back from the Contents bookmark");
+		context.getInput().setCursorPos(0, 0);
+	}
+
+	/** Puts the mouse on the middle of the shown part of the {@code i}th chapter bookmark. */
+	private static void hoverBookmark(ClientGameTestContext context, int i) {
+		double[] at = context.computeOnClient(mc -> {
+			Bookmarks marks = ((FieldGuideScreen) mc.gui.screen()).bookmarks();
+			int gui = mc.getWindow().getGuiScale();
+			return new double[] {(marks.x() + Bookmarks.TUCK + (Bookmarks.W - Bookmarks.TUCK) / 2.0) * gui, (marks.y(i) + Bookmarks.H / 2.0) * gui};
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(5);
+	}
+
+	private static void expectSpread(ClientGameTestContext context, int left, String what) {
+		int at = context.computeOnClient(mc -> ((FieldGuideScreen) mc.gui.screen()).left());
+		if (at != left) {
+			throw new AssertionError(what + " should show pp." + left + "-" + (left + 1) + ", shows pp." + at + "-" + (at + 1));
 		}
 	}
 

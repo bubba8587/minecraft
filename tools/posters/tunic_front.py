@@ -114,12 +114,13 @@ def contents() -> str:
         page = "??" if subject in HIDDEN else (str(e.pages[0]) if built else "???")
         name = (f'<span style="display:flex; align-items:center; height:26px;">{gk._sga_img_tag(word, ink, scale=3, opacity=0.9)}</span>'
                 if title is None else f"<span>{title if built else '???'}</span>")
-        return (f'<div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid {rule};'
+        goto = "" if subject in HIDDEN or not built else f' data-goto="{e.pages[0]}"'
+        return (f'<div{goto} style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid {rule};'
                 f' padding:6px 2px 2px; font:700 24px Liberation Sans; color:{T.ink};">{name}<span>{page}</span></div>')
 
     things = "".join(line(i) for i in THINGS)
     places = "".join(line(i, "#A89A78") for i in PLACES)
-    loose = "".join(f'<div style="display:flex; justify-content:space-between; padding:3px 6px; font:700 24px Liberation Sans;'
+    loose = "".join(f'<div data-goto="{entries[s].pages[0]}" style="display:flex; justify-content:space-between; padding:3px 6px; font:700 24px Liberation Sans;'
                     f' color:{T.ink};"><span>{t}</span><span>{entries[s].pages[0]}</span></div>' for t, _, s in LOOSE)
     maps = (f'<svg width="330" height="62" viewBox="0 0 330 62"><polygon points="286,14 328,14 314,31 328,48 286,48" fill="{T.border}"'
             f' stroke="#221830" stroke-width="2.6" stroke-linejoin="round"/><rect x="4" y="4" width="296" height="46" rx="6" fill="{T.accent}"'

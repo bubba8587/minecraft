@@ -1,7 +1,10 @@
 {
 	"gui.bubbas_field_guide.back": "Previous pages",
 	"gui.bubbas_field_guide.forward": "Next pages",
+	"gui.bubbas_field_guide.go_to": "p. %s",
 	"gui.bubbas_field_guide.open": "Field Guide",
+	"gui.bubbas_field_guide.return": "Back",
+	"gui.bubbas_field_guide.return_to": "Back to pp. %s-%s",
 	"gui.bubbas_field_guide.title": "Field Guide",
 	"key.bubbas_field_guide.open": "Open Field Guide",
 	"key.category.bubbas_field_guide.field_guide": "Bubba's Field Guide"
