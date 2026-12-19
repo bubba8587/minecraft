@@ -24,7 +24,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.change_of_heart.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

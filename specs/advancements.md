@@ -5,6 +5,7 @@
 
 ## Design principles
 
+- **The Field Guide reveals secrets, not the advancement tree** (owner, 2026-12-18): an advancement a Field Guide page opens on, and every advancement under it, is hidden until earned (`display.hidden`), so the tree never previews what the book hasn't shown yet (vanilla otherwise shows anything up to two steps below an earned advancement). `tools/advancements.py` applies this from the book's `unlocks.json`, tab roots excepted, so a new page's unlock is hidden automatically and `--check` (CI) catches a stale file. The tutorial role below applies to what stays visible: plain features with no page of their own.
 - **Silent tutorial first, trophy second.** Because these mods stay vanilla-first with minimal HUD clutter, advancements do the job of hinting at hidden systems—robbing sleepers, crouching to defuse creepers, whole-song tuning on Amethyst Golems, inverted gems, floor-chosen stone generators, upside-down beacons, and Soulguard.
 - **Vanilla tone.** Short, dry, concrete descriptions (no hype copy, no exclamation-mark spam). Titles mix straightforward milestones with dry Minecraft-style wordplay.
 - **Real progression, no checklist bloat.** Every advancement marks a distinct moment or mechanic rather than grinding minor variations.

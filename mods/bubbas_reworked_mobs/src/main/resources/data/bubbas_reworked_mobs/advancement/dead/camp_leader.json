@@ -27,7 +27,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.camp_leader.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

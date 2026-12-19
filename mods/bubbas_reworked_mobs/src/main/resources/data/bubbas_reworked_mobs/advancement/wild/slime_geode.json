@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.slime_geode.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

@@ -18,7 +18,8 @@
     "description": {
       "translate": "advancements.bubbas_infused_gems.crown_jewels.description"
     },
-    "frame": "challenge"
+    "frame": "challenge",
+    "hidden": true
   },
   "requirements": [
     [

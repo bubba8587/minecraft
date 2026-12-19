@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mining.story.lucky_strike.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

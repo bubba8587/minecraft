@@ -27,7 +27,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.captains_helm.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

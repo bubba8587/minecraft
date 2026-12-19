@@ -57,7 +57,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.soul_searching.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

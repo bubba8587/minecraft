@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_infused_gems.grind.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

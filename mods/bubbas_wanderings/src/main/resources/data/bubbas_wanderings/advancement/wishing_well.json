@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_wanderings.wishing_well.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

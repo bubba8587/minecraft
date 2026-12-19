@@ -19,7 +19,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_world_tweaks.hot_catch.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

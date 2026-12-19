@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.peekaboo.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

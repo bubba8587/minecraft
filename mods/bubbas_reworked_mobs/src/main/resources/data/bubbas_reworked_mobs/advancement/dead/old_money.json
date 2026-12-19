@@ -18,7 +18,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.old_money.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

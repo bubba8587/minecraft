@@ -25,7 +25,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.fabricator.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

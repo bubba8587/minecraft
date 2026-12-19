@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_beacons.nether.one_slot.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

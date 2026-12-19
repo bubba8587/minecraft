@@ -23,7 +23,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_world_tweaks.tether_golem.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

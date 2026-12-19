@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_world_tweaks.tether_link.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

@@ -60,7 +60,8 @@
     "description": {
       "translate": "advancements.bubbas_world_tweaks.fish_fry.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

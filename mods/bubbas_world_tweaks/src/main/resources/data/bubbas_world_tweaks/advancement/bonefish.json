@@ -19,7 +19,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_world_tweaks.bonefish.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.quiet_camp.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

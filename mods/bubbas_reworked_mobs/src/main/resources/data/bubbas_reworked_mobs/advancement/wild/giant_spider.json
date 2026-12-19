@@ -24,7 +24,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.giant_spider.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

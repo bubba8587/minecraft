@@ -21,7 +21,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_wanderings.first_wanderite.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

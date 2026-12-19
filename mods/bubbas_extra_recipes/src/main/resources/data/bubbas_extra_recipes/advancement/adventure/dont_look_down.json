@@ -30,7 +30,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_extra_recipes.adventure.dont_look_down.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

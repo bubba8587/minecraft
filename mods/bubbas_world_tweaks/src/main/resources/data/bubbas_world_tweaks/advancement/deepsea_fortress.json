@@ -26,7 +26,8 @@
     "description": {
       "translate": "advancements.bubbas_world_tweaks.deepsea_fortress.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

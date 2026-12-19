@@ -132,7 +132,8 @@
     "description": {
       "translate": "advancements.bubbas_totems_artifacts.all_totems.description"
     },
-    "frame": "challenge"
+    "frame": "challenge",
+    "hidden": true
   },
   "requirements": [
     [

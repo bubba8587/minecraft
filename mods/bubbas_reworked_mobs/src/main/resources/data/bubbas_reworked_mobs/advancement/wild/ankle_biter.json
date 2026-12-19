@@ -25,7 +25,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.ankle_biter.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

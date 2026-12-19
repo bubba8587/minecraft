@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.pickpocket.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

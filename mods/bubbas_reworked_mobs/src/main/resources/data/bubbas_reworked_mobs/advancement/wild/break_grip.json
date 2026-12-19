@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.break_grip.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

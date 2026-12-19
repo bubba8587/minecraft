@@ -29,7 +29,8 @@
     "description": {
       "translate": "advancements.bubbas_world_tweaks.courtyard_conduit.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

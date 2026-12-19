@@ -32,7 +32,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.trader_post.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

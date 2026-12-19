@@ -21,7 +21,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_totems_artifacts.relic_shred.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

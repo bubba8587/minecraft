@@ -132,7 +132,8 @@
     "description": {
       "translate": "advancements.bubbas_wanderings.every_site.description"
     },
-    "frame": "challenge"
+    "frame": "challenge",
+    "hidden": true
   },
   "requirements": [
     [

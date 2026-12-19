@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.cairn.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

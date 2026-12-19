@@ -23,7 +23,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_beacons.nether.hang_in_there.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

@@ -18,7 +18,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.clean_sweep.description"
     },
-    "frame": "challenge"
+    "frame": "challenge",
+    "hidden": true
   },
   "requirements": [
     [

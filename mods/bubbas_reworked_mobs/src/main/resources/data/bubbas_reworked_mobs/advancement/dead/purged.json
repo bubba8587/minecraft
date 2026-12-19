@@ -32,7 +32,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.purged.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

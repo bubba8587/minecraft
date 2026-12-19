@@ -24,7 +24,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.wither_captain.description"
     },
-    "frame": "challenge"
+    "frame": "challenge",
+    "hidden": true
   },
   "requirements": [
     [

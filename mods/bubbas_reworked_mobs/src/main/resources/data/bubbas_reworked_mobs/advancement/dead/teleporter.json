@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.teleporter.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

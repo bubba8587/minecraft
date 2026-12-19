@@ -18,7 +18,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.factory_reset.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

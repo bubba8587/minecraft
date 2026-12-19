@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_wanderings.look_through.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

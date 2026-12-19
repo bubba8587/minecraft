@@ -18,7 +18,8 @@
     "description": {
       "translate": "advancements.bubbas_world_tweaks.glimmer_light.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

@@ -25,7 +25,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.spider_lair.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

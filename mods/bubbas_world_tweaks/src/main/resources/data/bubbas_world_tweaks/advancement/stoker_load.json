@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_world_tweaks.stoker_load.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

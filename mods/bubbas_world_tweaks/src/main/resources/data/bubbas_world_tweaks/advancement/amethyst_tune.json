@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_world_tweaks.amethyst_tune.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

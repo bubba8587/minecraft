@@ -29,7 +29,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.largest_slime.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

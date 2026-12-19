@@ -29,7 +29,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_totems_artifacts.statue.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

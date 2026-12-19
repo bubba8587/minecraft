@@ -18,7 +18,8 @@
     "description": {
       "translate": "advancements.bubbas_infused_gems.beacon_gem.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

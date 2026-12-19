@@ -18,7 +18,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.wild.deep_breaths.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

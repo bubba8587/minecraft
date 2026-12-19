@@ -53,7 +53,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.camp.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

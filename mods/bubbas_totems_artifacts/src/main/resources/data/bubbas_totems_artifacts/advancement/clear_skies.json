@@ -17,7 +17,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_totems_artifacts.clear_skies.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

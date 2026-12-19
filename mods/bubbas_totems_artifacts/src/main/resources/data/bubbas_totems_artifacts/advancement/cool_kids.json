@@ -31,7 +31,8 @@
     "description": {
       "translate": "advancements.bubbas_totems_artifacts.cool_kids.description"
     },
-    "frame": "challenge"
+    "frame": "challenge",
+    "hidden": true
   },
   "requirements": [
     [

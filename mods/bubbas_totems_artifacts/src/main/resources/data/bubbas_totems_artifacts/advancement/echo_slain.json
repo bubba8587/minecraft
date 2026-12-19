@@ -23,7 +23,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_totems_artifacts.echo_slain.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

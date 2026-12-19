@@ -18,7 +18,8 @@
     "description": {
       "translate": "advancements.bubbas_reworked_beacons.nether.beam_me_down.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

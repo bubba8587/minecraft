@@ -25,7 +25,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_totems_artifacts.weathered_gate.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [

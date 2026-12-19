@@ -18,7 +18,8 @@
     "description": {
       "translate": "advancements.bubbas_totems_artifacts.haunted_camp_cleared.description"
     },
-    "frame": "goal"
+    "frame": "goal",
+    "hidden": true
   },
   "requirements": [
     [

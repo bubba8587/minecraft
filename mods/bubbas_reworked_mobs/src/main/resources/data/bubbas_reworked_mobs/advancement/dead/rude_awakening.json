@@ -23,7 +23,8 @@
     },
     "description": {
       "translate": "advancements.bubbas_reworked_mobs.dead.rude_awakening.description"
-    }
+    },
+    "hidden": true
   },
   "requirements": [
     [
