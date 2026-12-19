@@ -58,6 +58,8 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 	private @Nullable UUID carrierId;
 	private @Nullable Vec3 anchor;
 	private boolean waiting;
+	/** The tick a stepped-in Echo shows itself (0: none waiting). */
+	private int revealAt;
 	private boolean hurtThisTick;
 	private boolean landedThisTick;
 	private final Every repath;
@@ -184,6 +186,9 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		if (mind.is(EchoMind.State.GONE)) {
 			return;
 		}
+		if (this.revealAt > 0 && this.tickCount >= this.revealAt) {
+			reveal(level);
+		}
 		if (this.tickCount % EchoTuning.MIRROR_CHECK_TICKS == 0) {
 			keepMirroring();
 		}
@@ -263,15 +268,23 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		double x = spot.getX() + 0.5;
 		double z = spot.getZ() + 0.5;
 		float yaw = (float) (Mth.atan2(carrier.getZ() - z, carrier.getX() - x) * Mth.RAD_TO_DEG) - 90.0F;
+		// Moved while still unseen; it shows itself a few ticks later, once clients have caught up with the move
+		setHidden(true);
 		this.snapTo(x, spot.getY(), z, yaw, 0.0F);
 		this.setYHeadRot(yaw);
 		this.setYBodyRot(yaw);
 		this.getNavigation().stop();
-		setHidden(false);
-		level.sendParticles(UnendingParticles.GLINT, x, spot.getY() + 1.0, z, 14, 0.3, 0.7, 0.3, 0.02);
-		level.sendParticles(ParticleTypes.WHITE_ASH, x, spot.getY() + 1.0, z, 30, 0.4, 0.8, 0.4, 0.02);
-		level.playSound(null, x, spot.getY(), z, SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 1.2F, 0.7F);
+		this.revealAt = this.tickCount + EchoTuning.REVEAL_DELAY_TICKS;
 		return true;
+	}
+
+	/** Shows itself where it stepped in: the glint, ash and sigh. */
+	private void reveal(ServerLevel level) {
+		this.revealAt = 0;
+		setHidden(false);
+		level.sendParticles(UnendingParticles.GLINT, this.getX(), this.getY() + 1.0, this.getZ(), 14, 0.3, 0.7, 0.3, 0.02);
+		level.sendParticles(ParticleTypes.WHITE_ASH, this.getX(), this.getY() + 1.0, this.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 1.2F, 0.7F);
 	}
 
 	/**

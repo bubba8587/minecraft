@@ -86,6 +86,8 @@ public final class EchoTuning {
 
 	// --- the Echo Sword's echo strike and Echoes' damage rules ---
 	/** Ticks from a player's sword hit to its echo: half of vanilla's 20-tick hurt cooldown, so the echo lands just as a second hit could, before the sword's next full swing (12.5 ticks). */
+	/** Ticks a stepped-in Echo stays unseen at its new spot, so clients finish moving it before it shows (no glide). */
+	public static final int REVEAL_DELAY_TICKS = 4;
 	public static final int STRIKE_DELAY_TICKS = 10;
 	/** One echo per 1.5 s, shown on the sword as vanilla's cooldown sweep (about one full-strength swing in three echoes). */
 	public static final int STRIKE_COOLDOWN_TICKS = 30;
