@@ -23,7 +23,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /**
- * The Echo Sword's echo strike (specs/totems-artifacts/echoes.md, "The Echo Sword"): a player's hit lands again a beat
+ * The Echo Sword's echo strike (specs/totems-artifacts/echoes.md, "The Echo Sword"): a hit lands again a beat
  * later, a third as hard, through armor, pulling the target toward them.
  */
 public final class EchoStrike {
@@ -37,7 +37,7 @@ public final class EchoStrike {
 	/** Echoes waiting to land. */
 	private static final List<Pending> PENDING = new ArrayList<>();
 
-	private record Pending(ServerLevel level, Player attacker, LivingEntity target, float damage, long due) {
+	private record Pending(ServerLevel level, LivingEntity attacker, LivingEntity target, float damage, long due) {
 	}
 
 	private EchoStrike() {
@@ -49,8 +49,8 @@ public final class EchoStrike {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING.clear());
 	}
 
-	/** A player's Echo Sword hit on {@code target} has landed: its echo follows (the hit's damage is the hurt cooldown's last damage). */
-	public static void follow(Player attacker, LivingEntity target) {
+	/** An Echo Sword hit on {@code target} has landed (a player's, or the Finality Echo's): its echo follows (the hit's damage is the hurt cooldown's last damage). */
+	public static void follow(LivingEntity attacker, LivingEntity target) {
 		if (!(target.level() instanceof ServerLevel level) || !target.isAlive()) {
 			return;
 		}
@@ -81,7 +81,7 @@ public final class EchoStrike {
 	/** The echo lands: through armor, outside the hurt cooldown (the player's next swing still lands in full), and pulls. */
 	private static void land(ServerLevel level, Pending p) {
 		LivingEntity target = p.target();
-		Player attacker = p.attacker();
+		LivingEntity attacker = p.attacker();
 		if (!target.isAlive() || target.isRemoved() || target.level() != level || attacker.isRemoved() || attacker.level() != level) {
 			return;
 		}

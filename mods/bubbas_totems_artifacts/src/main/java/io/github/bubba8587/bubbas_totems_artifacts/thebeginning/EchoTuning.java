@@ -119,6 +119,8 @@ public final class EchoTuning {
 	public static final int COST_PRICELESS = 288;
 	/** Dragon egg, dragon head, heavy core (#unending_cost_unique), epic rarity: the whole bar, 36 Echoes. */
 	public static final int COST_UNIQUE = CHARGE_CAPACITY;
+	/** How often an Echo re-copies its carrier's armor (1 s). */
+	public static final int MIRROR_CHECK_TICKS = 20;
 	/** Glints over a block placed with charge, plus this many per doubling of its cost (1: 5, 32: 25, 576: 42). */
 	public static final int GLINTS_PER_PLACE = 5;
 	public static final double GLINTS_PER_COST_DOUBLING = 4.0;

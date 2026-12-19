@@ -316,4 +316,31 @@ public class EchoGameTest {
 		level.getServer().getPlayerList().remove(player);
 		helper.succeedWhen(() -> helper.assertTrue(echo.isRemoved(), "an Echo whose carrier logged out should fade away, state=" + echo.mind().state()));
 	}
+
+	/** Armor put on after an Echo appears is copied within a second; the Finality Echo's hits echo like an Echo Sword's. */
+	@GameTest(structure = TestSupport.FIELD, maxTicks = 80)
+	public void echoesKeepMirroringAndTheFinalityEchoStrikes(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = carrier(helper, new BlockPos(4, 1, 4), 0.0F);
+		EchoEntity echo = EchoSpawner.spawnAt(level, helper.absolutePos(new BlockPos(4, 1, 12)), player);
+		helper.assertTrue(echo != null && echo.getItemBySlot(EquipmentSlot.CHEST).isEmpty(), "a bare carrier's Echo should be bare");
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+		helper.runAfterDelay(EchoTuning.MIRROR_CHECK_TICKS + 5, () -> {
+			helper.assertTrue(echo.getItemBySlot(EquipmentSlot.CHEST).is(Items.NETHERITE_CHESTPLATE),
+					"the chestplate put on afterwards wasn't copied: " + echo.getItemBySlot(EquipmentSlot.CHEST));
+			echo.discard();
+			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			player.setHealth(player.getMaxHealth());
+			EchoEntity first = EchoSpawner.spawnWaiting(level, player);
+			helper.assertTrue(first != null, "no Finality Echo");
+			first.doHurtTarget(level, player);
+			float afterHit = player.getHealth();
+			helper.assertTrue(afterHit < player.getMaxHealth(), "the Finality Echo's hit didn't land");
+			helper.runAfterDelay(EchoTuning.STRIKE_DELAY_TICKS + 3, () -> {
+				helper.assertTrue(player.getHealth() < afterHit, "its echo strike didn't follow: " + afterHit + " -> " + player.getHealth());
+				first.discard();
+				helper.succeed();
+			});
+		});
+	}
 }

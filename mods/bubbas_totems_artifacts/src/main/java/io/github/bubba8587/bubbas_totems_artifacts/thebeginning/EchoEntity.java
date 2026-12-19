@@ -114,6 +114,20 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		this.setPersistenceRequired();
 	}
 
+	/** Wears whatever its carrier wears now, so putting armor on or off after it appears never outwits it. */
+	private void keepMirroring() {
+		ServerPlayer carrier = carrier();
+		if (carrier == null || carrier.level() != this.level()) {
+			return;
+		}
+		for (EquipmentSlot slot : ARMOR) {
+			ItemStack worn = carrier.getItemBySlot(slot);
+			if (!ItemStack.matches(this.getItemBySlot(slot), worn)) {
+				this.setItemSlot(slot, mirroredArmor(worn));
+			}
+		}
+	}
+
 	/** An exact copy of a worn armor piece: enchantments, trims and gems all work on the Echo as on its carrier. */
 	public static ItemStack mirroredArmor(ItemStack worn) {
 		return worn.copy();
@@ -169,6 +183,9 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		EchoMind mind = mind();
 		if (mind.is(EchoMind.State.GONE)) {
 			return;
+		}
+		if (this.tickCount % EchoTuning.MIRROR_CHECK_TICKS == 0) {
+			keepMirroring();
 		}
 		if (this.isPassenger()) {
 			this.stopRiding();
@@ -390,6 +407,10 @@ public class EchoEntity extends Monster implements EchoMind.Body {
 		boolean hit = super.doHurtTarget(level, target);
 		if (hit) {
 			this.landedThisTick = true;
+			// The Finality Echo's Echo Sword is real: its hits echo like a player's
+			if (this.waiting && target instanceof LivingEntity living) {
+				EchoStrike.follow(this, living);
+			}
 		}
 		return hit;
 	}
