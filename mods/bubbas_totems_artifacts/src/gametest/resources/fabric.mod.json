@@ -50,6 +50,7 @@
 			"io.github.bubba8587.bubbas_totems_artifacts.test.ScuttlerStationClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.BeginningClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.BeginningSkyClientGameTest",
+			"io.github.bubba8587.bubbas_totems_artifacts.test.BeginningCinemaClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.WeatheredGateClientGameTest",
 			"io.github.bubba8587.bubbas_totems_artifacts.test.EchoClientGameTest"
 		]

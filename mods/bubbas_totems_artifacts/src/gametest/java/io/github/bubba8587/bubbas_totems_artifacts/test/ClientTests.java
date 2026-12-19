@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
 /**
  * Picks which client game tests (or parts of one) run: `./gradlew :bubbas_totems_artifacts:runClientGameTest
- * -PclientTests=talisman,warding` runs only those; without the property everything runs (CI). Names: talisman, warding, wardlinks, wardcastle, runes, totems, statues, crypts (needs -PwithMobs), relics, northwind, clearskies, beginning, beginningsky, gatesnatural, echo.
+ * -PclientTests=talisman,warding` runs only those; without the property everything runs (CI). Names: talisman, warding, wardlinks, wardcastle, runes, totems, statues, crypts (needs -PwithMobs), relics, northwind, clearskies, beginning, beginningsky, gatesnatural, echo; beginningcinema only when named.
  * specs/quality.md, Speed.
  */
 public final class ClientTests {
@@ -25,6 +25,11 @@ public final class ClientTests {
 	/** Whether the client test (or part) with this name should run. */
 	public static boolean run(String name) {
 		return ONLY.isEmpty() || ONLY.contains(name);
+	}
+
+	/** Whether this part was named in -PclientTests (parts that never run in the full suite). */
+	public static boolean named(String name) {
+		return ONLY.contains(name);
 	}
 
 	/** Turns the mod's built-in 32x pack on or off and waits for the reload. */
