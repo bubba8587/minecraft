@@ -303,8 +303,7 @@ final class BeginningIsles {
 				}
 			}
 		}
-		CairnTree tree = new CairnTree(CAIRN_SEED, blocked);
-		tree.grow();
+		CairnTree tree = balancedCairn(blocked);
 		// Grown upward from y = 0, then turned over under the footing
 		tree.blocks.forEach((pos, state) -> {
 			BlockState flipped = state;
@@ -332,8 +331,50 @@ final class BeginningIsles {
 		return f > 1 ? 0 : Math.max(1, (int) Math.round(DOME_DEPTH * Math.sqrt(1 - f * f)));
 	}
 
-	/** The seed the plaza's cairn grows from (fixed, so every world has the same cairn). */
+	/** The seeds the plaza's cairn is chosen from (fixed, so every world has the same cairn). */
 	static final long CAIRN_SEED = 0x5EED_CA23L;
+	static final int CAIRN_CANDIDATES = 64;
+	/** A candidate must be at least this big (blocks) to count: a balanced stub isn't a nice cairn. */
+	static final int CAIRN_MIN_BLOCKS = 140;
+
+	/** Grows the candidates and keeps the most balanced: center of mass under the trunk, the same reach every way round. */
+	private static CairnTree balancedCairn(Set<BlockPos> blocked) {
+		CairnTree best = null;
+		double bestScore = Double.MAX_VALUE;
+		for (int i = 0; i < CAIRN_CANDIDATES; i++) {
+			CairnTree tree = new CairnTree(CAIRN_SEED + i, blocked);
+			tree.grow();
+			double score = lopsidedness(tree.blocks.keySet());
+			if (tree.blocks.size() < CAIRN_MIN_BLOCKS) {
+				score += 1000.0;
+			}
+			if (score < bestScore) {
+				best = tree;
+				bestScore = score;
+			}
+		}
+		return best;
+	}
+
+	/** How lopsided a cairn is: its center of mass off the trunk plus how unevenly it reaches north, east, south and west. */
+	static double lopsidedness(java.util.Collection<BlockPos> blocks) {
+		double sx = 0;
+		double sz = 0;
+		int[] reach = new int[4];
+		for (BlockPos p : blocks) {
+			sx += p.getX();
+			sz += p.getZ();
+			reach[0] = Math.max(reach[0], -p.getZ());
+			reach[1] = Math.max(reach[1], p.getX());
+			reach[2] = Math.max(reach[2], p.getZ());
+			reach[3] = Math.max(reach[3], -p.getX());
+		}
+		int n = Math.max(1, blocks.size());
+		double offset = Math.hypot(sx / n, sz / n);
+		int min = Math.min(Math.min(reach[0], reach[1]), Math.min(reach[2], reach[3]));
+		int max = Math.max(Math.max(reach[0], reach[1]), Math.max(reach[2], reach[3]));
+		return offset + 4.0 * (max - min) / Math.max(1, max);
+	}
 
 	/** A chorus cairn grown by the real cairns' rules, extended: trunks of pillar runs, knuckles, steps, branches, splits. */
 	private static final class CairnTree {

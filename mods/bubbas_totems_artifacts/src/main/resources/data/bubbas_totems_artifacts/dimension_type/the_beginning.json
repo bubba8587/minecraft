@@ -30,7 +30,7 @@
 		},
 		"minecraft:visual/fog_start_distance": 24.0,
 		"minecraft:visual/fog_end_distance": 150.0,
-		"minecraft:visual/cloud_height": 44.0
+		"minecraft:visual/cloud_height": 44.33
 	},
 	"timelines": [
 		"bubbas_totems_artifacts:beginning_sky"

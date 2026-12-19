@@ -81,6 +81,8 @@ public class BeginningClientGameTest implements FabricClientGameTest {
 			// From the side, below deck height: the plaza's underside, the bridges and the islands floating over the clouds
 			shot(context, server, 19.5, BeginningTuning.PLAZA_Y - 8.0, 16.5, 130.0F, -10.0F, "beginning-side");
 			shot(context, server, 34.5, BeginningTuning.PLAZA_Y - 2.0, 30.5, 132.0F, -2.0F, "beginning-side-far");
+			shot(context, server, 6.5, BeginningTuning.VOID_RESCUE_Y + 1.0, 6.5, 135.0F, -70.0F, "beginning-cairn-under");
+			shot(context, server, -19.5, BeginningTuning.PLAZA_Y - 8.0, -16.5, -50.0F, -10.0F, "beginning-side-opposite");
 			shot(context, server, -26.5, BeginningTuning.PLAZA_Y + 9.0, 30.5, 220.0F, 14.0F, "beginning-isles");
 			// The Heart Altar close up
 			shot(context, server, 3.5, BeginningTuning.PLAZA_Y + 2.6, 4.5, 145.0F, 18.0F, "beginning-altar");
